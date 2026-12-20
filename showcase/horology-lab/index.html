@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var s = localStorage.getItem('color-scheme');
+        if (s === 'light' || s === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+      } catch (e) {}
+    </script>
+    <title>Horology Lab — How a Mechanical Watch Works</title>
+    <meta
+      name="description"
+      content="An interactive bilingual primer teaching how a 4 Hz mechanical watch works: 2D energy chain, procedural 3D gear train cutaway, 4-phase escapement inspector, fault lab, and diagnostic challenges."
+    />
+    <meta property="og:title" content="Horology Lab — How a Mechanical Watch Works" />
+    <meta
+      property="og:description"
+      content="Interactive 2D SVG and 3D cutaway lessons on mainsprings, gear trains, Swiss lever escapements, regulation, and watch repair."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      />
+    </noscript>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <main style="max-width:720px;margin:32px auto;padding:20px;font-family:system-ui,sans-serif;">
+        <h1>Horology Lab — How a Mechanical Watch Works</h1>
+        <p>This interactive course animates diagrams and a 3D watch movement. Enable JavaScript to operate the controls. Here is the full 5-lesson syllabus:</p>
+        <ol>
+          <li><strong>01 Energy Chain</strong> — Follow stored torque from the 72-tooth mainspring barrel to the watch hands.</li>
+          <li><strong>02 Inside the Gear Train</strong> — Rotate, cut away, and explode a real 3D mechanical movement.</li>
+          <li><strong>03 Swiss Lever Escapement</strong> — Inspect Unlock (18 ms), Impulse (34 ms), Drop (10 ms), and Lock (63 ms).</li>
+          <li><strong>04 Tune &amp; Break It</strong> — Change mainspring wind, move the regulator, and inject four mechanical faults.</li>
+          <li><strong>05 Watchmaker's Bench</strong> — Diagnose and repair three faulty movements using real controls.</li>
+        </ol>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

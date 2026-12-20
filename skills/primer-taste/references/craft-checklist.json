@@ -1,0 +1,16 @@
+[
+  {"id": "light", "kinds": ["svg", "3d", "canvas"], "question": "Does every 3D/SVG form share one clear light source (lit side, core shadow, contact shadow)?"},
+  {"id": "tones", "kinds": ["svg", "3d"], "question": "Do main objects use at least three distinct tones (light, mid, dark) instead of one flat fill?"},
+  {"id": "material", "kinds": ["3d", "svg"], "question": "Can you distinguish brass, steel, ruby, PCB, rubber, or paper by roughness, rim, and ink outline?"},
+  {"id": "scales", "kinds": ["svg", "3d", "workbench"], "question": "Is there detail at three scales: overall silhouette, working sub-parts, and fine marks (teeth, ticks, screws, labels)?"},
+  {"id": "fill", "kinds": ["*"], "question": "Does the main diagram or 3D mechanism fill 60–70% of the stage with purposeful breathing room?"},
+  {"id": "focal", "kinds": ["*"], "question": "Is the focal accent used on at most 1–2 elements so the eye lands immediately on what changed?"},
+  {"id": "edges", "kinds": ["*"], "question": "Are borders flat and consistent (1–1.5px ink/rule, 6–12px nested radii, zero mushy shadows or neon glows)?"},
+  {"id": "alignment", "kinds": ["workbench", "svg"], "question": "Do panel columns, telemetry baselines, and step controls sit cleanly on a consistent 4px/8px grid?"},
+  {"id": "type", "kinds": ["*"], "question": "Are prose in geometric sans, titles in condensed display, and mono restricted to numbers/code/timings?"},
+  {"id": "contrast", "kinds": ["*"], "question": "Does every text/surface pair clear WCAG AA 4.5:1 (and essential strokes 3:1) in both Light and Dark themes?"},
+  {"id": "controls", "kinds": ["workbench"], "question": "Does every control visibly alter the model and readouts (zero fake buttons or decorative toy sliders)?"},
+  {"id": "mobile", "kinds": ["workbench"], "question": "At 390×844 mobile width, is there zero horizontal page overflow, readable text, and 44px tap targets?"},
+  {"id": "consistency", "kinds": ["*"], "question": "Do the 2D SVG diagram, 3D cutaway, and inspector feel crafted by one hand using shared semantic tokens?"},
+  {"id": "peer-compare", "kinds": ["*"], "question": "Next to the matching dilum.dev/primers app, what looks cheapest or most cluttered—and did you fix it first?"}
+]

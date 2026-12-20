@@ -1,0 +1,318 @@
+{
+  "meta": {
+    "id": "horology-lab",
+    "defaultLang": "en",
+    "languages": ["en", "vi"]
+  },
+  "ui": {
+    "appTitle": { "en": "Horology Lab", "vi": "Phòng Thí Nghiệm Đồng Hồ Cơ" },
+    "appSub": { "en": "4 Hz Mechanical Watch", "vi": "Đồng hồ cơ 4 Hz" },
+    "searchLabel": { "en": "Search lessons", "vi": "Tìm bài học" },
+    "searchPlaceholder": { "en": "Search parts, faults, or lessons...", "vi": "Tìm bộ phận, lỗi hoặc bài học..." },
+    "progress": { "en": "mastered", "vi": "hoàn thành" },
+    "whatChanged": { "en": "What changed", "vi": "Vừa thay đổi" },
+    "youllLearn": { "en": "You will learn", "vi": "Bạn sẽ nắm được" },
+    "replay": { "en": "Replay", "vi": "Phát lại" },
+    "pause": { "en": "Pause", "vi": "Tạm dừng" },
+    "play": { "en": "Play", "vi": "Chạy" },
+    "back": { "en": "Back", "vi": "Quay lại" },
+    "next": { "en": "Next", "vi": "Tiếp" },
+    "exploded": { "en": "Exploded view", "vi": "Tách lớp 3D" },
+    "cutaway": { "en": "Cutaway bridge", "vi": "Cắt mặt cầu" },
+    "slowMo": { "en": "Slow motion", "vi": "Chậm 0.25×" },
+    "resetView": { "en": "Reset view", "vi": "Đặt lại góc nhìn" },
+    "soundOn": { "en": "Tick sound", "vi": "Âm thanh tích tắc" },
+    "soundOff": { "en": "Mute tick", "vi": "Tắt tiếng" },
+    "close": { "en": "Close", "vi": "Đóng" },
+    "shortcuts": { "en": "Keyboard shortcuts", "vi": "Phím tắt" },
+    "warningPrefix": { "en": "WARNING", "vi": "CẢNH BÁO" },
+    "cautionPrefix": { "en": "CAUTION", "vi": "LƯU Ý" },
+    "themeToggle": { "en": "Switch theme", "vi": "Đổi giao diện" },
+    "tabParts": { "en": "Parts", "vi": "Bộ phận" },
+    "tabSchematic": { "en": "Schematic", "vi": "Sơ đồ 2D" },
+    "tabMaths": { "en": "Maths", "vi": "Tỉ số truyền" },
+    "windControl": { "en": "Mainspring wind", "vi": "Độ lên dây cót" },
+    "regControl": { "en": "Regulator lever", "vi": "Cần chỉnh nhanh chậm" },
+    "repairBtn": { "en": "Fix fault", "vi": "Sửa lỗi" },
+    "noFaultBtn": { "en": "No fault active", "vi": "Đã ổn" },
+    "resetCase": { "en": "Reset case", "vi": "Đặt lại ca" },
+    "undoBtn": { "en": "Undo", "vi": "Hoàn tác" },
+    "hintBtn": { "en": "Hint", "vi": "Gợi ý" },
+    "juiceOn": { "en": "Effects on", "vi": "Hiệu ứng bật" },
+    "juiceOff": { "en": "Effects off", "vi": "Hiệu ứng tắt" },
+    "movesLabel": { "en": "moves", "vi": "bước" },
+    "challengePass": { "en": "Case solved. Readings match target.", "vi": "Đã giải xong ca bệnh. Thông số đạt chuẩn." }
+  },
+  "lessons": [
+    {
+      "id": "energy-chain",
+      "index": 1,
+      "mode": "2d-steps",
+      "title": { "en": "Energy Chain", "vi": "Chuỗi Năng Lượng" },
+      "shortTitle": { "en": "01 Energy Chain", "vi": "01 Chuỗi năng lượng" },
+      "summary": {
+        "en": "Follow stored torque from the mainspring barrel to the watch hands.",
+        "vi": "Theo dõi lực xoắn từ ổ cót chính qua các bánh răng tới kim đồng hồ."
+      },
+      "objectives": [
+        { "id": "visit-barrel", "en": "Inspect how the mainspring stores torque.", "vi": "Xem cách dây cót tích trữ lực xoắn." },
+        { "id": "visit-escapement", "en": "See how the escapement meters ticks.", "vi": "Hiểu cách bộ thoát chia nhỏ từng nhịp tích tắc." },
+        { "id": "visit-hands", "en": "Trace the 5,760× gear ratio to the hands.", "vi": "Theo dõi tỉ số truyền 5.760× tới kim." }
+      ],
+      "steps": [
+        {
+          "id": "wind",
+          "label": { "en": "Wind", "vi": "Lên cót" },
+          "heading": { "en": "Wind the mainspring", "vi": "Lên dây cót chính" },
+          "procedure": { "en": "Turn the crown to tighten the coiled steel mainspring.", "vi": "Xoay núm vặn để cuộn chặt dải thép dây cót." },
+          "description": { "en": "The mainspring stores energy like a bent steel ruler inside the barrel.", "vi": "Dây cót tích trữ năng lượng giống như thước thép bị uốn cong trong ổ cót." },
+          "changed": ["+Barrel torque", "+42 h reserve"],
+          "activeNode": "barrel"
+        },
+        {
+          "id": "train",
+          "label": { "en": "Train", "vi": "Hệ bánh răng" },
+          "heading": { "en": "Multiply wheel speed", "vi": "Tăng tốc độ quay" },
+          "procedure": { "en": "Select the gear train to inspect tooth ratios.", "vi": "Chọn cụm bánh răng để xem tỉ số răng." },
+          "description": { "en": "Large wheels drive small pinions. Each stage trades torque for higher speed.", "vi": "Bánh răng lớn kéo nhông nhỏ. Mỗi cấp đổi lực xoắn lấy tốc độ quay cao hơn." },
+          "changed": ["+6× center speed", "+480× total speed"],
+          "activeNode": "train"
+        },
+        {
+          "id": "escapement",
+          "label": { "en": "Meter", "vi": "Bộ thoát" },
+          "heading": { "en": "Meter energy in ticks", "vi": "Chia nhỏ năng lượng theo nhịp" },
+          "procedure": { "en": "Step forward to lock and release the escape wheel.", "vi": "Chuyển bước tiếp theo để khóa và mở bánh xe thoát." },
+          "description": { "en": "Without this gate, the mainspring dumps its full charge in seconds.", "vi": "Nếu không có bộ thoát, dây cót sẽ xả hết năng lượng chỉ trong vài giây." },
+          "changed": ["+15T escape wheel", "+8 ticks/sec"],
+          "activeNode": "escapement"
+        },
+        {
+          "id": "balance",
+          "label": { "en": "Time", "vi": "Cân bằng" },
+          "heading": { "en": "Keep steady beats", "vi": "Giữ nhịp dao động đều" },
+          "procedure": { "en": "Observe the balance wheel swing against the hairspring.", "vi": "Quan sát bánh xe cân bằng dao động cùng dây tóc." },
+          "description": { "en": "The hairspring acts like a tiny swing. It completes four full cycles each second.", "vi": "Dây tóc hoạt động như chiếc xích đu siêu nhỏ với bốn chu kỳ mỗi giây." },
+          "changed": ["+4.00 Hz beat", "+28,800 vph"],
+          "activeNode": "balance"
+        },
+        {
+          "id": "hands",
+          "label": { "en": "Display", "vi": "Kim giờ" },
+          "heading": { "en": "Drive the hands", "vi": "Quay các kim hiển thị" },
+          "procedure": { "en": "Trace the fourth wheel to the seconds hand.", "vi": "Theo dõi bánh xe thứ tư nối tới kim giây." },
+          "description": { "en": "The fourth wheel turns once per minute. The center wheel turns once per hour.", "vi": "Bánh xe thứ tư quay một vòng mỗi phút. Bánh xe trung tâm quay một vòng mỗi giờ." },
+          "changed": ["+1 rev/min seconds", "+1 rev/h minutes"],
+          "activeNode": "hands"
+        }
+      ]
+    },
+    {
+      "id": "gear-train",
+      "index": 2,
+      "mode": "3d-cutaway",
+      "title": { "en": "Inside the Gear Train", "vi": "Bên Trong Hệ Bánh Răng" },
+      "shortTitle": { "en": "02 Gear Train", "vi": "02 Hệ bánh răng 3D" },
+      "summary": {
+        "en": "Rotate, cut away, and explode a real 3D mechanical movement.",
+        "vi": "Xoay, cắt mặt cầu và tách lớp bộ máy đồng hồ cơ 3D."
+      },
+      "objectives": [
+        { "id": "toggle-explode", "en": "Open Exploded View using E or the toolbar.", "vi": "Mở chế độ tách lớp 3D bằng phím E hoặc nút bấm." },
+        { "id": "inspect-part", "en": "Click any 3D part callout to zoom in.", "vi": "Nhấn vào một nhãn bộ phận 3D để phóng cận cảnh." }
+      ],
+      "parts": [
+        {
+          "id": "barrel",
+          "name": { "en": "Mainspring barrel", "vi": "Ổ cót chính" },
+          "spec": { "en": "72 teeth · 1 rev / 6 h", "vi": "72 răng · 1 vòng / 6 giờ" },
+          "description": { "en": "This sealed drum houses the coiled steel strip that powers the movement.", "vi": "Hộp kín này chứa dải thép cuộn cung cấp năng lượng cho cả bộ máy." }
+        },
+        {
+          "id": "center",
+          "name": { "en": "Center wheel", "vi": "Bánh xe trung tâm" },
+          "spec": { "en": "12L pinion · 64 teeth · 1 rev / h", "vi": "Nhông 12 · 64 răng · 1 vòng / giờ" },
+          "description": { "en": "It turns once per hour and carries the minute hand shaft.", "vi": "Nó quay một vòng mỗi giờ và mang trục kim phút." }
+        },
+        {
+          "id": "escape",
+          "name": { "en": "Escape wheel", "vi": "Bánh xe thoát" },
+          "spec": { "en": "15 teeth · 12° per tick", "vi": "15 răng · 12° mỗi nhịp" },
+          "description": { "en": "Slanted teeth push the ruby pallet stones once every 125 milliseconds.", "vi": "Các răng nghiêng đẩy viên đá ruby của ngựa sau mỗi 125 mili-giây." }
+        },
+        {
+          "id": "pallet",
+          "name": { "en": "Pallet fork", "vi": "Ngựa (pallet fork)" },
+          "spec": { "en": "2 ruby stones · ±10.5° swing", "vi": "2 viên đá ruby · góc ±10.5°" },
+          "description": { "en": "This lever locks the escape wheel and transfers small pushes to the balance.", "vi": "Thanh đòn này khóa bánh xe thoát và truyền xung lực nhỏ sang bánh xe cân bằng." }
+        },
+        {
+          "id": "balance",
+          "name": { "en": "Balance wheel", "vi": "Bánh xe cân bằng" },
+          "spec": { "en": "4 Hz · 250–305° healthy swing", "vi": "4 Hz · biên độ chuẩn 250–305°" },
+          "description": { "en": "Its steady back-and-forth swing acts as the timepiece metronome.", "vi": "Dao động qua lại ổn định của nó đóng vai trò máy đếm nhịp thời gian." }
+        }
+      ]
+    },
+    {
+      "id": "escapement",
+      "index": 3,
+      "mode": "escapement",
+      "title": { "en": "Swiss Lever Escapement", "vi": "Bộ Thoát Ngựa Thụy Sĩ" },
+      "shortTitle": { "en": "03 Escapement", "vi": "03 Bộ thoát 4 pha" },
+      "summary": {
+        "en": "Inspect the four millisecond phases inside one watch tick.",
+        "vi": "Phân tích bốn pha mili-giây trong một nhịp tích tắc."
+      },
+      "objectives": [
+        { "id": "inspect-impulse", "en": "Select the 34 ms Impulse phase on the bar.", "vi": "Chọn pha Truyền xung 34 ms trên thanh thời gian." },
+        { "id": "inspect-lock", "en": "Compare the 63 ms Lock phase to Impulse.", "vi": "So sánh pha Khóa 63 ms với pha Truyền xung." }
+      ],
+      "phases": [
+        {
+          "id": "unlock",
+          "name": { "en": "Unlock", "vi": "Mở khóa" },
+          "ms": 18,
+          "description": { "en": "The impulse jewel nudges the pallet fork free from the escape tooth.", "vi": "Đá xung đẩy ngựa tách khỏi răng bánh xe thoát." },
+          "detail": { "en": "The watch spends 14% of each tick overcoming lock friction.", "vi": "Đồng hồ dùng 14% thời lượng nhịp để thắng ma sát khóa." }
+        },
+        {
+          "id": "impulse",
+          "name": { "en": "Impulse", "vi": "Truyền xung" },
+          "ms": 34,
+          "description": { "en": "The escape tooth slides across the ruby face and pushes the fork.", "vi": "Răng thoát trượt trên mặt ruby và đẩy mạnh thanh ngựa." },
+          "detail": { "en": "This 34 ms push restores energy lost to air and jewel friction.", "vi": "Xung 34 ms này bù lại năng lượng hao hụt do ma sát." }
+        },
+        {
+          "id": "drop",
+          "name": { "en": "Drop", "vi": "Rơi tự do" },
+          "ms": 10,
+          "description": { "en": "The tooth clears the ruby tip and drops onto the opposite stone.", "vi": "Răng trượt qua mũi ruby và rơi vào viên đá đối diện." },
+          "detail": { "en": "This sharp impact creates the classic mechanical tick sound.", "vi": "Va chạm gọn này tạo ra tiếng tích tắc đặc trưng." }
+        },
+        {
+          "id": "lock",
+          "name": { "en": "Lock", "vi": "Khóa giữ" },
+          "ms": 63,
+          "description": { "en": "The gear train pauses while the balance wheel finishes its free swing.", "vi": "Hệ bánh răng tạm dừng khi bánh xe cân bằng tự do dao động." },
+          "detail": { "en": "Free swing takes half of the cycle so outside shocks hurt accuracy less.", "vi": "Nửa chu kỳ dao động tự do giúp hạn chế sai số do va đập." }
+        }
+      ]
+    },
+    {
+      "id": "fault-lab",
+      "index": 4,
+      "mode": "fault-lab",
+      "title": { "en": "Tune & Break It", "vi": "Tinh Chỉnh & Tạo Lỗi" },
+      "shortTitle": { "en": "04 Fault Lab", "vi": "04 Phòng thử lỗi" },
+      "summary": {
+        "en": "Change mainspring wind, trim the regulator, and inject four real faults.",
+        "vi": "Chỉnh dây cót, cần nhanh chậm và mô phỏng bốn lỗi cơ khí thực tế."
+      },
+      "objectives": [
+        { "id": "inject-fault", "en": "Inject at least one mechanical fault.", "vi": "Bật thử ít nhất một lỗi cơ khí." },
+        { "id": "adjust-regulator", "en": "Move the regulator lever to shift rate.", "vi": "Kéo cần chỉnh nhanh chậm để xem độ lệch." }
+      ],
+      "faults": [
+        {
+          "id": "none",
+          "label": { "en": "Healthy", "vi": "Hoạt động tốt" },
+          "warning": { "en": "All clearances and lubrication values stay inside normal limits.", "vi": "Khe hở cơ khí và dầu bôi trơn đều đạt mức chuẩn." },
+          "cause": { "en": "Clean ruby jewels and balanced hairspring keep steady 4.00 Hz beats.", "vi": "Đá ruby sạch và dây tóc cân bằng giữ nhịp ổn định 4.00 Hz." },
+          "fix": { "en": "Wind the crown once each day.", "vi": "Lên cót nhẹ mỗi ngày một lần." }
+        },
+        {
+          "id": "unwound",
+          "label": { "en": "Unwound spring", "vi": "Hết dây cót" },
+          "warning": { "en": "Torque dropped to zero. The movement stopped completely.", "vi": "Lực xoắn giảm về không. Bộ máy đã dừng hoàn toàn." },
+          "cause": { "en": "The mainspring reached full unwind after 42 hours.", "vi": "Dây cót đã xả hết sau 42 giờ dự trữ." },
+          "fix": { "en": "Clear the fault and wind past 60%.", "vi": "Tắt lỗi và lên cót trên 60%." }
+        },
+        {
+          "id": "magnetized",
+          "label": { "en": "Magnetized coil", "vi": "Nhiễm từ dây tóc" },
+          "warning": { "en": "Keep watch hairsprings away from strong speaker magnets.", "vi": "Giữ dây tóc đồng hồ tránh xa nam châm mạnh." },
+          "cause": { "en": "Magnetic attraction sticks hairspring coils together and shortens swing length.", "vi": "Lực từ làm dính các vòng dây tóc khiến chiều dài hiệu dụng ngắn lại." },
+          "fix": { "en": "Demagnetize the movement to restore normal rate.", "vi": "Khử từ bộ máy để đưa tốc độ về chuẩn." }
+        },
+        {
+          "id": "dry_jewel",
+          "label": { "en": "Dry jewel", "vi": "Khô dầu ổ đá" },
+          "warning": { "en": "Running dry wears steel pivots and ruins accuracy.", "vi": "Chạy khô dầu làm mòn trục thép và giảm độ chính xác." },
+          "cause": { "en": "Aged oil increases pivot friction and starves the balance wheel.", "vi": "Dầu cũ khô lại làm tăng ma sát và giảm biên độ bánh xe cân bằng." },
+          "fix": { "en": "Clean and oil the ruby jewels.", "vi": "Lau dầu và tra lại dầu cho ổ đá ruby." }
+        },
+        {
+          "id": "broken_pallet",
+          "label": { "en": "Broken pallet", "vi": "Gãy đá ngựa" },
+          "warning": { "en": "Stop winding immediately to prevent bent escape teeth.", "vi": "Ngừng lên cót ngay để tránh cong gãy răng thoát." },
+          "cause": { "en": "Hard shock chipped one ruby stone on the pallet fork.", "vi": "Va đập mạnh làm vỡ một viên đá ruby trên thanh ngựa." },
+          "fix": { "en": "Replace the pallet fork assembly.", "vi": "Thay cụm ngựa mới." }
+        }
+      ]
+    },
+    {
+      "id": "challenges",
+      "index": 5,
+      "mode": "challenges",
+      "title": { "en": "Watchmaker's Bench", "vi": "Bàn Thợ Đồng Hồ" },
+      "shortTitle": { "en": "05 Challenges", "vi": "05 Thử thách" },
+      "summary": {
+        "en": "Diagnose and repair four graded watch cases using live Timegrapher readings.",
+        "vi": "Chẩn đoán và sửa bốn ca đồng hồ theo độ khó tăng dần bằng máy đo nhịp Timegrapher."
+      },
+      "objectives": [
+        { "id": "solve-1", "en": "Solve Case 1: stopped movement.", "vi": "Giải Ca 1: bộ máy ngừng chạy." },
+        { "id": "solve-2", "en": "Solve Case 2: magnetized fast watch.", "vi": "Giải Ca 2: đồng hồ chạy nhanh do nhiễm từ." },
+        { "id": "solve-3", "en": "Solve Case 3: dry jewel plus drift.", "vi": "Giải Ca 3: ổ đá khô kèm lệch nhịp." },
+        { "id": "solve-4", "en": "Solve Case 4: precision mastery test.", "vi": "Giải Ca 4: bài kiểm tra độ chính xác cao." }
+      ],
+      "missions": [
+        {
+          "id": "stopped-unwound",
+          "title": { "en": "1. Stopped at 0°", "vi": "1. Dừng hẳn ở 0°" },
+          "symptom": { "en": "The seconds hand froze after two days in a drawer.", "vi": "Kim giây ngừng chạy sau hai ngày để trong ngăn kéo." },
+          "task": { "en": "Clear the stop fault and wind above 60%.", "vi": "Xóa lỗi hết cót và lên dây trên 60%." },
+          "hints": [
+            { "en": "The Timegrapher shows zero beat signal.", "vi": "Máy đo nhịp không có tín hiệu." },
+            { "en": "Torque is zero because the mainspring ran down.", "vi": "Lực xoắn bằng không vì dây cót đã xả hết." },
+            { "en": "Click Fix fault, then slide Mainspring wind past 60%.", "vi": "Nhấn Sửa lỗi, rồi kéo Độ lên dây cót quá 60%." }
+          ]
+        },
+        {
+          "id": "fast-magnetized",
+          "title": { "en": "2. +48 s/day fast", "vi": "2. Chạy nhanh +48 giây/ngày" },
+          "symptom": { "en": "A customer left the watch near a speaker magnet.", "vi": "Khách hàng để đồng hồ sát loa nam châm." },
+          "task": { "en": "Clear magnetization and keep rate within ±5 s/day.", "vi": "Khử từ và giữ sai số trong khoảng ±5 giây/ngày." },
+          "hints": [
+            { "en": "Notice the Timegrapher dots slope sharply upward.", "vi": "Chấm nhịp trên Timegrapher dốc mạnh lên trên." },
+            { "en": "Magnetic attraction sticks hairspring coils together.", "vi": "Lực từ làm dính các vòng dây tóc lại với nhau." },
+            { "en": "Click Fix fault to flatten the line inside green.", "vi": "Nhấn Sửa lỗi để đường chấm nằm gọn trong vùng xanh." }
+          ]
+        },
+        {
+          "id": "dry-sluggish",
+          "title": { "en": "3. Dry jewel + drift", "vi": "3. Khô dầu kèm lệch nhịp" },
+          "symptom": { "en": "Amplitude is weak and the watch loses 42 seconds daily.", "vi": "Biên độ yếu và đồng hồ chạy chậm tới 42 giây mỗi ngày." },
+          "task": { "en": "Oil the jewel and trim rate within ±5 s/day.", "vi": "Lau dầu ổ đá và chỉnh sai số về trong ±5 giây/ngày." },
+          "hints": [
+            { "en": "Look at both the scattered dots and downward slope.", "vi": "Hãy nhìn cả độ tản chấm và độ dốc đi xuống." },
+            { "en": "Two problems act together: dry oil and regulator offset.", "vi": "Hai lỗi cộng hưởng: khô dầu và lệch cần nhanh chậm." },
+            { "en": "Click Fix fault, then slide Regulator lever near 0.", "vi": "Nhấn Sửa lỗi, rồi kéo cần chỉnh về gần 0." }
+          ]
+        },
+        {
+          "id": "master-trial",
+          "title": { "en": "4. Master ±2 s/day", "vi": "4. Thử thách ±2 giây/ngày" },
+          "symptom": { "en": "This mystery caliber runs fast with low power reserve.", "vi": "Bộ máy tổng hợp này chạy nhanh và còn ít cót." },
+          "task": { "en": "Demagnetize, wind above 75%, and tune within ±2 s/day.", "vi": "Khử từ, lên cót trên 75% và chỉnh sai số trong ±2 giây/ngày." },
+          "hints": [
+            { "en": "Check torque, rate slope, and wind percentage together.", "vi": "Kiểm tra đồng thời lực xoắn, độ dốc nhịp và mức cót." },
+            { "en": "Clear magnetization before fine-tuning the regulator lever.", "vi": "Hãy khử từ trước khi tinh chỉnh cần nhanh chậm." },
+            { "en": "Fix fault, wind past 75%, and center regulator at 0.", "vi": "Nhấn Sửa lỗi, kéo cót trên 75% và đưa cần chỉnh về 0." }
+          ]
+        }
+      ]
+    }
+  ]
+}

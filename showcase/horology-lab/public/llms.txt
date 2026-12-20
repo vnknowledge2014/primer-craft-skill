@@ -1,0 +1,19 @@
+# Horology Lab
+
+> An interactive bilingual (English / Vietnamese) visual primer explaining how a 4 Hz (28,800 vph) mechanical watch works, built with the `primer-craft` skill suite.
+
+## Lessons
+- [01 Energy Chain](https://horology-lab.local/#energy-chain): Follow torque from mainspring barrel to the watch hands using an accessible 2D SVG diagram.
+- [02 Gear Train](https://horology-lab.local/#gear-train): Inspect real tooth counts (72T, 64T, 60T, 60T, 15T) inside a procedural 3D cel-shaded cutaway with Exploded View (`E`).
+- [03 Swiss Lever Escapement](https://horology-lab.local/#escapement): Step through the four millisecond phases per tick (Unlock 18 ms, Impulse 34 ms, Drop 10 ms, Lock 63 ms).
+- [04 Fault & Regulation Lab](https://horology-lab.local/#fault-lab): Adjust mainspring wind and regulator lever, and inject four real mechanical faults with Warning, Cause, and Fix guidance.
+- [05 Watchmaker's Bench](https://horology-lab.local/#challenges): Solve three diagnostic missions verified against the live physics model (`watchModel.js`).
+
+## Keyboard Shortcuts
+- `ArrowLeft` / `ArrowRight`: Previous / next step
+- `1`–`5`: Switch lessons
+- `Space`: Play / pause
+- `E`: Toggle exploded view (3D lessons)
+- `R`: Reset camera / replay animation
+- `Cmd+K` / `Ctrl+K`: Quick search
+- `?`: Shortcuts dialog
