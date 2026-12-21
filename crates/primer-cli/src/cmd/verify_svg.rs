@@ -249,70 +249,136 @@ pub fn verify_svg_block(
     }
 }
 
+fn strip_css_comments(css: &str) -> String {
+    let mut out = String::with_capacity(css.len());
+    let mut rest = css;
+    while let Some(start) = rest.find("/*") {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 2..];
+        if let Some(end) = after.find("*/") {
+            rest = &after[end + 2..];
+        } else {
+            return out;
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+fn check_css_block(
+    selector_chain: &[String],
+    decls: &[String],
+    label: &str,
+    errors: &mut Vec<String>,
+    warnings: &mut Vec<String>,
+) -> bool {
+    let mut tokens: Vec<(String, String)> = Vec::new();
+    for decl in decls {
+        let Some((k, v)) = decl.split_once(':') else {
+            continue;
+        };
+        let key = k.trim();
+        let val = v.trim();
+        if key.starts_with("--")
+            && val.starts_with('#')
+            && matches!(val.len(), 4 | 7)
+            && val[1..].chars().all(|c| c.is_ascii_hexdigit())
+        {
+            tokens.push((key.to_string(), val.to_string()));
+        }
+    }
+
+    let bg_entry = ["--paper", "--canvas", "--bg"]
+        .into_iter()
+        .find_map(|bg_key| tokens.iter().find(|(k, _)| k == bg_key));
+    let Some((bg_key, bg)) = bg_entry else {
+        return false;
+    };
+
+    let sel_joined = selector_chain
+        .iter()
+        .filter(|s| !s.is_empty())
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .join(" > ");
+    let sel_short: String = sel_joined.chars().take(64).collect();
+
+    for key in [
+        "--ink",
+        "--ink-2",
+        "--ink-muted",
+        "--muted",
+        "--accent",
+        "--link",
+        "--ok",
+        "--warn",
+        "--err",
+        "--brass",
+    ] {
+        if let Some((_, fg)) = tokens.iter().find(|(k, _)| k == key)
+            && let Some(ratio) = contrast_ratio(fg, bg)
+        {
+            if ratio < 4.5 {
+                errors.push(format!(
+                    "CSS ({label} | {sel_short}): {key} ({fg}) vs {bg_key} ({bg}) contrast is {ratio:.2}:1 (< 4.5:1 AA)."
+                ));
+            } else if ratio < 4.8 {
+                warnings.push(format!(
+                    "CSS ({label} | {sel_short}): {key} ({fg}) vs {bg_key} ({bg}) contrast is {ratio:.2}:1 (tight margin)."
+                ));
+            }
+        }
+    }
+    true
+}
+
 pub fn verify_css_contrast(
     css_text: &str,
     label: &str,
     errors: &mut Vec<String>,
     warnings: &mut Vec<String>,
-) {
-    let mut cursor = 0usize;
-    while let Some(open_rel) = css_text[cursor..].find('{') {
-        let open = cursor + open_rel;
-        let sel_raw = css_text[cursor..open].trim();
-        let Some(close_rel) = css_text[open + 1..].find('}') else {
-            break;
-        };
-        let body = &css_text[open + 1..open + 1 + close_rel];
-        cursor = open + 1 + close_rel + 1;
+) -> usize {
+    let cleaned = strip_css_comments(css_text);
+    let mut stack: Vec<(String, Vec<String>)> = Vec::new();
+    let mut pending = String::new();
+    let mut blocks_checked = 0usize;
 
-        if !body.contains("--paper") {
-            continue;
-        }
-        let mut tokens: Vec<(String, String)> = Vec::new();
-        for decl in body.split(';') {
-            let Some((k, v)) = decl.split_once(':') else {
-                continue;
-            };
-            let key = k.trim();
-            let val = v.trim();
-            if key.starts_with("--")
-                && val.starts_with('#')
-                && matches!(val.len(), 4 | 7)
-                && val[1..].chars().all(|c| c.is_ascii_hexdigit())
-            {
-                tokens.push((key.to_string(), val.to_string()));
+    for ch in cleaned.chars() {
+        match ch {
+            '{' => {
+                let header = pending.split_whitespace().collect::<Vec<_>>().join(" ");
+                pending.clear();
+                stack.push((header, Vec::new()));
             }
-        }
-        let Some((_, bg)) = tokens.iter().find(|(k, _)| k == "--paper") else {
-            continue;
-        };
-        let sel_clean: String = sel_raw.split_whitespace().collect::<Vec<_>>().join(" ");
-        let sel_short: String = sel_clean.chars().take(48).collect();
-        for key in [
-            "--ink",
-            "--ink-2",
-            "--ink-muted",
-            "--accent",
-            "--link",
-            "--ok",
-            "--warn",
-            "--brass",
-        ] {
-            if let Some((_, fg)) = tokens.iter().find(|(k, _)| k == key)
-                && let Some(ratio) = contrast_ratio(fg, bg)
-            {
-                if ratio < 4.5 {
-                    errors.push(format!(
-                        "CSS ({label} | {sel_short}): {key} ({fg}) vs --paper ({bg}) contrast is {ratio:.2}:1 (< 4.5:1 AA)."
-                    ));
-                } else if ratio < 4.8 {
-                    warnings.push(format!(
-                        "CSS ({label} | {sel_short}): {key} ({fg}) vs --paper ({bg}) contrast is {ratio:.2}:1 (tight margin)."
-                    ));
+            ';' => {
+                let decl = pending.trim();
+                if !decl.is_empty()
+                    && let Some((_, decls)) = stack.last_mut()
+                {
+                    decls.push(decl.to_string());
+                }
+                pending.clear();
+            }
+            '}' => {
+                let tail = pending.trim();
+                if !tail.is_empty()
+                    && let Some((_, decls)) = stack.last_mut()
+                {
+                    decls.push(tail.to_string());
+                }
+                pending.clear();
+                if let Some((header, decls)) = stack.pop() {
+                    let mut chain: Vec<String> = stack.iter().map(|(h, _)| h.clone()).collect();
+                    chain.push(header);
+                    if check_css_block(&chain, &decls, label, errors, warnings) {
+                        blocks_checked += 1;
+                    }
                 }
             }
+            _ => pending.push(ch),
         }
     }
+    blocks_checked
 }
 
 pub fn run(args: &[String]) -> i32 {
@@ -324,6 +390,7 @@ pub fn run(args: &[String]) -> i32 {
     let mut errors = Vec::new();
     let mut warnings = Vec::new();
     let mut svg_count = 0usize;
+    let mut css_blocks_checked = 0usize;
 
     for arg in args {
         let path = Path::new(arg);
@@ -342,7 +409,7 @@ pub fn run(args: &[String]) -> i32 {
             .to_ascii_lowercase();
         let name = path.file_name().and_then(|s| s.to_str()).unwrap_or(arg);
         if ext == "css" {
-            verify_css_contrast(&text, name, &mut errors, &mut warnings);
+            css_blocks_checked += verify_css_contrast(&text, name, &mut errors, &mut warnings);
         } else {
             let svgs = if ext == "svg" {
                 vec![text.as_str()]
@@ -356,7 +423,8 @@ pub fn run(args: &[String]) -> i32 {
             for st in extract_tag_blocks(&text, "style") {
                 if let Some((_, inner)) = st.split_once('>') {
                     let css = inner.rsplit_once('<').map_or(inner, |(c, _)| c);
-                    verify_css_contrast(css, name, &mut errors, &mut warnings);
+                    css_blocks_checked +=
+                        verify_css_contrast(css, name, &mut errors, &mut warnings);
                 }
             }
         }
@@ -366,6 +434,7 @@ pub fn run(args: &[String]) -> i32 {
     let report = Json::obj(vec![
         ("ok", Json::Bool(ok)),
         ("svgs_checked", Json::usize_val(svg_count)),
+        ("css_blocks_checked", Json::usize_val(css_blocks_checked)),
         (
             "errors",
             Json::Array(errors.into_iter().map(Json::s).collect()),
@@ -400,5 +469,44 @@ mod tests {
         verify_svg_block(svg, 1, &mut e, &mut w);
         assert!(e.iter().any(|m| m.contains("diagonal")));
         assert!(e.iter().any(|m| m.contains("overlaps")));
+    }
+
+    #[test]
+    fn checks_nested_media_blocks_and_catches_dark_failure() {
+        let css = r#"
+        /* comment with fake brace { --paper: #fff; --ink: #fff; } */
+        :root {
+            --canvas: #f8f7f3;
+            --ink: #161b26;
+            --muted: #525d73;
+            @media (prefers-color-scheme: dark) {
+                --canvas: #0d1320;
+                --ink: #111622;
+                --muted: #8f9fb8;
+            }
+        }
+        "#;
+        let mut e = Vec::new();
+        let mut w = Vec::new();
+        let blocks = verify_css_contrast(css, "nested.css", &mut e, &mut w);
+        assert_eq!(blocks, 2);
+        assert_eq!(e.len(), 1, "{e:?}");
+        assert!(e[0].contains("prefers-color-scheme: dark"));
+        assert!(e[0].contains("--canvas"));
+    }
+
+    #[test]
+    fn checks_wrapped_media_block_and_bg_alias() {
+        let css = r#"
+        :root { --bg: #ffffff; --ink: #111111; --err: #b3261e; }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #101624; --ink: #edf1f7; --err: #ff8a80; }
+        }
+        "#;
+        let mut e = Vec::new();
+        let mut w = Vec::new();
+        let blocks = verify_css_contrast(css, "wrapped.css", &mut e, &mut w);
+        assert_eq!(blocks, 2);
+        assert!(e.is_empty(), "{e:?}");
     }
 }
