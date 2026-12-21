@@ -1,0 +1,340 @@
+{
+  "chapters": {
+    "ch01": {
+      "id": "ch01",
+      "num": "01",
+      "level": { "en": "Novice", "vi": "Nhập môn" },
+      "title": { "en": "Event Storming & Ubiquitous Language", "vi": "Event Storming & Ngôn ngữ Chung" },
+      "summary": {
+        "en": "Capture past-tense domain events and split context dialects before designing a database table.",
+        "vi": "Ghi lại sự kiện miền ở thì quá khứ và tách ngôn ngữ từng ngữ cảnh trước khi thiết kế bảng dữ liệu."
+      },
+      "bookRef": {
+        "en": "Book 2: Ch 1–2 (Introducing DDD, Event Storming, Bounded Contexts)",
+        "vi": "Sách 2: Chương 1–2 (Nhập môn DDD, Event Storming, Ngữ cảnh Giới hạn)"
+      },
+      "metaphor": {
+        "en": "Think of separate rooms with clear doors. The word Order means a cart in Sales and a box in Shipping.",
+        "vi": "Hãy hình dung các phòng có cửa tách biệt. Chữ Order là giỏ hàng ở Bán hàng và là kiện hàng ở Giao vận."
+      },
+      "concepts": ["bounded-context", "domain-event", "ubiquitous-language"],
+      "prose": [
+        {
+          "heading": { "en": "Why start with events, not SQL tables?", "vi": "Vì sao bắt đầu bằng sự kiện thay vì bảng SQL?" },
+          "body": {
+            "en": "Database-first design mixes Sales, Shipping, and Billing into one wide table. Teams argue over vague columns like status and paid_flag.",
+            "vi": "Thiết kế theo cơ sở dữ liệu sớm sẽ trộn Bán hàng, Giao vận và Hóa đơn vào một bảng khổng lồ. Các đội dễ tranh cãi về cột mơ hồ."
+          }
+        },
+        {
+          "heading": { "en": "Three words every team shares", "vi": "Ba khái niệm chung cho cả đội" },
+          "body": {
+            "en": "Event Storming maps each Command into past-tense Domain Events inside one Bounded Context. Your PureScript types mirror those exact words.",
+            "vi": "Event Storming biến mỗi Lệnh (Command) thành các Sự kiện Miền (thì quá khứ) trong một Ngữ cảnh Giới hạn. Kiểu PureScript phản ánh đúng những từ đó."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Inspect the DB-first tangle", "vi": "Quan sát mớ rối khi thiết kế từ DB" },
+          "warning": {
+            "en": "Caution: One shared SQL table creates three jargon collisions across teams.",
+            "vi": "Cảnh báo: Dùng chung một bảng SQL tạo ra 3 xung đột thuật ngữ giữa các đội."
+          },
+          "procedure": { "en": "Select DB-Driven mode.", "vi": "Chọn chế độ Thiết kế từ DB (DB-Driven)." },
+          "description": { "en": "Eighteen columns mix prices, box weights, and invoice PDFs in one place.", "vi": "Mười tám cột trộn lẫn giá bán, cân nặng kiện hàng và file hóa đơn vào cùng một chỗ." },
+          "changed": ["+18 coupled columns", "+3 jargon collisions", "-Domain Events"],
+          "preset": { "approach": "dbFirst", "contextLens": "orderTaking" }
+        },
+        {
+          "title": { "en": "Map Command to Domain Events", "vi": "Ánh xạ Lệnh thành Sự kiện Miền" },
+          "procedure": { "en": "Switch to Event Storming (DDD).", "vi": "Chuyển sang chế độ Event Storming (DDD)." },
+          "description": { "en": "PlaceOrder produces three clear facts: OrderPlaced, OrderAcknowledged, and BillableOrderPlaced.", "vi": "Lệnh PlaceOrder sinh ra 3 sự việc rõ ràng: OrderPlaced, OrderAcknowledged và BillableOrderPlaced." },
+          "changed": ["+3 Domain Events", "=Jargon collisions: 0"],
+          "preset": { "approach": "ddd", "contextLens": "orderTaking" }
+        },
+        {
+          "title": { "en": "Switch context dialects", "vi": "Đổi góc nhìn ngôn ngữ từng ngữ cảnh" },
+          "procedure": { "en": "Click Shipping, then Billing.", "vi": "Bấm chọn Shipping, rồi Billing." },
+          "description": { "en": "Each Bounded Context keeps only the fields it actually uses. Shipping drops prices; Billing drops weights.", "vi": "Mỗi Ngữ cảnh Giới hạn chỉ giữ đúng dữ liệu nó cần. Giao vận bỏ giá tiền; Hóa đơn bỏ cân nặng." },
+          "changed": ["+ShippingPackage", "+BillableInvoice"],
+          "preset": { "approach": "ddd", "contextLens": "shipping" }
+        }
+      ],
+      "miniCheck": {
+        "question": {
+          "en": "Which name is a valid Domain Event?",
+          "vi": "Tên nào sau đây là một Sự kiện Miền (Domain Event) đúng chuẩn?"
+        },
+        "options": [
+          { "en": "UpdateOrderTable", "vi": "UpdateOrderTable" },
+          { "en": "OrderPlaced", "vi": "OrderPlaced" },
+          { "en": "OrderStatusFlag", "vi": "OrderStatusFlag" }
+        ],
+        "answerIdx": 1,
+        "explain": {
+          "en": "Domain Events use past tense to record a business fact that already happened.",
+          "vi": "Sự kiện Miền luôn viết ở thì quá khứ để ghi nhận một sự việc nghiệp vụ đã xảy ra."
+        }
+      },
+      "books": [
+        { "book": "B2", "chapter": { "en": "Ch 1: Introducing DDD", "vi": "C1: Giới thiệu DDD" }, "idea": { "en": "Align code vocabulary with domain experts.", "vi": "Đồng bộ từ vựng trong code với chuyên gia nghiệp vụ." } },
+        { "book": "B2", "chapter": { "en": "Ch 2: Understanding the Domain", "vi": "C2: Hiểu rõ miền nghiệp vụ" }, "idea": { "en": "Fight database bias with Event Storming.", "vi": "Tránh định kiến DB bằng Event Storming." } }
+      ]
+    },
+    "ch02": {
+      "id": "ch02",
+      "num": "02",
+      "level": { "en": "Novice", "vi": "Nhập môn" },
+      "title": { "en": "Purity, Memoization & Maybe", "vi": "Hàm thuần, Memoization & Maybe" },
+      "summary": {
+        "en": "Treat pure functions as sealed pipes. Same input gives the same output and unlocks safe caching.",
+        "vi": "Xem hàm thuần như đường ống kín. Cùng đầu vào luôn cho cùng đầu ra và cho phép ghi nhớ an toàn."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 1–2 (Purity, Memoization) · Book 2: Ch 8 (Total Functions)",
+        "vi": "Sách 1: Chương 1–2 (Hàm thuần, Memoization) · Sách 2: Chương 8 (Hàm toàn phần)"
+      },
+      "metaphor": {
+        "en": "Think of a sealed pipe. Water in produces predictable output with zero hidden global leaks.",
+        "vi": "Giống một đường ống kín. Nước chảy vào luôn cho đầu ra đoán trước được, không rò rỉ biến ngầm."
+      },
+      "concepts": ["pure-function", "total-function", "memoization"],
+      "prose": [
+        {
+          "heading": { "en": "Why discipline creates freedom", "vi": "Vì sao kỷ luật lại tạo ra tự do?" },
+          "body": {
+            "en": "Hidden global state breaks testing and caching. A pure function reads only arguments and returns only values.",
+            "vi": "Biến toàn cục ngầm làm hỏng việc kiểm thử và lưu đệm. Hàm thuần chỉ đọc tham số và chỉ trả về giá trị."
+          }
+        },
+        {
+          "heading": { "en": "Memoization and total outputs", "vi": "Ghi nhớ kết quả và đầu ra toàn phần" },
+          "body": {
+            "en": "Call a pure function twice with 120 and the runtime reuses the cached result safely. Maybe replaces divide-by-zero crashes with Nothing.",
+            "vi": "Gọi hàm thuần hai lần với 120, máy có thể tái dùng kết quả đệm an toàn. Kiểu Maybe biến lỗi chia 0 thành Nothing."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Send a clean price", "vi": "Truyền giá hợp lệ" },
+          "procedure": { "en": "Pick input 120 in Pure mode.", "vi": "Chọn đầu vào 120 ở chế độ Pure." },
+          "description": { "en": "The sealed pipe reads only its argument and tax rate. Side effects stay zero.", "vi": "Ống kín chỉ đọc tham số và thuế suất. Tác dụng phụ bằng 0." },
+          "changed": ["+Pure pipe", "~Output: Just 132.00 USD", "=Side effects: 0"],
+          "preset": { "input": "120", "style": "pure", "taxRate": 0.1, "curried": true, "callCount": 1 }
+        },
+        {
+          "title": { "en": "Trigger a partial crash", "vi": "Gây lỗi hàm chưa toàn phần" },
+          "warning": { "en": "Caution: Impure mode throws a runtime crash on input 0.", "vi": "Cảnh báo: Chế độ Impure sẽ gây sập runtime khi đầu vào là 0." },
+          "procedure": { "en": "Pick Impure mode, then click 0.", "vi": "Chọn chế độ Impure, sau đó bấm 0." },
+          "description": { "en": "Partial functions lie about their output type and fail at runtime.", "vi": "Hàm chưa toàn phần nói dối về kiểu trả về và sập khi đang chạy." },
+          "changed": ["-Total output", "+Runtime Crash", "~Memo: Blocked"],
+          "preset": { "input": "0", "style": "impure", "taxRate": 0.1, "curried": true, "callCount": 2 }
+        },
+        {
+          "title": { "en": "Hit the memoization cache", "vi": "Dùng bộ đệm memoization an toàn" },
+          "procedure": { "en": "Pick Pure mode, 120, and 2x Call.", "vi": "Chọn chế độ Pure, 120 và nút 2x Call." },
+          "description": { "en": "Because no globals exist, repeating 120 returns the cached answer with zero risk.", "vi": "Vì không có biến ngầm, gọi lặp lại 120 trả kết quả đệm ngay với 0 rủi ro." },
+          "changed": ["+Cache Hit (0 ms)", "=Crash risk: 0%"],
+          "preset": { "input": "120", "style": "pure", "taxRate": 0.1, "curried": true, "callCount": 2 }
+        }
+      ],
+      "miniCheck": {
+        "question": {
+          "en": "When is memoization safe to enable?",
+          "vi": "Khi nào ta có thể bật memoization (ghi nhớ kết quả) an toàn?"
+        },
+        "options": [
+          { "en": "When the function mutates a global log", "vi": "Khi hàm ghi thêm vào biến log toàn cục" },
+          { "en": "When the function is pure with zero side effects", "vi": "Khi hàm thuần khiết và không có tác dụng phụ" },
+          { "en": "When the function throws on zero", "vi": "Khi hàm ném lỗi lúc gặp số 0" }
+        ],
+        "answerIdx": 1,
+        "explain": {
+          "en": "Only pure functions guarantee the same output for the same input every time.",
+          "vi": "Chỉ hàm thuần mới đảm bảo cùng một đầu vào luôn trả cùng một đầu ra mọi lúc."
+        }
+      },
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 1: Discipline is Freedom", "vi": "C1: Kỷ luật tạo tự do" }, "idea": { "en": "Purity enables safe memoization and compiler rewrites.", "vi": "Tính thuần cho phép memoization và tối ưu hóa biên dịch an toàn." } },
+        { "book": "B2", "chapter": { "en": "Ch 8: Total Functions", "vi": "C8: Hàm toàn phần" }, "idea": { "en": "Encode impossible inputs using Maybe instead of throwing.", "vi": "Diễn tả đầu vào không hợp lệ bằng Maybe thay vì ném lỗi." } }
+      ]
+    },
+    "ch03": {
+      "id": "ch03",
+      "num": "03",
+      "level": { "en": "Novice", "vi": "Nhập môn" },
+      "title": { "en": "Currying, Pipes & Tail Recursion", "vi": "Currying, Pipe & Đệ quy Đuôi" },
+      "summary": {
+        "en": "Replace mutable for-loops with List pattern matching, tail recursion, and readable >>> pipelines.",
+        "vi": "Thay vòng lặp biến đổi bằng khớp mẫu List, đệ quy đuôi và dây chuyền >>> dễ đọc."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 1.2.2, Ch 2–5 (Composition, Currying, Pattern Matching, Lists)",
+        "vi": "Sách 1: Chương 1.2.2, Chương 2–5 (Ghép hàm, Currying, Khớp mẫu, List)"
+      },
+      "metaphor": {
+        "en": "Think of passing one tally sheet down a line. You add each number and hand the sheet onward.",
+        "vi": "Giống truyền một tờ sổ cộng dồn qua hàng người. Mỗi người cộng thêm số của mình rồi chuyển tiếp."
+      },
+      "concepts": ["currying", "pattern-matching", "tail-recursion"],
+      "prose": [
+        {
+          "heading": { "en": "No mutable variables, no classic loops", "vi": "Không biến đột biến, không vòng lặp kiểu cũ" },
+          "body": {
+            "en": "PureScript has no mutable i++ loop counter. Instead, you match a List as either Nil or Cons x xs.",
+            "vi": "PureScript không dùng bộ đếm i++ đột biến. Thay vào đó, ta khớp mẫu List là rỗng (Nil) hoặc đầu-đuôi (Cons x xs)."
+          }
+        },
+        {
+          "heading": { "en": "Why tail recursion stays fast", "vi": "Vì sao đệ quy đuôi luôn gọn nhẹ?" },
+          "body": {
+            "en": "When the recursive call is the last expression, the compiler turns it into a flat loop with O(1) stack space.",
+            "vi": "Khi lời gọi đệ quy là biểu thức cuối cùng, trình biên dịch tối ưu nó thành vòng lặp phẳng tốn bộ nhớ O(1)."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Start at Cons 10 xs", "vi": "Bắt đầu ở mẫu Cons 10 xs" },
+          "procedure": { "en": "Keep Tail Recursion on at Step 0.", "vi": "Giữ chế độ Tail Recursion ở Bước 0." },
+          "description": { "en": "Accumulator acc starts at 0 while the full list [10, 20, 30] waits.", "vi": "Biến cộng dồn acc bắt đầu từ 0 trong khi cả danh sách [10, 20, 30] đang chờ." },
+          "changed": ["~acc: 0", "~Pattern: Cons 10 xs", "=Mutations: 0"],
+          "preset": { "style": "tailRec", "step": 0, "pipeOrder": true }
+        },
+        {
+          "title": { "en": "Step through the list", "vi": "Đi từng bước qua danh sách" },
+          "procedure": { "en": "Click Next Step until acc hits 60.", "vi": "Bấm Next Step cho đến khi acc đạt 60." },
+          "description": { "en": "Each pass adds head x into acc and recurses on the shorter tail xs.", "vi": "Mỗi bước cộng phần đầu x vào acc và gọi tiếp trên phần đuôi xs ngắn hơn." },
+          "changed": ["~acc: 60", "~Pattern: Nil -> acc", "=Stack: O(1)"],
+          "preset": { "style": "tailRec", "step": 3, "pipeOrder": true }
+        },
+        {
+          "title": { "en": "Contrast mutable loop", "vi": "So sánh với vòng lặp biến đổi" },
+          "procedure": { "en": "Switch style to for Loop.", "vi": "Chuyển chế độ sang for Loop." },
+          "description": { "en": "Imperative loops overwrite both i and total at every tick, adding shared-state bugs.", "vi": "Vòng lặp mệnh lệnh ghi đè cả i lẫn total ở mỗi bước, dễ sinh lỗi trạng thái." },
+          "changed": ["+Mutations: 4", "-O(1) pure safety"],
+          "preset": { "style": "forLoop", "step": 2, "pipeOrder": true }
+        }
+      ],
+      "miniCheck": {
+        "question": {
+          "en": "Which pattern ends recursion safely on a List?",
+          "vi": "Mẫu nào kết thúc đệ quy an toàn trên List?"
+        },
+        "options": [
+          { "en": "i++ < arr.length", "vi": "i++ < arr.length" },
+          { "en": "Nil -> acc", "vi": "Nil -> acc" },
+          { "en": "throw EmptyError", "vi": "throw EmptyError" }
+        ],
+        "answerIdx": 1,
+        "explain": {
+          "en": "Matching Nil returns the accumulated total and guarantees termination.",
+          "vi": "Khớp mẫu Nil trả về tổng đã cộng dồn và đảm bảo hàm dừng sạch sẽ."
+        }
+      },
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 2: Functions & Currying", "vi": "C2: Hàm & Currying" }, "idea": { "en": "Compose pipelines left-to-right with >>>.", "vi": "Ghép dây chuyền hàm từ trái sang phải bằng >>>." } },
+        { "book": "B1", "chapter": { "en": "Ch 3.2: Pattern Matching & Lists", "vi": "C3.2: Khớp mẫu & List" }, "idea": { "en": "Deconstruct data cleanly into Nil and Cons x xs.", "vi": "Tách dữ liệu gọn gàng thành Nil và Cons x xs." } }
+      ]
+    },
+    "ch04": {
+      "id": "ch04",
+      "num": "04",
+      "level": { "en": "Act I Boss", "vi": "Boss Phần I" },
+      "title": { "en": "Pure Pricing Arena", "vi": "Đấu trường Tính giá Thuần" },
+      "summary": {
+        "en": "Apply Event Storming, Purity, Totality, Currying, and Tail Recursion across four escalating cases.",
+        "vi": "Vận dụng Event Storming, Hàm thuần, Toàn phần, Currying và Đệ quy đuôi qua 4 ca tăng dần."
+      },
+      "bookRef": {
+        "en": "Act I Synthesis: Book 1 Ch 1–5 + Book 2 Ch 1–2, 8",
+        "vi": "Tổng hợp Phần I: Sách 1 C1–5 + Sách 2 C1–2, 8"
+      },
+      "metaphor": {
+        "en": "Think of a four-stage flight check before launching Act II types.",
+        "vi": "Giống bảng kiểm 4 bước trước khi cất cánh sang Phần II về hệ thống kiểu."
+      },
+      "concepts": ["domain-event", "pure-function", "total-function", "tail-recursion"],
+      "prose": [
+        {
+          "heading": { "en": "Play to prove mastery", "vi": "Chơi để kiểm chứng làm chủ Phần I" },
+          "body": {
+            "en": "Each case starts broken. Use Undo (Ctrl+Z) or Hint 1–3 anytime and aim for three stars.",
+            "vi": "Mỗi ca bắt đầu ở trạng thái lỗi. Dùng Undo (Ctrl+Z) hoặc Gợi ý 1–3 bất kỳ lúc nào để đạt 3 sao."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Clear Cases 1 to 4", "vi": "Vượt qua Ca 1 đến Ca 4" },
+          "procedure": { "en": "Fix one concept in Case 1, then advance.", "vi": "Sửa đúng một khái niệm ở Ca 1 rồi tiến tiếp." },
+          "description": { "en": "Case 4 combines all four Act I rules at once.", "vi": "Ca 4 kết hợp đồng thời cả 4 nguyên tắc của Phần I." },
+          "changed": ["+4 Act I Boss cases", "+Undo Ctrl+Z", "+3-tier hints"]
+        }
+      ],
+      "miniCheck": {
+        "question": {
+          "en": "What combination achieves 100% across all four Act I gauges?",
+          "vi": "Tổ hợp nào giúp cả 4 đồng hồ Phần I đạt 100%?"
+        },
+        "options": [
+          { "en": "DB-first, Impure, Partial, for-loop", "vi": "DB-first, Impure, Partial, for-loop" },
+          { "en": "Event Storming, Pure, Total + Curried, TailRec", "vi": "Event Storming, Pure, Total + Curried, TailRec" },
+          { "en": "Event Storming, Impure, Total, for-loop", "vi": "Event Storming, Impure, Total, for-loop" }
+        ],
+        "answerIdx": 1,
+        "explain": {
+          "en": "Act I unites clear domain events with pure, total, curried, immutable code.",
+          "vi": "Phần I kết hợp sự kiện miền rõ ràng với mã thuần, toàn phần, curry và bất biến."
+        }
+      },
+      "books": [
+        { "book": "B1+B2", "chapter": { "en": "Act I Capstone Check", "vi": "Kiểm tra cuối Phần I" }, "idea": { "en": "Verify domain language and pure basics before Act II ADTs.", "vi": "Chắc nền ngôn ngữ miền và hàm thuần trước khi học ADT." } }
+      ],
+      "cases": [
+        {
+          "stage": { "en": "1 · Introduce", "vi": "1 · Nhập môn" },
+          "title": { "en": "Replace DB-First Table", "vi": "Thay bảng DB rối rắm" },
+          "goal": { "en": "Model business facts using Event Storming instead of one coupled SQL table.", "vi": "Mô hình hóa nghiệp vụ bằng Event Storming thay vì một bảng SQL trộn lẫn." },
+          "hints": [
+            { "en": "Symptom: Events gauge sits at 20%.", "vi": "Triệu chứng: Đồng hồ Events đang ở 20%." },
+            { "en": "Cause: DB-First mixes Sales, Shipping, and Billing.", "vi": "Nguyên nhân: Thiết kế DB trộn lẫn Bán hàng, Kho và Hóa đơn." },
+            { "en": "Fix: Switch Domain Model to Event Storming.", "vi": "Cách sửa: Chuyển Mô hình miền sang Event Storming." }
+          ]
+        },
+        {
+          "stage": { "en": "2 · Develop", "vi": "2 · Phát triển" },
+          "title": { "en": "Seal Hidden Global State", "vi": "Khóa kín biến toàn cục" },
+          "goal": { "en": "Make the pricing helper pure so memoization stays safe.", "vi": "Chuyển hàm tính giá sang thuần khiết để memoization an toàn." },
+          "hints": [
+            { "en": "Symptom: Purity gauge sits at 25%.", "vi": "Triệu chứng: Đồng hồ Purity đang ở 25%." },
+            { "en": "Cause: Hidden global variables leak side effects.", "vi": "Nguyên nhân: Biến toàn cục ngầm gây tác dụng phụ." },
+            { "en": "Fix: Switch Purity to Pure.", "vi": "Cách sửa: Chuyển Purity sang Thuần (Pure)." }
+          ]
+        },
+        {
+          "stage": { "en": "3 · Twist", "vi": "3 · Kết hợp" },
+          "title": { "en": "Total Output + Curried Rate", "vi": "Hàm toàn phần + Curried" },
+          "goal": { "en": "Return Maybe for bad inputs and curry the tax rate for reuse.", "vi": "Trả Maybe cho đầu vào xấu và curry thuế suất để tái sử dụng." },
+          "hints": [
+            { "en": "Symptom: Totality gauge sits below 100%.", "vi": "Triệu chứng: Đồng hồ Totality chưa đạt 100%." },
+            { "en": "Cause: Division crashes on zero and tax rate stays uncurried.", "vi": "Nguyên nhân: Phép chia sập ở 0 và chưa tách tham số thuế." },
+            { "en": "Fix: Turn on Total (Maybe) and Curried Rate.", "vi": "Cách sửa: Bật Total (Maybe) và Curried Rate." }
+          ]
+        },
+        {
+          "stage": { "en": "4 · Mastery", "vi": "4 · Làm chủ" },
+          "title": { "en": "Full Act I Refactor", "vi": "Tái cấu trúc toàn Phần I" },
+          "goal": { "en": "Bring Events, Purity, Totality, and Immutability all to 100%.", "vi": "Đưa cả Events, Purity, Totality và Immutability lên 100%." },
+          "hints": [
+            { "en": "Symptom: All four gauges report red warnings.", "vi": "Triệu chứng: Cả bốn đồng hồ đều báo đỏ." },
+            { "en": "Cause: DB table, globals, partial crash, and mutable loop remain.", "vi": "Nguyên nhân: Còn bảng DB rối, biến ngầm, crash 0 và vòng lặp đột biến." },
+            { "en": "Fix: Enable Event Storming, Pure, Total, and TailRec.", "vi": "Cách sửa: Bật Event Storming, Pure, Total và TailRec." }
+          ]
+        }
+      ]
+    }
+  }
+}

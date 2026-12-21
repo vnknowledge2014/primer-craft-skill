@@ -25,7 +25,7 @@ Order every challenge track in a rising sawtooth—never drop a beginner into a 
 
 ### Step 2: Build Pure Event-Driven State + Exact Undo
 
-Model actions as `applyAction(state, action) -> { state, events }`. Push a snapshot before every user edit so **Undo (`Ctrl+Z`)** and **Reset** are instant and exact. Persist mastery inside a **versioned** `localStorage` record (`schemaVersion: 2`) with safe `v1 -> v2` migration.
+Model actions as `applyAction(state, action) -> { state, events }` mapped from shared `ActionIntent` commands (`NEXT`, `PREV`, `ADJUST_UP`, `ADJUST_DOWN`, `CONFIRM`, `UNDO`, `HINT`, `RESET`) so mouse, touch, keyboard, and TV D-pad share identical state transitions. Push a snapshot before every user edit so **Undo (`Ctrl+Z`)** and **Reset** are instant and exact. Persist mastery inside a **versioned** `localStorage` or SQLite WASM record (`schemaVersion: 2`) with safe migration.
 
 ### Step 3: Ship a 3-Tier Progressive Hint Ladder
 

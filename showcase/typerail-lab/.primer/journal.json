@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "topic": "TypeRail Lab: PureScript + FP + Functional DDD",
+  "brief": "Novice-to-Master interactive 2D SVG primer synthesizing PureScript FP (Scalfani) and Functional DDD (Wlaschin) with playable refactoring bench.",
+  "effort": "arcade",
+  "max_passes": 8,
+  "passes_used": 5,
+  "best_pass": 5,
+  "consecutive_discards": 0,
+  "phase": "done",
+  "next_step": "Delivered and verified across all 5 gates.",
+  "latest_metrics": {
+    "chapters_live": 19,
+    "glossary_terms": 25,
+    "perf": 100,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "agentic": 75,
+    "lcp_ms": 1171,
+    "cls": 0,
+    "tbt_ms": 68,
+    "initial_gzip_kb": 46.3,
+    "book_svgs": 76
+  },
+  "recent_passes": [
+    {
+      "pass": 3,
+      "status": "keep",
+      "change": "Milestone 1 v3: Book/Lab modes, Act I ch01-04 complete, 18-ch outline, Concept dialog, EN/VI book compiler, flex:none A11y fix",
+      "evidence": "LH 99/100/100/100/75 (LCP 1.4s, CLS 0.016); STE 346/0 err; SVG 36/0 err; playtest 0 errors",
+      "metrics": {
+        "perf": 99,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "agentic": 75,
+        "lcp_ms": 1382,
+        "cls": 0.016,
+        "tbt_ms": 100,
+        "initial_gzip_kb": 38.6,
+        "book_svgs": 36
+      },
+      "ts": "2026-12-21T09:49:38Z"
+    },
+    {
+      "pass": 4,
+      "status": "keep",
+      "change": "Milestone 2: Acts II-III complete (ch06-ch10, ch12-ch13 Boss Arena + act2/3 models & SVGs)",
+      "evidence": "STE act2(69)+act3(101) 0 err; v4 model assertions PASS; Ch 06-13 playtest PASS",
+      "metrics": {
+        "chapters_live": 16,
+        "ste_errors": 0
+      },
+      "ts": "2026-12-21T13:21:33Z"
+    },
+    {
+      "pass": 5,
+      "status": "keep",
+      "change": "Milestone 3: Act IV complete (ch14 ACL, ch16 CQRS/Aff, ch17 Full-Stack), 19/19 LIVE, 76 SVGs compiled EN+VI",
+      "evidence": "LH 100/100/100/100/75 (LCP 1.2s, CLS 0, TBT 68ms); STE 621/0 err; SVG 76/0 err; playtest 0 errors",
+      "metrics": {
+        "chapters_live": 19,
+        "glossary_terms": 25,
+        "perf": 100,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "agentic": 75,
+        "lcp_ms": 1171,
+        "cls": 0,
+        "tbt_ms": 68,
+        "initial_gzip_kb": 46.3,
+        "book_svgs": 76
+      },
+      "ts": "2026-12-21T13:21:33Z"
+    }
+  ],
+  "signoff": {
+    "play": "All 19/19 chapters (Acts I-IV + Capstone) live and interactive in both Book and Lab modes",
+    "replay": "v1/v2/v3->v4 localStorage migration, Undo in Ch 04/Ch 13/Ch 19, Mini-Checks saved",
+    "presentation": "DESIGN.md 2339 chars (585t), 76/76 compiled SVGs 0 errors, responsive 1440px & 390px",
+    "challenge": "3 Nintendo 4-step Boss Arenas (Ch 04, Ch 13, Ch 19 = 12 stars) with Undo, 3-tier hints, Juice, WebAudio",
+    "health": "LH median-of-3: 100/100/100/100/75 (LCP 1171ms, CLS 0, TBT 68ms), STE 621 strings 0 err, 0 console errors"
+  },
+  "updated_at": "2026-12-21T13:21:34Z"
+}

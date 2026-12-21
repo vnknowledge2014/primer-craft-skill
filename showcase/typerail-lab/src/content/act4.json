@@ -1,0 +1,179 @@
+{
+  "chapters": {
+    "ch14": {
+      "id": "ch14",
+      "num": "14",
+      "level": { "en": "Advanced", "vi": "Nâng cao" },
+      "title": { "en": "Bounded Context Maps & ACL", "vi": "Bản đồ Ngữ cảnh & ACL" },
+      "summary": {
+        "en": "Place an Anti-Corruption Layer between your domain and external APIs to absorb breaking renames.",
+        "vi": "Đặt Lớp Chống Ô nhiễm ACL giữa miền của bạn và API ngoài để hấp thụ thay đổi tên trường."
+      },
+      "bookRef": {
+        "en": "Book 2: Ch 3 (Context Maps, Anti-Corruption Layer)",
+        "vi": "Sách 2: Chương 3 (Bản đồ Ngữ cảnh, Lớp Chống Ô nhiễm)"
+      },
+      "metaphor": {
+        "en": "Think of a travel power adapter shielding your laptop from foreign wall sockets.",
+        "vi": "Giống cục chuyển ổ cắm bảo vệ laptop khỏi chuẩn điện khác ở nước ngoài."
+      },
+      "concepts": ["acl", "bounded-context"],
+      "prose": [
+        {
+          "heading": { "en": "Stop outside churn at the border", "vi": "Chặn thay đổi bên ngoài ngay tại biên giới" },
+          "body": {
+            "en": "When a legacy API renames zip to zip_code_v2, Shared Kernel breaks nine files. An ACL adapter isolates the edit to one line.",
+            "vi": "Khi API cũ đổi zip thành zip_code_v2, Shared Kernel làm gãy 9 file. Lớp ACL khoanh vùng việc sửa gọn vào đúng một dòng."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Break a Shared Kernel", "vi": "Làm gãy Shared Kernel" },
+          "warning": { "en": "Caution: Sharing types across legacy boundaries spreads breaking edits everywhere.", "vi": "Cảnh báo: Dùng chung kiểu với hệ thống cũ làm lỗi lan khắp dự án." },
+          "procedure": { "en": "Select Shared Kernel, then click Rename Field.", "vi": "Chọn Shared Kernel rồi bấm Rename Field." },
+          "description": { "en": "Nine domain files break immediately when the external API renames one field.", "vi": "Chín file miền bị lỗi ngay lập tức khi API ngoài đổi tên đúng một trường." },
+          "changed": ["+9 broken files", "-Core isolation"],
+          "preset": { "relation": "shared", "legacyRenamed": true }
+        },
+        {
+          "title": { "en": "Absorb change with ACL", "vi": "Hấp thụ thay đổi bằng ACL" },
+          "procedure": { "en": "Switch to ACL Adapter.", "vi": "Chuyển sang ACL Adapter." },
+          "description": { "en": "Core broken files drop straight to zero; only the translation line changes.", "vi": "Số file lỗi trong lõi giảm về 0; chỉ cần sửa đúng một dòng phiên dịch." },
+          "changed": ["~Core broken: 0", "+1 adapter edit"],
+          "preset": { "relation": "acl", "legacyRenamed": true }
+        }
+      ],
+      "miniCheck": {
+        "question": { "en": "Where should an external API field rename be handled?", "vi": "Nên xử lý việc API ngoài đổi tên trường ở đâu?" },
+        "options": [
+          { "en": "Inside every domain module", "vi": "Trong mọi module miền" },
+          { "en": "Inside the Anti-Corruption Layer adapter", "vi": "Bên trong bộ chuyển đổi ACL" },
+          { "en": "Inside CSS layout", "vi": "Trong CSS" }
+        ],
+        "answerIdx": 1,
+        "explain": { "en": "The ACL translates external shapes once so domain types stay clean.", "vi": "ACL dịch cấu trúc ngoài một lần duy nhất giúp kiểu miền luôn sạch." }
+      },
+      "books": [
+        { "book": "B2", "chapter": { "en": "Ch 3: Context Maps & ACL", "vi": "C3: Bản đồ Ngữ cảnh & ACL" }, "idea": { "en": "Protect downstream models with explicit translators.", "vi": "Bảo vệ mô hình bên trong bằng bộ phiên dịch tường minh." } }
+      ]
+    },
+    "ch16": {
+      "id": "ch16",
+      "num": "16",
+      "level": { "en": "Advanced", "vi": "Nâng cao" },
+      "title": { "en": "Effect, Aff, CQS & CQRS", "vi": "Effect, Aff, CQS & CQRS" },
+      "summary": {
+        "en": "Run non-blocking async IO with Aff fibers and separate write event streams from read views.",
+        "vi": "Chạy tác vụ bất đồng bộ không khóa luồng bằng Aff và tách luồng ghi sự kiện khỏi bảng đọc."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 22–23 (Effect & Aff) · Book 2: Ch 12 (Persistence, CQS/CQRS)",
+        "vi": "Sách 1: Chương 22–23 (Effect & Aff) · Sách 2: Chương 12 (Lưu trữ, CQS/CQRS)"
+      },
+      "metaphor": {
+        "en": "Think of separate kitchen ticket rails and pickup display boards running in parallel.",
+        "vi": "Giống ray phiếu order cho bếp và bảng hiển thị gọi món chạy song song tách biệt."
+      },
+      "concepts": ["cqrs-aff", "domain-event"],
+      "prose": [
+        {
+          "heading": { "en": "Queries answer; commands change state", "vi": "Truy vấn chỉ trả lời; lệnh mới đổi trạng thái" },
+          "body": {
+            "en": "CQRS writes immutable OrderPlaced events and projects fast read views separately, dropping lock contention to zero.",
+            "vi": "CQRS ghi sự kiện OrderPlaced bất biến và chiếu bảng đọc riêng biệt, giảm tranh chấp khóa về 0."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Run Effect vs Aff", "vi": "So sánh Effect và Aff" },
+          "procedure": { "en": "Pick 4x Orders and toggle Effect vs Aff.", "vi": "Chọn 4x Orders rồi chuyển qua lại Effect và Aff." },
+          "description": { "en": "Parallel Aff fibers finish in 120 ms instead of stacking sequentially to 480 ms.", "vi": "Sợi Aff song song hoàn tất trong 120 ms thay vì cộng dồn tuần tự lên 480 ms." },
+          "changed": ["~Latency: 120 ms", "+parSequence"],
+          "preset": { "runtime": "aff", "model": "cqrs", "orderCount": 4 }
+        },
+        {
+          "title": { "en": "Compare CRUD vs CQRS locks", "vi": "So sánh khóa CRUD và CQRS" },
+          "procedure": { "en": "Switch CRUD Table vs CQRS Events.", "vi": "Chuyển giữa CRUD Table và CQRS Events." },
+          "description": { "en": "Dedicated read projections drop table lock wait time straight to zero.", "vi": "Bảng đọc tách riêng đưa thời gian chờ khóa về đúng 0 ms." },
+          "changed": ["~Read lock: 0 ms"],
+          "preset": { "runtime": "aff", "model": "crud", "orderCount": 4 }
+        }
+      ],
+      "miniCheck": {
+        "question": { "en": "What is the main win of separating CQRS read views from write events?", "vi": "Lợi ích chính khi tách bảng đọc CQRS khỏi luồng ghi sự kiện là gì?" },
+        "options": [
+          { "en": "Zero read-write lock contention and clearer models", "vi": "Triệt tiêu tranh chấp khóa đọc-ghi và làm rõ mô hình" },
+          { "en": "Replacing types with JSON strings", "vi": "Thay kiểu bằng chuỗi JSON" },
+          { "en": "Removing error handling", "vi": "Bỏ xử lý lỗi" }
+        ],
+        "answerIdx": 0,
+        "explain": { "en": "Separate read projections stay fast and avoid mutating shared write tables.", "vi": "Bảng đọc riêng luôn nhanh và tránh đụng độ trên bảng ghi." }
+      },
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 22–23: Effect & Aff", "vi": "C22–23: Effect & Aff" }, "idea": { "en": "Distinguish synchronous Effect from async Aff fibers.", "vi": "Phân biệt Effect đồng bộ với sợi Aff bất đồng bộ." } },
+        { "book": "B2", "chapter": { "en": "Ch 12: CQS & CQRS", "vi": "C12: CQS & CQRS" }, "idea": { "en": "Keep read models tuned independently from write invariants.", "vi": "Tối ưu mô hình đọc độc lập khỏi bất biến ghi." } }
+      ]
+    },
+    "ch17": {
+      "id": "ch17",
+      "num": "17",
+      "level": { "en": "Master", "vi": "Làm chủ" },
+      "title": { "en": "HTTPure & Halogen Full-Stack", "vi": "HTTPure & Halogen Full-Stack" },
+      "summary": {
+        "en": "Guard JS interop with safe FFI decoders and share one domain module between HTTPure and Halogen.",
+        "vi": "Bảo vệ giao tiếp JS bằng bộ giải mã FFI an toàn và dùng chung một module kiểu giữa HTTPure và Halogen."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 26–30 (FFI, HTTPure Backend, Halogen Frontend)",
+        "vi": "Sách 1: Chương 26–30 (FFI, HTTPure Backend, Halogen Frontend)"
+      },
+      "metaphor": {
+        "en": "Think of one master blueprint shared by both the factory line and the store team.",
+        "vi": "Giống một bản vẽ gốc dùng chung cho cả nhà máy backend lẫn đội giao diện frontend."
+      },
+      "concepts": ["fullstack-purs", "adt"],
+      "prose": [
+        {
+          "heading": { "en": "Zero silent API drift between server and UI", "vi": "Không bao giờ lệch API âm thầm giữa server và UI" },
+          "body": {
+            "en": "Rename a field in Shared.Order.purs and the compiler flags both HTTPure and Halogen together before deploy.",
+            "vi": "Đổi tên một trường trong Shared.Order.purs là trình biên dịch báo ngay cả HTTPure lẫn Halogen trước khi triển khai."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Inspect unsafe FFI risk", "vi": "Quan sát rủi ro FFI không kiểm tra" },
+          "warning": { "en": "Caution: Unsafe foreign imports skip the PureScript type checker completely.", "vi": "Cảnh báo: Import FFI thô bỏ qua hoàn toàn trình kiểm tra kiểu PureScript." },
+          "procedure": { "en": "Turn Guarded FFI off.", "vi": "Tắt chế độ Guarded FFI." },
+          "description": { "en": "Raw JS values can crash the backend at runtime with zero compiler warning.", "vi": "Dữ liệu JS thô có thể làm sập backend lúc chạy mà compiler không báo gì." },
+          "changed": ["~FFI risk: HIGH", "-Safe decoder"],
+          "preset": { "guardedFfi": false, "renamedField": false }
+        },
+        {
+          "title": { "en": "Rename a shared field", "vi": "Đổi tên một trường dùng chung" },
+          "procedure": { "en": "Turn Guarded FFI on, then click Rename Field.", "vi": "Bật Guarded FFI rồi bấm Rename Field." },
+          "description": { "en": "The compiler catches both HTTPure and Halogen instantly with zero silent bugs.", "vi": "Compiler bắt ngay cả hai phía HTTPure và Halogen với 0 lỗi lệch ngầm." },
+          "changed": ["+2 compiler flags", "=Silent drift: 0"],
+          "preset": { "guardedFfi": true, "renamedField": true }
+        }
+      ],
+      "miniCheck": {
+        "question": { "en": "What happens when you rename a field in Shared.Order.purs?", "vi": "Điều gì xảy ra khi đổi tên một trường trong Shared.Order.purs?" },
+        "options": [
+          { "en": "Frontend breaks silently in production", "vi": "Frontend lỗi âm thầm trên production" },
+          { "en": "Compiler flags both HTTPure and Halogen before deploy", "vi": "Compiler báo ngay cả HTTPure lẫn Halogen trước khi triển khai" },
+          { "en": "Nothing compiles ever again", "vi": "Không thể biên dịch lại nữa" }
+        ],
+        "answerIdx": 1,
+        "explain": { "en": "One shared type definition eliminates silent contract drift.", "vi": "Dùng chung một định nghĩa kiểu loại bỏ hoàn toàn lỗi lệch hợp đồng API." }
+      },
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 26–27: Foreign Function Interface", "vi": "C26–27: FFI" }, "idea": { "en": "Wrap untrusted JS values behind typed decoders.", "vi": "Bọc giá trị JS chưa tin cậy sau bộ giải mã có kiểu." } },
+        { "book": "B1", "chapter": { "en": "Ch 28–30: HTTPure & Halogen", "vi": "C28–30: HTTPure & Halogen" }, "idea": { "en": "Run pure functional models end-to-end across server and UI.", "vi": "Chạy mô hình hàm thuần xuyên suốt từ server tới UI." } }
+      ]
+    }
+  }
+}

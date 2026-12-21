@@ -9,7 +9,7 @@ Write crisp, unambiguous learning copy that translates cleanly across 20+ langua
 
 ## Prerequisites
 
-- Python 3 (standard library only) for `scripts/lint_ste_copy.py`.
+- Rust CLI `primer` on `PATH` (`primer lint-ste` and `primer book`).
 - Structured lesson JSON (`src/content/lessons.json`) or Markdown/HTML text.
 - Read `references/ste100-rules.md` and `references/copy-slop-banlist.md`.
 
@@ -37,7 +37,9 @@ In Fault Labs or electrical/mechanical steps, write **Warning** / **Caution** li
 ### Step 5: Lint Automatically
 
 ```bash
-python3 ~/.config/_skills_/primer-copy-ste/scripts/lint_ste_copy.py src/content/lessons.json
+primer lint-ste src/content/lessons.json
+# Optional: compile bilingual static-first Markdown + print HTML book
+primer book --input src/content/lessons.json --out-dir dist/book
 ```
 
 Fix every word-count error and banned slop word, then re-run until exit code `0`.
@@ -68,4 +70,4 @@ Fix every word-count error and banned slop word, then re-run until exit code `0`
 
 ### Advanced Example
 
-In `src/content/lessons.json`, each step stores `procedure`, `description`, `warning` (optional), `changed[]`, and `en`/`vi` pairs. Running `lint_ste_copy.py` scans every English `procedure` (`<= 20w`), `description` (`<= 25w`), `warning`, and `summary`, checks zero slop words, and emits JSON results.
+In `src/content/lessons.json`, each step stores `procedure`, `description`, `warning` (optional), `changed[]`, and `en`/`vi` pairs. Running `primer lint-ste` scans every English `procedure` (`<= 20w`), `description` (`<= 25w`), `warning`, and `summary`, checks zero slop words, and emits JSON results.

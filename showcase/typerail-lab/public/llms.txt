@@ -1,0 +1,34 @@
+# TypeRail Lab — The Complete TypeRail Interactive Book (19/19 Chapters)
+
+> Complete bilingual (English / Vietnamese) single-source interactive book and lab synthesizing PureScript Functional Programming (Charles Scalfani, Ch 1–30) and Domain Modeling Made Functional (Scott Wlaschin, Ch 1–13). Built with `primer-craft` v2.0.
+
+## Act I — Foundations
+- [Ch 01 Event Storming & Ubiquitous Language](https://typerail-lab.local/#ch01): Past-tense events, bounded context dialects, DB-first anti-pattern.
+- [Ch 02 Purity, Memoization & Maybe](https://typerail-lab.local/#ch02): Sealed pure pipes, safe caching, total `Maybe` outputs.
+- [Ch 03 Currying, Pipes & Tail Recursion](https://typerail-lab.local/#ch03): List pattern matching, `O(1)` tail recursion, `>>>` composition.
+- [Ch 04 Act I Boss: Pure Pricing Arena](https://typerail-lab.local/#ch04): Four cases with live gauges, Undo (`Ctrl+Z`), and 3-tier hints.
+
+## Act II — Types as Business Rules
+- [Ch 05 Types as Walls (ADTs)](https://typerail-lab.local/#ch05): Collapse 6 illegal states to 0 using `newtype`, sum types, `NonEmptyArray`.
+- [Ch 06 Smart Constructors & Aggregates](https://typerail-lab.local/#ch06): Hidden raw constructors, Value Object vs Entity equality, Aggregate Root invariants.
+- [Ch 07 State Machines via Types](https://typerail-lab.local/#ch07): Distinct `EmptyCart`, `ActiveCart`, `PaidCart` types blocking illegal transitions.
+- [Ch 08 Typeclasses, Semigroup & Folds](https://typerail-lab.local/#ch08): Associative `<>`, `mempty`, `foldl` vs `foldr`.
+
+## Act III — Error Rails & Effect Hierarchy
+- [Ch 09 Workflows as Pipelines & DI](https://typerail-lab.local/#ch09): Dependency injection via plain partial application.
+- [Ch 10 Functor & Bifunctor (lmap)](https://typerail-lab.local/#ch10): `map`, `lmap`, Identity Law across `Maybe`/`Either`/`Array`.
+- [Ch 11 Railroad, Applicative & Monads](https://typerail-lab.local/#ch11): `Either` fail-fast vs Applicative `V` accumulation.
+- [Ch 12 Monad Transformers](https://typerail-lab.local/#ch12): Flat `ReaderT Config (ExceptT Err Aff)` stack with `liftAff`.
+- [Ch 13 Act III Boss: Full PlaceOrder Rail](https://typerail-lab.local/#ch13): Four cases wiring Partial DI, `lmap`, `V+traverse`, and `AppM`.
+
+## Act IV — Production Architecture & Evolution
+- [Ch 14 Bounded Context Maps & ACL](https://typerail-lab.local/#ch14): Anti-Corruption Layer shielding domain core from upstream renames.
+- [Ch 15 Onion, DTO & Pure Sandwich](https://typerail-lab.local/#ch15): Argonaut JSON DTO gate and `Aff` Read -> Pure Core -> `Aff` Write.
+- [Ch 16 Effect, Aff, CQS & CQRS](https://typerail-lab.local/#ch16): Parallel `Aff` fibers and read/write event separation.
+- [Ch 17 HTTPure & Halogen Full-Stack](https://typerail-lab.local/#ch17): Guarded FFI decoders and shared `Shared.Order` types.
+- [Ch 18 Evolve With Compiler](https://typerail-lab.local/#ch18): Compiler-guided rule evolution with 0 silent bugs.
+- [Ch 19 Capstone: Master Architect Bench](https://typerail-lab.local/#ch19): Four final refactoring cases with Undo and live gauges.
+
+## Compiled Offline Books (76 static-first SVGs across EN + VI)
+- `book-dist/TypeRail-Book-EN.md` / `book-dist/TypeRail-Book-EN.html`
+- `book-dist/TypeRail-Book-VI.md` / `book-dist/TypeRail-Book-VI.html`

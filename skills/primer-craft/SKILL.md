@@ -1,78 +1,83 @@
 ---
 name: primer-craft
-description: Token-smart router and 6-stage orchestrator for building interactive, playful visual learning primers ("học mà chơi, chơi mà học") that surpass dilum.dev/primers. Integrates compact DESIGN.md specs, Nintendo-paced play loops, 2D editorial SVGs, procedural 3D cutaways, ASD-STE100 copy, persistent loop journals, and Lighthouse verification. Use when building or upgrading any interactive learning web app.
+description: Single-command /primer master orchestrator for interactive learning primers, books, local-AI labs, and cross-platform apps ($0/mo survival stack). Combines BMAD-inspired routing, 1-question /grill-me gap closure, pure-std Rust CLI plan injection (Flash-Strict & Frontier), bounded RALPH retries (max 3), and 11 specialist skills.
 ---
 
-# Primer Craft v2.0 — Playful Primer Router & Orchestrator
+# Primer Craft v3.0 — Unified `/primer` Orchestrator
 
-Route focused tasks to **1–2 specialist skills max** to prevent token burn, and keep project state persistent in **< 1,500 tokens** via `DESIGN.md` + `.primer/journal.json`.
+Non-tech users invoke **one** command (`/primer <idea>`) without learning sub-skills. A pure-`std` Rust CLI (`primer`) handles routing, gap detection, plan injection, verification, and bounded retries across Flash and Frontier models.
 
 ## Prerequisites
 
-- Node.js 22+, Python 3 (stdlib only), and local Google Chrome/Chromium.
-- Companion skills installed under `~/.config/_skills_/primer-*`.
-- Read `references/token-and-context-budget.md` before long multi-session runs.
+- Rust CLI `primer` on `PATH` (`cargo install --path crates/primer-cli`).
+- All 12 `primer-*` skills in `~/.config/_skills_/` (or `.agents/skills/`, `.claude/skills/`, `.codex/skills/`).
+- Zero Python/Bash/Node scripts required. Read `references/token-and-context-budget.md` for long runs.
 
-## Token-Smart Intent Router
+## 5-Phase `/primer` Workflow
 
-Load **only** the skill(s) required for the current task—never load all 9 at once:
-
-| User Request | Load Max 1–2 Skills |
-|---|---|
-| New topic, stack choice, ADR, or save schema | `primer-architect` |
-| Brand skin, colors, typography, or `DESIGN.md` | `primer-design-md` + `primer-taste` |
-| Flowcharts, isometric diagrams, or timing bars | `primer-diagrams` |
-| 3D cutaway, exploded view, or pin callouts | `primer-sim-3d` |
-| Challenges, hints, undo, juice, or WebAudio | `primer-play` |
-| Lesson copy, EN/VI i18n, warnings, or slop lint | `primer-copy-ste` |
-| Lighthouse, contrast, playtest, or final QA | `primer-verify` |
-| Full end-to-end primer from scratch | Run Stages 1–6 sequentially |
-
-## Persistent Context & Effort Loop
-
-Before starting or resuming **any** primer project, run `scripts/primer_loop.py`:
-
+### Phase 0 — Scan & Route (`primer plan`)
+Inspect existing files first (`DESIGN.md`, `*.pdf`, `*.md`, `Cargo.toml`, `package.json`), then run:
 ```bash
-python3 ~/.config/_skills_/primer-craft/scripts/primer_loop.py init . --topic "Topic" --effort arcade --brief "Goal"
-python3 ~/.config/_skills_/primer-craft/scripts/primer_loop.py brief .
+primer plan --prompt "<user request>" --dir . --model-tier flash
 ```
+Focused intents (`fix_bug`, `upgrade_design`, `verify_only`, `book_compile`, `add_feature`) skip interviews and route straight to 1–2 skills.
 
-Effort pass caps: `quick` (3), `arcade` (8, default), `overdrive` (16). Two consecutive `discard` passes flip `phase` to `rethink` so the agent simplifies instead of looping. Read `primer_loop.py brief .` + `DESIGN.md` instead of re-reading entire codebases on resume.
+### Phase 1 — Smart `/grill-me` (Only on Gaps)
+If `needs_grill_me: true`, ask **ONE question per turn** (max 3–4), plain language, **(Recommended)** first. Skip facts already in the prompt/workspace. On `"default"` / `"mặc định"`, rerun with `--quick`.
 
-## 6-Stage End-to-End Pipeline
+### Phase 2 — Plan Injection & Self-Critique
+```bash
+primer plan --prompt "<req>" --dir . --answers '<json>' --write
+primer loop init . --topic "<topic>" --effort arcade --brief "<goal>"
+```
+Self-critique before coding: *(a) $0/mo backend-free? (b) honest platform (no WKWebView on tvOS)? (c) live Lesson 1 above the fold? (d) token budget capped?*
 
-1. **Architect** (`primer-architect`): Lineage (`2D`/`3D`/`Hybrid`), pure `model.js`, `ADR-001`.
-2. **Design System** (`primer-design-md` + `primer-taste`): Compact 9-section `DESIGN.md` (`<= 2,400 chars`), verify with `check_design_md.py`.
-3. **Visual Stage** (`primer-diagrams` / `primer-sim-3d`): Instant 2D SVG Lesson 1; lazy `import('three')` 3D cutaways.
-4. **Play Loop** (`primer-play`): 4-step teaching curve, live instrument, Undo, 3-tier hints, tiered juice, adaptive WebAudio.
-5. **STE Copy** (`primer-copy-ste`): `<= 20w` proc, `<= 25w` desc, 0 slop words, EN/VI parity, `<noscript>` syllabus.
-6. **Verify & Log** (`primer-verify`): `check_design_md.py`, `lint_ste_copy.py`, `verify_primer_svg.py`, Lighthouse median-of-3, `before -> input -> after` browser playtest, then `primer_loop.py keep` / `finish`.
+### Phase 3 — Execute (Flash-Strict vs Frontier)
+- **Flash-Strict** (`--model-tier flash`): load **1 skill/step max**, pass its `rust_gate` before advancing.
+- **Frontier** (`--model-tier frontier`): up to **2 skills/step**, same Rust gates.
+- Resume in `< 1,500 tokens` via `primer loop brief .` + `DESIGN.md` + `PLAN.md`.
+
+### Phase 4 — Bounded RALPH Verify (Max 3) & `$0` Ship
+Run `primer check-design`, `primer lint-ste`, `primer verify-svg`, `primer audit`, and browser playtest. On failure, call `primer loop retry . --gate <g> --error "<e>"` (`1: direct_fix -> 2: alternative -> 3: simplify -> 4: HALT`). Close with `primer loop finish .`.
+
+## 12-Skill Routing Map
+
+| Intent | Load Max 1–2 Skills |
+|---|---|
+| Topic, lineage, Pure Core, `ActionIntent`, ADR | `primer-architect` |
+| `$0/mo` host, SQLite WASM, `<=16 MiB` chunks | `primer-zero-cost` |
+| Ollama local, BYOK proxy, `<untrusted>`, runtime `/grill-me` | `primer-local-ai` |
+| Web/PWA, Chat-Lite, Tauri v2, Mobile, TV / tvOS Flutter | `primer-platforms` |
+| `DESIGN.md` (`<=2,400 chars`) & craft tokens | `primer-design-md` + `primer-taste` |
+| 2D accessible SVGs / lazy 3D cutaways | `primer-diagrams` / `primer-sim-3d` |
+| Play loop, Undo, 3-tier Hints, Juice, WebAudio | `primer-play` |
+| EN/VI STE100 copy, print book build | `primer-copy-ste` |
+| Rust gates, Lighthouse median-of-3, playtest QA | `primer-verify` |
 
 ## Error Handling
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| Context window bloating | Loaded all 9 skills or raw 30 KB `DESIGN.md` | Route 1–2 skills max; compress `DESIGN.md <= 2,400 chars` |
-| `phase: rethink` in journal | 2 consecutive discarded passes | Simplify design or fix root cause before next pass |
-| Bundle > 250 KB entry | Eager Three.js import | Lazy-load via `import('three')` on 3D lessons |
-| Contrast or STE lint fail | Pale token or long sentence | Run checker and fix flagged line before building |
+| Context bloat | Loaded all 12 skills | Route 1–2 skills/step; read `primer loop brief .` |
+| `phase: rethink` / `halted` | 2 discards or 4th RALPH retry | Simplify design or report blocker |
+| Non-tech friction | Asked stack jargon | Use plain `/grill-me` choices + `$0` defaults |
+| Chat-only user | No IDE/CLI | Paste `packs/primer-chat-pack.md` (`<2,500t`) |
 
 ## Anti-Patterns
 
-- Do NOT read all 9 `SKILL.md` files into context for a single focused fix.
-- Do NOT paste raw `awesome-design-md` dumps (20–44 KB) into prompts.
-- Do NOT lose progress between sessions by skipping `primer_loop.py keep`.
-- Do NOT ship quizzes without hands-on instruments, Undo, or safe teaching steps.
-- Do NOT open with a marketing hero wall; launch directly into the live stage.
+- Do NOT load all 12 `SKILL.md` files for a focused edit.
+- Do NOT bundle multiple `/grill-me` questions in one turn or fake `tvOS` WebViews.
+- Do NOT add paid backends, Python scripts, or Bash wrappers to `primer-craft`.
+- Do NOT retry past 3 RALPH attempts without halting and reporting.
 
 ## Examples
 
 ### Basic Example
 
-Task: `Add undo and hints to Lesson 5.`
-Route: Load **only** `primer-play` + `primer_loop.py brief .`. Keeps turn context under `~1,800 tokens`.
+Prompt: `/primer sửa lỗi contrast chữ dark mode`.
+`primer plan` routes `fix_bug` (`needs_grill_me: false`), loads `primer-design-md`, runs `primer check-design DESIGN.md`, and logs `primer loop keep .`.
 
 ### Advanced Example
 
-Task: `Upgrade Horology Lab to v2.0.`
-Route: Author `DESIGN.md` (`primer-design-md`), add Timegrapher + 4-step Bench + Undo + Hints + Juice + adaptive WebAudio (`primer-play`), fix pin collisions (`primer-sim-3d`), verify all gates (`primer-verify`), and log via `primer_loop.py finish`.
+Prompt: `/primer tạo web + app dạy lập trình hàm song ngữ có gia sư AI chạy cục bộ`.
+`primer plan` asks 1–2 `/grill-me` questions, injects `PLAN.md` + `.primer/workflow.json`, runs specialist skills with bounded RALPH gates, and ships `$0/mo` to Cloudflare Pages.

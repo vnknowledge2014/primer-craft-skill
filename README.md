@@ -1,36 +1,97 @@
-# `primer-craft` v2.0 — Playful Interactive Visual Primer Skill Suite
+# Primer Craft v3.0 — SOTA Visual Learning Primer Suite
 
-A complete, token-efficient **9-skill suite** that turns **any topic** into a tactile, playful, fast interactive visual learning web app (**"học mà chơi, chơi mà học"**) surpassing [`https://dilum.dev/primers`](https://dilum.dev/primers).
+> **English** | [Tiếng Việt](README.vi.md)
 
-Synthesized from **11 live Dilum primers** + **8 upstream frameworks**:
-- **`diagram-design`** (`cathrynlavery/diagram-design`) — editorial 2D SVG rigor & geometric checks
-- **`tech-me`** (`L4ncelotz/tech-me-skills`) — unbiased architecture discovery & ADRs
-- **`taste-skill` + `taste-copywriting`** (`Leonxlnx/taste-skill`) — anti-slop craft & plain language
-- **`ASD-STE100`** — 9 sections of Simplified Technical English
-- **`teardown`** (`elvarofficial/teardown`) — real-dimensions procedural 3D cutaways
-- **`lighthouse-skill`** (`nimajafari/lighthouse-skill`) — median-of-3 Lighthouse v13 verification
-- **`VoltAgent/awesome-design-md`** — compact 9-section `DESIGN.md` (`<= 2,400 chars` / `~600 tokens`)
-- **`gamedev-skills/awesome-gamedev-agent-skills`** — token-smart router, persistent loop journal, Nintendo 4-step pacing, Undo/Hints, tiered trauma-squared juice, adaptive WebAudio, and `before -> input -> after` playtesting
+**One command (`/primer <idea>`), 100% pure-`std` Rust CLI (`primer`), 12 Grade-A skills, `$0/month` survival stack, local-first AI tutors, and cross-platform delivery.**
 
-## All 9 Skills (v2.0)
+Primer Craft v3.0 turns any book, PDF, technical concept, or idea into an interactive, playful learning app (*"học mà chơi, chơi mà học"*) that goes beyond static explainers and [dilum.dev/primers](https://dilum.dev/primers)—without asking non-technical creators to memorize sub-skills or pay for cloud servers before traction.
 
-| Skill | Role | Executable Tooling |
-|---|---|---|
-| `skills/primer-craft/` | Token-smart intent router + persistent loop manager | `scripts/primer_loop.py` |
-| `skills/primer-architect/` | Lineage selector (2D/3D/Hybrid), ADR, pure `applyAction()`, versioned saves | — |
-| `skills/primer-design-md/` | Compact 9-section `DESIGN.md` (`<= 2,400 chars`) & 5 archetypes | `scripts/check_design_md.py` |
-| `skills/primer-taste/` | Visual tokens anchored to `DESIGN.md`, typography, 14-pt craft rubric | — |
-| `skills/primer-diagrams/` | Accessible static-first 2D SVG system + 6 connector rules | `scripts/verify_primer_svg.py` |
-| `skills/primer-sim-3d/` | Procedural cel-shaded 3D, Exploded (`E`), framing & 2-pass pin separation | — |
-| `skills/primer-play/` | 4-step Nintendo curve, Undo/Hints, stars, tiered juice, adaptive WebAudio | — |
-| `skills/primer-copy-ste/` | ASD-STE100 (9 sections) + anti-slop banlist + EN/VI parity | `scripts/lint_ste_copy.py` |
-| `skills/primer-verify/` | Closed-loop gate (`DESIGN.md`, STE, SVG, Lighthouse v13, playtest) | `scripts/run_lighthouse.sh` |
+---
 
-## Persistent Context & Token Budget (< 1,500 tokens cold resume)
-- **`DESIGN.md`**: `<= 600 tokens` (`<= 2,400 chars`) instead of 20–44 KB raw dumps.
-- **`.primer/journal.json`**: `<= 450 tokens` (rolling last 3 passes; full history in `.primer/history.jsonl`).
-- **Router rule**: Load **1–2 specialist skills max** per task.
+## Why v3.0 (Single Unified SOTA)
 
-## Docs & Showcase
-- **[RESEARCH_ANALYSIS.md](./RESEARCH_ANALYSIS.md)** — Full analysis of 11 Dilum apps + 8 frameworks + v2.0 architecture.
-- **[showcase/horology-lab/](./showcase/horology-lab/)** — Live **Horology Lab v2.0** (Watchmaker's Timegrapher, 4-step Bench Cases, Undo, 3-tier Hints, `1–3★` precision ratings, tiered juice, adaptive WebAudio, EN/VI, Dark/Light).
+- **Zero Non-Rust Scripts**: All legacy Python/Bash/Node skill scripts are gone. One compiled **Rust 2024 (`#![forbid(unsafe_code)]`, 0 external crates)** binary `primer` powers routing, gap detection, linting, SVG checks, Lighthouse median audits, book compilation, chat-pack builds, evals, and multi-host installation.
+- **Single-Command `/primer` + Smart `/grill-me`**: Non-technical users only invoke `/primer <idea>`. `primer plan` scans the workspace first, skips interviews when context is clear, and asks **1 decision-splitting question per turn** (max 3–4, recommended default first) only when architecture-changing gaps exist.
+- **BMAD-Inspired Discipline (No Bloat)**: Signal-based routing, explicit skip rules, 4-item Self-Critique Gate before coding, **Flash-Strict** (1 skill/step max) vs **Frontier** (up to 2 skills/step) execution rails, and bounded **RALPH retry (`max 3` → `halt`)** via `primer loop retry`.
+- **Local-First AI Tutor (`$0` Creator API Cost)**: Distilled from `learn-rs` and `nixus-survival`—Ollama Local (`:cloud` tags on static hosts), allowlisted 5-path BYOK `/api/ollama-cloud` edge proxy, mandatory 100% offline fallback, `<untrusted>` prompt-injection firewall, L0/L1/L2 SQLite disclosure, and runtime `/grill-me` AG-UI roadmap interviews.
+- **`$0/month` Survival Stack**: Tier 0 static hosting (Cloudflare Pages / GitHub Pages / Vercel Hobby), client-side SQLite WASM (`sql.js` + IndexedDB + `.db` export/import), chunked `<= 16 MiB` WASM sandboxes cached via Cache API, zero-egress SVG/procedural 3D/WebAudio, and explicit graduation triggers before spending `$1`.
+- **One Pure Core → Five Shells**: Web/PWA (`$0` default), Chat-Lite single-file HTML (`packs/primer-chat-pack.md`, `< 2,500` tokens), Desktop (**Tauri v2** Rust ~5 MB, no Ollama CORS), Mobile (PWA-first → Capacitor/Tauri v2), and Smart TV **10-foot UI** (D-pad spatial nav for Android TV / LG webOS / Samsung Tizen; honest **Flutter** branch for Apple TV `tvOS`).
+
+---
+
+## Install (1 Command)
+
+```bash
+# 1. Build & install the 100% pure-std Rust CLI
+cargo install --path crates/primer-cli
+
+# 2. Install all 12 skills into Omni (~/.config/_skills_/) and/or other hosts
+primer install --skills-dir skills --targets omni
+# Or project-local for Claude Code / Codex / .agents hosts:
+primer install --skills-dir skills --targets agents,claude,codex --project-dir /path/to/app
+```
+
+**No IDE / Chat-only user?** Paste [`packs/primer-chat-pack.md`](packs/primer-chat-pack.md) (`< 2,500 tokens`) into ChatGPT Custom GPT, Claude Projects, or Gemini Gems and type `/primer <your idea>`.
+
+---
+
+## 10 Rust CLI Subcommands (`primer`)
+
+| Command | Purpose |
+|---|---|
+| `primer plan` | Deterministic router, workspace scanner, `/grill-me` gap detector, `PLAN.md` + `.primer/workflow.json` injector |
+| `primer loop` | Persistent journal (`.primer/journal.json` rolling window) + **RALPH bounded retry** (`max 3` → `halt`) |
+| `primer check-design` | Validates 9-section `DESIGN.md` (`<= 2,400 chars` target, WCAG AA `>= 4.5:1`) |
+| `primer lint-ste` | ASD-STE100 linter (`<= 20w` proc, `<= 25w` desc, 46 banned slop words, contextual `unlock` exception) |
+| `primer verify-svg` | Accessible SVG contract, orthogonal connector check, node overlap, label-mask clip, CSS WCAG contrast |
+| `primer audit` | Headless Chrome Lighthouse N-run median aggregator in pure Rust (zero Bash/`jq`/Node helper) |
+| `primer book` | Compiles bilingual JSON (`en`/`vi`) into `BOOK.<lang>.md` + print-ready `book-<lang>.html` |
+| `primer pack-chat` | Compiles `< 2,500t` Chat-Ready Pack (`packs/primer-chat-pack.md`) |
+| `primer eval` | Audits all 12 skills, asserts **0 non-Rust scripts** in `skills/`, runs 26 deterministic routing tests |
+| `primer install` | Syncs `skills/primer-*` cleanly to `omni`, `agents`, `claude`, `codex` |
+
+---
+
+## The 12 SOTA Skills
+
+| Skill | Role |
+|---|---|
+| `primer-craft` | Unified `/primer` master orchestrator (BMAD-inspired + `/grill-me` + Flash/Frontier) |
+| `primer-architect` | Lineage (`2D`/`3D`/`Hybrid`), Pure Core + `ActionIntent`, stack trade-offs, ADR-001 |
+| `primer-zero-cost` | `$0/mo` survival stack, SQLite WASM + IndexedDB, `<= 16 MiB` WASM chunks, graduation triggers |
+| `primer-local-ai` | Local Ollama + 5-path BYOK proxy + offline fallback + `<untrusted>` firewall + runtime `/grill-me` |
+| `primer-platforms` | Web/PWA, Chat-Lite, Tauri v2 Desktop, Mobile, Smart TV 10-ft (Flutter branch for `tvOS`) |
+| `primer-design-md` | Compact 9-section `DESIGN.md` (`<= 2,400 chars` / `~600 tokens`) |
+| `primer-taste` | Archival Paper & Dark Blueprint tokens, typography hierarchy, mobile (`>=48px`) & TV (`>=24px`) rules |
+| `primer-diagrams` | Editorial & isometric 2D accessible SVGs on a 4px grid with 6 connector rules |
+| `primer-sim-3d` | Lazy procedural Three.js cutaways, ink outlines, exploded view, low-power/TV 2D fallback |
+| `primer-play` | Nintendo 4-step teaching curve, `ActionIntent`, Undo, 3-tier Hints, Juice, adaptive WebAudio |
+| `primer-copy-ste` | 80% ASD-STE100 bilingual EN/VI micro-copy, slop banlist, print book compilation |
+| `primer-verify` | Static Rust gates, Lighthouse median-of-3, `before -> input -> after` browser playtest, RALPH signoff |
+
+---
+
+## Showcases Built With `primer-craft`
+
+- **[`showcase/horology-lab/`](showcase/horology-lab/)** — Mechanical 4 Hz watch primer (Lineage C Hybrid: 2D energy chain + lazy 3D cutaway + Witschi-style Timegrapher + 4 Bench Cases, Undo, 3-tier Hints, Juice, adaptive WebAudio).
+- **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Bilingual EN/VI PureScript + FP + Functional DDD **19-chapter interactive Book & Lab** (76 static-first SVGs, 25 glossary terms, 3 Boss Arenas, Lighthouse `100/100/100/100`).
+
+---
+
+## Verify Everything
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+primer eval --skills-dir skills
+primer check-design showcase/horology-lab/DESIGN.md
+primer check-design showcase/typerail-lab/DESIGN.md
+primer lint-ste showcase/typerail-lab/src/content/lessons.json
+primer verify-svg showcase/horology-lab/dist/index.html
+primer verify-svg showcase/typerail-lab/dist/index.html
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

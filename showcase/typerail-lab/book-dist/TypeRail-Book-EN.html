@@ -1,0 +1,1828 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The TypeRail Book — Complete 19-Chapter Edition (English)</title>
+  <style>
+    :root {
+      --paper: #f8f7f3; --canvas: #f8f7f3; --surface: #ffffff; --sunk: #eceae2;
+      --line: #d4d0c5; --line-strong: #9ca3b2; --ink: #161b26; --ink-2: #3d4659;
+      --ink-muted: #525d73; --muted: #525d73; --accent: #0f4c81; --accent-bg: #e7f0f8;
+      --ok: #136844; --ok-bg: #e6f4ed; --warn: #9a4700; --warn-bg: #fef1e3;
+      --err: #b3261e; --err-bg: #fceaea;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+    main { max-width: 820px; margin: 0 auto; padding: 32px 20px; }
+    .cover, .glossary, .chapter { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 24px; break-inside: avoid-page; }
+    h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.25; }
+    .kicker { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .lead { font-size: 16px; color: var(--ink-2); }
+    .ref { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .metaphor { margin: 14px 0; padding: 10px 14px; border-inline-start: 3px solid var(--accent); background: var(--accent-bg); border-radius: 0 8px 8px 0; }
+    .fig { margin: 16px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); }
+    figcaption { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink-2); margin-bottom: 8px; }
+    svg.primer-svg { display: block; width: 100%; height: auto; }
+    .svg-title { fill: var(--ink); font-family: var(--font-display); }
+    .svg-label { fill: var(--ink-2); font-family: var(--font-body); }
+    .svg-muted { fill: var(--muted); font-family: var(--font-body); }
+    .svg-ink2 { fill: var(--ink-2); }
+    .svg-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .svg-accent { fill: var(--accent); } .svg-ok { fill: var(--ok); } .svg-warn { fill: var(--warn); } .svg-err { fill: var(--err); }
+    pre { margin: 10px 0 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-family: var(--font-mono); font-size: 12px; overflow-x: auto; }
+    .quiz { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--ok); background: var(--ok-bg); border-radius: 8px; font-size: 14px; }
+    .explain { font-size: 13px; color: var(--ink-2); margin-bottom: 0; }
+    @media print { body { background: #fff; } .chapter { page-break-before: always; border: none; padding: 0; } .cover { border: none; page-break-after: always; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="cover">
+      <div class="kicker">TypeRail Interactive Book · Complete Edition (19/19 Chapters)</div>
+      <h1>The TypeRail Book — Complete 19-Chapter Edition (English)</h1>
+      <p class="lead">Complete print-ready edition with 38 static-first Before/After SVGs, 25-concept glossary, and Mini-Checks. Press Cmd+P to save as PDF.</p>
+      <p class="ref">Sources: Functional Programming Made Easier (Charles Scalfani, Ch 1–30) · Domain Modeling Made Functional (Scott Wlaschin, Ch 1–13)</p>
+    </header>
+    <section class="glossary">
+      <h2>Ubiquitous Glossary (25 Concepts)</h2>
+      <ul><li><strong>Bounded Context:</strong> A subsystem boundary where each domain word keeps one clear meaning and model.</li><li><strong>Domain Event:</strong> An immutable past-tense record stating that a business fact happened.</li><li><strong>Ubiquitous Language:</strong> Shared vocabulary spoken by domain experts and written straight into code types.</li><li><strong>Pure Function:</strong> A function whose output depends only on its inputs with zero side effects.</li><li><strong>Total Function:</strong> A function that returns a valid typed value for every possible input without crashing.</li><li><strong>Memoization:</strong> Caching a pure function's output by input so repeated calls skip recomputation.</li><li><strong>Currying:</strong> Turning a multi-argument function into a chain of one-argument functions.</li><li><strong>Pattern Matching:</strong> Inspecting a value's exact shape so the compiler checks every branch.</li><li><strong>Tail Recursion:</strong> Calling itself as the final action so the runtime reuses one stack frame.</li><li><strong>Algebraic Data Type:</strong> Composing Product (AND) records and Sum (OR) choices to seal illegal states out.</li><li><strong>Smart Constructor:</strong> A gated factory function that hides the raw constructor and returns Maybe or Either.</li><li><strong>Value Object vs Entity:</strong> Value Objects compare all fields; Entities compare identity ID across edits.</li><li><strong>Aggregate Root:</strong> The single entry point enforcing consistency rules across grouped domain records.</li><li><strong>State Machine:</strong> Modeling each lifecycle stage as a distinct type so illegal transitions fail compilation.</li><li><strong>Typeclass:</strong> A contract of operations and laws that many types can implement explicitly.</li><li><strong>Semigroup &amp; Monoid:</strong> Semigroup merges values associatively via &lt;&gt;; Monoid adds an empty identity value mempty.</li><li><strong>Foldable:</strong> Reducing any container of items down to one summary value step by step.</li><li><strong>Partial Application DI:</strong> Passing helper services first so workflows become clean single-input pipeline steps.</li><li><strong>Functor &amp; Bifunctor:</strong> Functor maps inside the value channel; Bifunctor maps error and value channels separately.</li><li><strong>Railroad Track:</strong> Sending valid values on the top track and errors safely along the bottom track.</li><li><strong>Monad Transformer:</strong> Stacking config (ReaderT), errors (ExceptT), and async IO (Aff) into one flat flow.</li><li><strong>Anti-Corruption Layer:</strong> An adapter at the service edge translating legacy shapes into clean domain types.</li><li><strong>Pure Sandwich:</strong> Reading via Aff on top, computing purely inside, and saving via Aff below.</li><li><strong>CQS, CQRS &amp; Aff:</strong> Splitting write commands from read views while running async tasks safely in Aff.</li><li><strong>Shared Types Full-Stack:</strong> Sharing one PureScript domain module between HTTPure backend and Halogen frontend.</li></ul>
+    </section>
+    <section class="chapter" id="ch01">
+      <div class="kicker">Chapter 01 · Act I · Novice</div>
+      <h2>Event Storming &amp; Ubiquitous Language</h2>
+      <p class="lead">Capture past-tense domain events and split context dialects before designing a database table.</p>
+      <p class="ref">Book 2: Ch 1–2 (Introducing DDD, Event Storming, Bounded Contexts) · <code>#ch01</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of separate rooms with clear doors. The word Order means a cart in Sales and a box in Shipping.</blockquote>
+      <h3>Why start with events, not SQL tables?</h3><p>Database-first design mixes Sales, Shipping, and Billing into one wide table. Teams argue over vague columns like status and paid_flag.</p><h3>Three words every team shares</h3><p>Event Storming maps each Command into past-tense Domain Events inside one Bounded Context. Your PureScript types mirror those exact words.</p>
+      <figure class="fig"><figcaption>Before: Coupled SQL table</figcaption><svg viewBox="0 0 760 272" class="primer-svg" role="img" aria-labelledby="storm-title storm-desc">
+      <title id="storm-title">Event Storming and bounded context map</title>
+      <desc id="storm-desc">Compares a coupled SQL table against Command -&gt; Workflow -&gt; Domain Events and per-context dialects.</desc>
+      <defs>
+    <marker id="storm-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="storm-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="storm-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="storm-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+      <rect x="0" y="0" width="760" height="272" rx="12" fill="var(--sunk)"/>
+      <path d="M 200 72 L 260 72 L 260 112" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#storm-arr-err)"/>
+      <path d="M 560 72 L 500 72 L 500 112" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#storm-arr-err)"/>
+      <path d="M 380 212 L 380 232" fill="none" stroke="var(--err)" stroke-width="2"/>
+      <g data-node="storm-sales">
+        <rect x="24" y="40" width="176" height="60" rx="8" fill="var(--surface)" stroke="var(--err)" stroke-width="1.5"/>
+        <text x="112" y="66" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">Sales Team</text>
+        <text x="112" y="84" text-anchor="middle" class="svg-mono svg-err" font-size="10">"Order" = Cart</text>
+      </g>
+      <g data-node="storm-ship">
+        <rect x="560" y="40" width="176" height="60" rx="8" fill="var(--surface)" stroke="var(--err)" stroke-width="1.5"/>
+        <text x="648" y="66" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">Shipping Team</text>
+        <text x="648" y="84" text-anchor="middle" class="svg-mono svg-err" font-size="10">"Order" = Box</text>
+      </g>
+      <g data-node="storm-db">
+        <rect x="196" y="116" width="368" height="96" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="2"/>
+        <text x="380" y="144" text-anchor="middle" class="svg-mono svg-err" font-size="11" font-weight="700">TABLE orders (18 COUPLED COLUMNS)</text>
+        <text x="380" y="166" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">id, email, weight_kg, invoice_pdf, status...</text>
+        <text x="380" y="190" text-anchor="middle" class="svg-label" font-size="11" font-weight="600">Jargon collisions: 3 · Domain events: 0</text>
+      </g>
+      <g data-node="storm-warn">
+        <rect x="140" y="228" width="480" height="28" rx="6" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1"/>
+        <text x="380" y="246" text-anchor="middle" class="svg-mono svg-warn" font-size="10" font-weight="700">Changing one column breaks all three teams</text>
+      </g>
+    </svg><pre><code>-- Anti-pattern: Database-Driven Design (18 coupled columns)
+CREATE TABLE orders (
+  id INT, email TEXT, is_verified INT,
+  weight_kg FLOAT, shipping_label TEXT, -- Shipping mixed in!
+  invoice_pdf BLOB, paid_flag INT,      -- Billing mixed in!
+  status TEXT                           -- Ambiguous jargon!
+);
+-- Result: 3 jargon collisions, 18 coupled columns</code></pre></figure>
+      <figure class="fig"><figcaption>After: Event Storming + Contexts</figcaption><svg viewBox="0 0 760 272" class="primer-svg" role="img" aria-labelledby="storm-title storm-desc">
+    <title id="storm-title">Event Storming and bounded context map</title>
+    <desc id="storm-desc">Compares a coupled SQL table against Command -&gt; Workflow -&gt; Domain Events and per-context dialects.</desc>
+    <defs>
+    <marker id="storm-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="storm-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="storm-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="storm-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="272" rx="12" fill="var(--sunk)"/>
+    <path d="M 212 80 L 268 80" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#storm-arr-accent)"/>
+    <path d="M 484 80 L 540 80" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#storm-arr-ok)"/>
+    <path d="M 376 132 L 376 156 L 132 156 L 132 172" fill="none" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#storm-arr-ink)"/>
+    <path d="M 376 132 L 376 172" fill="none" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#storm-arr-ink)"/>
+    <path d="M 376 132 L 376 156 L 628 156 L 628 172" fill="none" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#storm-arr-ink)"/>
+    <g data-node="storm-cmd">
+      <rect x="24" y="32" width="188" height="96" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.75"/>
+      <text x="118" y="58" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">COMMAND</text>
+      <text x="118" y="84" text-anchor="middle" class="svg-title" font-size="14" font-weight="700">PlaceOrder</text>
+      <text x="118" y="106" text-anchor="middle" class="svg-label" font-size="10">Incoming request</text>
+    </g>
+    <g data-node="storm-wf">
+      <rect x="272" y="32" width="212" height="96" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+      <text x="378" y="58" text-anchor="middle" class="svg-mono svg-muted" font-size="10" font-weight="700">WORKFLOW</text>
+      <text x="378" y="84" text-anchor="middle" class="svg-title" font-size="14" font-weight="700">Order-Taking</text>
+      <text x="378" y="106" text-anchor="middle" class="svg-label" font-size="10">1 dialect · 0 clashes</text>
+    </g>
+    <g data-node="storm-evts">
+      <rect x="544" y="32" width="192" height="96" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+      <text x="640" y="54" text-anchor="middle" class="svg-mono svg-ok" font-size="10" font-weight="700">DOMAIN EVENTS</text>
+      <text x="640" y="76" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">OrderPlaced</text>
+      <text x="640" y="94" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">OrderAcknowledged</text>
+      <text x="640" y="112" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">BillableOrderPlaced</text>
+    </g>
+    <g data-node="ctx-orderTaking">
+      <rect x="24" y="176" width="216" height="72" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="132" y="202" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="9" font-weight="700">ACTIVE DIALECT</text>
+      <text x="132" y="222" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Order-Taking</text>
+      <text x="132" y="238" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">ValidatedOrder</text>
+    </g><g data-node="ctx-shipping">
+      <rect x="272" y="176" width="216" height="72" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="380" y="202" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">BOUNDED CONTEXT</text>
+      <text x="380" y="222" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Shipping</text>
+      <text x="380" y="238" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">ShippingPackage</text>
+    </g><g data-node="ctx-billing">
+      <rect x="520" y="176" width="216" height="72" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="628" y="202" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">BOUNDED CONTEXT</text>
+      <text x="628" y="222" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Billing</text>
+      <text x="628" y="238" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">BillableInvoice</text>
+    </g>
+  </svg><pre><code>-- Dialect: Order-Taking Context (Book 2 Ch 1-2)
+data OrderTakingCommand = PlaceOrder UnvalidatedOrder
+data OrderTakingEvent
+  = OrderPlaced ValidatedOrder
+  | OrderAcknowledged OrderId Email
+  | BillableOrderPlaced OrderId AmountToBill</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Which name is a valid Domain Event?<ul><li>○ UpdateOrderTable</li><li><strong>✓</strong> OrderPlaced</li><li>○ OrderStatusFlag</li></ul><p class="explain">Domain Events use past tense to record a business fact that already happened.</p></div>
+    </section>
+<section class="chapter" id="ch02">
+      <div class="kicker">Chapter 02 · Act I · Novice</div>
+      <h2>Purity, Memoization &amp; Maybe</h2>
+      <p class="lead">Treat pure functions as sealed pipes. Same input gives the same output and unlocks safe caching.</p>
+      <p class="ref">Book 1: Ch 1–2 (Purity, Memoization) · Book 2: Ch 8 (Total Functions) · <code>#ch02</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of a sealed pipe. Water in produces predictable output with zero hidden global leaks.</blockquote>
+      <h3>Why discipline creates freedom</h3><p>Hidden global state breaks testing and caching. A pure function reads only arguments and returns only values.</p><h3>Memoization and total outputs</h3><p>Call a pure function twice with 120 and the runtime reuses the cached result safely. Maybe replaces divide-by-zero crashes with Nothing.</p>
+      <figure class="fig"><figcaption>Before: Impure crash on 0</figcaption><svg viewBox="0 0 760 272" class="primer-svg" role="img" aria-labelledby="pipe-title pipe-desc">
+    <title id="pipe-title">Pure pipe and currying diagram</title>
+    <desc id="pipe-desc">Data flows across four nodes: raw input, parse check, curried addVat transform, and total Maybe output or crash.</desc>
+    <defs>
+    <marker id="pipe-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="pipe-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="pipe-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="pipe-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="272" rx="12" fill="var(--sunk)" />
+    <path d="M 184 132 L 208 132" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#pipe-arr-err)"/><path d="M 368 132 L 392 132" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#pipe-arr-err)"/><path d="M 552 132 L 576 132" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#pipe-arr-err)"/>
+    
+    <path d="M 472 176 L 472 224 Q 472 232 480 232 L 560 232" fill="none" stroke="var(--err)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#pipe-arr-err)"/>
+       <rect x="568" y="212" width="168" height="40" rx="8" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5"/>
+       <text x="652" y="230" text-anchor="middle" class="svg-mono svg-err" font-size="11" font-weight="600">globalTax / auditLog</text>
+       <text x="652" y="244" text-anchor="middle" class="svg-label" font-size="10">Side-effect leak</text>
+       <path d="M 288 88 L 288 48 Q 288 40 296 40 L 420 40" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
+       <text x="356" y="34" text-anchor="middle" class="svg-mono svg-warn" font-size="10">Hidden global input</text>
+    <g data-node="pipe-in">
+      <rect x="24" y="88" width="160" height="88" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="104" y="114" text-anchor="middle" class="svg-muted" font-size="10" font-weight="600">INPUT</text>
+      <text x="104" y="134" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Raw Input</text>
+      <text x="104" y="156" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="11" font-weight="600">&quot;0&quot;</text>
+    </g><g data-node="pipe-parse">
+      <rect x="208" y="88" width="160" height="88" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+      <text x="288" y="114" text-anchor="middle" class="svg-muted" font-size="10" font-weight="600">STEP 1</text>
+      <text x="288" y="134" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">parseFloat</text>
+      <text x="288" y="156" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="600">0!</text>
+    </g><g data-node="pipe-tax">
+      <rect x="392" y="88" width="160" height="88" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+      <text x="472" y="114" text-anchor="middle" class="svg-muted" font-size="10" font-weight="600">STEP 2</text>
+      <text x="472" y="134" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">applyTax</text>
+      <text x="472" y="156" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="600">CRASH</text>
+    </g><g data-node="pipe-out">
+      <rect x="576" y="88" width="160" height="88" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+      <text x="656" y="114" text-anchor="middle" class="svg-muted" font-size="10" font-weight="600">OUTPUT</text>
+      <text x="656" y="134" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Output</text>
+      <text x="656" y="156" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="600">Runtime Crash (÷ 0)</text>
+    </g>
+  </svg><pre><code>-- Impure / partial JS-style logic (breaks memoization!)
+var globalTax = 0.10 // hidden input
+var auditLog = []          // hidden mutation
+function priceItem(raw) {
+  let n = parseFloat(raw)  // NaN on &quot;0&quot;
+  if (n === 0) throw Error(&quot;Divide by zero&quot;)
+  auditLog.push(n)         // side effect on call 2x
+  return n * (1 + globalTax)
+}
+// Output: Runtime Crash (÷ 0)</code></pre></figure>
+      <figure class="fig"><figcaption>After: Pure Maybe + Memo hit</figcaption><svg viewBox="0 0 760 272" class="primer-svg" role="img" aria-labelledby="pipe-title pipe-desc">
+    <title id="pipe-title">Pure pipe and currying diagram</title>
+    <desc id="pipe-desc">Data flows across four nodes: raw input, parse check, curried addVat transform, and total Maybe output or crash.</desc>
+    <defs>
+    <marker id="pipe-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="pipe-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="pipe-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="pipe-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="272" rx="12" fill="var(--sunk)" />
+    <path d="M 184 132 L 208 132" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#pipe-arr-ok)"/><path d="M 368 132 L 392 132" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#pipe-arr-ok)"/><path d="M 552 132 L 576 132" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#pipe-arr-ok)"/>
+    <rect x="392" y="36" width="160" height="36" rx="8" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+       <text x="472" y="52" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">rate = 0.10</text>
+       <text x="472" y="65" text-anchor="middle" class="svg-label" font-size="9">Locked (Curried)</text>
+       <path d="M 472 72 L 472 88" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#pipe-arr-accent)"/>
+    <rect x="208" y="212" width="344" height="36" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+       <text x="380" y="234" text-anchor="middle" class="svg-mono svg-ok" font-size="11" font-weight="600">Sealed pipe: 0 globals · 0 runtime crashes</text>
+    <g data-node="pipe-in">
+      <rect x="24" y="88" width="160" height="88" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="104" y="114" text-anchor="middle" class="svg-muted" font-size="10" font-weight="600">INPUT</text>
+      <text x="104" y="134" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Raw Input</text>
+      <text x="104" y="156" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="11" font-weight="600">&quot;120&quot;</text>
+    </g><g data-node="pipe-parse">
+      <rect x="208" y="88" width="160" height="88" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="288" y="114" text-anchor="middle" class="svg-muted" font-size="10" font-weight="600">STEP 1</text>
+      <text x="288" y="134" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">parsePos</text>
+      <text x="288" y="156" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="11" font-weight="600">Just 120</text>
+    </g><g data-node="pipe-tax">
+      <rect x="392" y="88" width="160" height="88" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.75"/>
+      <text x="472" y="114" text-anchor="middle" class="svg-muted" font-size="10" font-weight="600">STEP 2</text>
+      <text x="472" y="134" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">addVat (10%)</text>
+      <text x="472" y="156" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="11" font-weight="600">CACHED</text>
+    </g><g data-node="pipe-out">
+      <rect x="576" y="88" width="160" height="88" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="656" y="114" text-anchor="middle" class="svg-muted" font-size="10" font-weight="600">OUTPUT</text>
+      <text x="656" y="134" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Output</text>
+      <text x="656" y="156" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="600">Just 132.00 USD</text>
+    </g>
+  </svg><pre><code>-- Curried partial application (B1 Ch 2 + B2 Ch 8)
+applyTax :: Number -&gt; Number -&gt; Number
+applyTax rate price = price * (1.0 + rate)
+addVat = applyTax 0.10  -- locked rate: 10%
+
+-- Total function + safe memoization (Cache Hit (0 ms))
+safeUnit :: Number -&gt; Maybe Number
+safeUnit n = if n &gt; 0.0 then Just (addVat n) else Nothing
+-- Call 2x with &quot;120&quot;: Just 132.00 USD</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> When is memoization safe to enable?<ul><li>○ When the function mutates a global log</li><li><strong>✓</strong> When the function is pure with zero side effects</li><li>○ When the function throws on zero</li></ul><p class="explain">Only pure functions guarantee the same output for the same input every time.</p></div>
+    </section>
+<section class="chapter" id="ch03">
+      <div class="kicker">Chapter 03 · Act I · Novice</div>
+      <h2>Currying, Pipes &amp; Tail Recursion</h2>
+      <p class="lead">Replace mutable for-loops with List pattern matching, tail recursion, and readable &gt;&gt;&gt; pipelines.</p>
+      <p class="ref">Book 1: Ch 1.2.2, Ch 2–5 (Composition, Currying, Pattern Matching, Lists) · <code>#ch03</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of passing one tally sheet down a line. You add each number and hand the sheet onward.</blockquote>
+      <h3>No mutable variables, no classic loops</h3><p>PureScript has no mutable i++ loop counter. Instead, you match a List as either Nil or Cons x xs.</p><h3>Why tail recursion stays fast</h3><p>When the recursive call is the last expression, the compiler turns it into a flat loop with O(1) stack space.</p>
+      <figure class="fig"><figcaption>Before: Mutable loop</figcaption><svg viewBox="0 0 760 264" class="primer-svg" role="img" aria-labelledby="rec-title rec-desc">
+    <title id="rec-title">List pattern matching and tail recursion diagram</title>
+    <desc id="rec-desc">Traces 10 : 20 : 30 : Nil folding into acc step by step using tail recursion or a mutable loop.</desc>
+    <defs>
+    <marker id="rec-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="rec-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="rec-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="rec-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="264" rx="12" fill="var(--sunk)"/>
+    <g data-node="rec-head-banner">
+      <rect x="24" y="16" width="712" height="32" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+      <text x="40" y="36" class="svg-mono svg-accent" font-size="11" font-weight="700">Cons 30 xs</text>
+      <text x="720" y="36" text-anchor="end" class="svg-mono svg-ink2" font-size="11">sumPrices &gt;&gt;&gt; addTax &gt;&gt;&gt; showUsd</text>
+    </g>
+    <path d="M 164 104 L 196 104" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#rec-arr-ink)"/><path d="M 336 104 L 368 104" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#rec-arr-ink)"/><path d="M 508 104 L 540 104" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#rec-arr-ink)"/>
+    <g data-node="rec-c0">
+      <rect x="24" y="60" width="140" height="88" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.25"/>
+      <text x="94" y="84" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">ADDED</text>
+      <text x="94" y="114" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="20" font-weight="700">10</text>
+      <text x="94" y="134" text-anchor="middle" class="svg-label" font-size="10">Cons 10</text>
+    </g><g data-node="rec-c1">
+      <rect x="196" y="60" width="140" height="88" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.25"/>
+      <text x="266" y="84" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">ADDED</text>
+      <text x="266" y="114" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="20" font-weight="700">20</text>
+      <text x="266" y="134" text-anchor="middle" class="svg-label" font-size="10">Cons 20</text>
+    </g><g data-node="rec-c2">
+      <rect x="368" y="60" width="140" height="88" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="2"/>
+      <text x="438" y="84" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="9" font-weight="700">i++</text>
+      <text x="438" y="114" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="20" font-weight="700">30</text>
+      <text x="438" y="134" text-anchor="middle" class="svg-label" font-size="10">Cons 30</text>
+    </g><g data-node="rec-c3">
+      <rect x="540" y="60" width="140" height="88" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="610" y="84" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">END</text>
+      <text x="610" y="114" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="20" font-weight="700">Nil</text>
+      <text x="610" y="134" text-anchor="middle" class="svg-label" font-size="10">[]</text>
+    </g>
+    <g data-node="rec-acc">
+      <rect x="24" y="176" width="712" height="64" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5"/>
+      <text x="48" y="204" class="svg-mono" fill="var(--err)" font-size="13" font-weight="700">mut total = 30 (mutations: 3)</text>
+      <text x="48" y="224" class="svg-label" font-size="11">Overwrites i and total in place</text>
+      <text x="712" y="214" text-anchor="end" class="svg-mono" fill="var(--err)" font-size="18" font-weight="700">mut</text>
+    </g>
+  </svg><pre><code>-- Imperative loop (mutates i and total in place!)
+let total = 0;
+for (let i = 0; i &lt; items.length; i++) {
+  total += items[i]; // mutation #3 (i=2, total=30)
+}
+// Harder to reason about shared state or parallelize.</code></pre></figure>
+      <figure class="fig"><figcaption>After: Tail recursion O(1)</figcaption><svg viewBox="0 0 760 264" class="primer-svg" role="img" aria-labelledby="rec-title rec-desc">
+    <title id="rec-title">List pattern matching and tail recursion diagram</title>
+    <desc id="rec-desc">Traces 10 : 20 : 30 : Nil folding into acc step by step using tail recursion or a mutable loop.</desc>
+    <defs>
+    <marker id="rec-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="rec-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="rec-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="rec-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="264" rx="12" fill="var(--sunk)"/>
+    <g data-node="rec-head-banner">
+      <rect x="24" y="16" width="712" height="32" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+      <text x="40" y="36" class="svg-mono svg-accent" font-size="11" font-weight="700">Nil -&gt; acc</text>
+      <text x="720" y="36" text-anchor="end" class="svg-mono svg-ink2" font-size="11">sumPrices &gt;&gt;&gt; addTax &gt;&gt;&gt; showUsd</text>
+    </g>
+    <path d="M 164 104 L 196 104" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#rec-arr-ink)"/><path d="M 336 104 L 368 104" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#rec-arr-ink)"/><path d="M 508 104 L 540 104" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#rec-arr-ink)"/>
+    <g data-node="rec-c0">
+      <rect x="24" y="60" width="140" height="88" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.25"/>
+      <text x="94" y="84" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">ADDED</text>
+      <text x="94" y="114" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="20" font-weight="700">10</text>
+      <text x="94" y="134" text-anchor="middle" class="svg-label" font-size="10">Cons 10</text>
+    </g><g data-node="rec-c1">
+      <rect x="196" y="60" width="140" height="88" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.25"/>
+      <text x="266" y="84" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">ADDED</text>
+      <text x="266" y="114" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="20" font-weight="700">20</text>
+      <text x="266" y="134" text-anchor="middle" class="svg-label" font-size="10">Cons 20</text>
+    </g><g data-node="rec-c2">
+      <rect x="368" y="60" width="140" height="88" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.25"/>
+      <text x="438" y="84" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">ADDED</text>
+      <text x="438" y="114" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="20" font-weight="700">30</text>
+      <text x="438" y="134" text-anchor="middle" class="svg-label" font-size="10">Cons 30</text>
+    </g><g data-node="rec-c3">
+      <rect x="540" y="60" width="140" height="88" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="610" y="84" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="9" font-weight="700">BASE CASE</text>
+      <text x="610" y="114" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="20" font-weight="700">Nil</text>
+      <text x="610" y="134" text-anchor="middle" class="svg-label" font-size="10">[]</text>
+    </g>
+    <g data-node="rec-acc">
+      <rect x="24" y="176" width="712" height="64" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="48" y="204" class="svg-mono" fill="var(--ok)" font-size="13" font-weight="700">acc = 60</text>
+      <text x="48" y="224" class="svg-label" font-size="11">Done: returned 60 with 0 mutations!</text>
+      <text x="712" y="214" text-anchor="end" class="svg-mono" fill="var(--ok)" font-size="18" font-weight="700">O(1)</text>
+    </g>
+  </svg><pre><code>-- Tail-recursive List sum (B1 Ch 1.2.2 + Ch 3.2.4, 0 mutations)
+sumPrices :: List Int -&gt; Int
+sumPrices = go 0
+  where
+  go acc Nil         = acc              &lt;-- MATCHED! (60)
+  go acc (Cons x xs) = go (acc + x) xs  
+
+-- Forward composition (&gt;&gt;&gt;): readable left-to-right
+formatTotal = sumPrices &gt;&gt;&gt; addTax &gt;&gt;&gt; showUsd</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Which pattern ends recursion safely on a List?<ul><li>○ i++ &lt; arr.length</li><li><strong>✓</strong> Nil -&gt; acc</li><li>○ throw EmptyError</li></ul><p class="explain">Matching Nil returns the accumulated total and guarantees termination.</p></div>
+    </section>
+<section class="chapter" id="ch04">
+      <div class="kicker">Chapter 04 · Act I · Act I Boss</div>
+      <h2>Pure Pricing Arena</h2>
+      <p class="lead">Apply Event Storming, Purity, Totality, Currying, and Tail Recursion across four escalating cases.</p>
+      <p class="ref">Act I Synthesis: Book 1 Ch 1–5 + Book 2 Ch 1–2, 8 · <code>#ch04</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of a four-stage flight check before launching Act II types.</blockquote>
+      <h3>Play to prove mastery</h3><p>Each case starts broken. Use Undo (Ctrl+Z) or Hint 1–3 anytime and aim for three stars.</p>
+      <figure class="fig"><figcaption>Before: Act I failing</figcaption><svg viewBox="0 0 760 220" class="primer-svg" role="img" aria-labelledby="b1-title b1-desc">
+    <title id="b1-title">Act I boss arena architecture diagram</title>
+    <desc id="b1-desc">Four Act I foundation gates: Event Storming, Purity, Totality plus Currying, and Tail Recursion.</desc>
+    <defs>
+    <marker id="b1-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="b1-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="b1-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="b1-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="220" rx="12" fill="var(--sunk)"/>
+    <path d="M 180 88 L 208 88" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#b1-arr-ink)"/><path d="M 364 88 L 392 88" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#b1-arr-ink)"/><path d="M 548 88 L 576 88" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#b1-arr-ink)"/>
+    <g data-node="b1-ev">
+    <rect x="24" y="36" width="156" height="104" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+    <text x="102" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">1. Events</text>
+    <text x="102" y="92" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">DB-First Table</text>
+    <text x="102" y="118" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">FIX ME</text>
+  </g><g data-node="b1-pu">
+    <rect x="208" y="36" width="156" height="104" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+    <text x="286" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">2. Purity</text>
+    <text x="286" y="92" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">Global Leak</text>
+    <text x="286" y="118" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">FIX ME</text>
+  </g><g data-node="b1-to">
+    <rect x="392" y="36" width="156" height="104" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+    <text x="470" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">3. Totality</text>
+    <text x="470" y="92" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">Partial Crash</text>
+    <text x="470" y="118" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">FIX ME</text>
+  </g><g data-node="b1-tr">
+    <rect x="576" y="36" width="156" height="104" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+    <text x="654" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">4. Recursion</text>
+    <text x="654" y="92" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">Mutable Loop</text>
+    <text x="654" y="118" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">FIX ME</text>
+  </g>
+    <g data-node="b1-status">
+      <rect x="24" y="160" width="708" height="40" rx="8" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5"/>
+      <text x="378" y="185" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">FAIL: Seal Events, Purity, Totality, and TailRec.</text>
+    </g>
+  </svg><pre><code>-- dbFirst, impure, partial, forLoop</code></pre></figure>
+      <figure class="fig"><figcaption>After: Act I 100% pass</figcaption><svg viewBox="0 0 760 220" class="primer-svg" role="img" aria-labelledby="b1-title b1-desc">
+    <title id="b1-title">Act I boss arena architecture diagram</title>
+    <desc id="b1-desc">Four Act I foundation gates: Event Storming, Purity, Totality plus Currying, and Tail Recursion.</desc>
+    <defs>
+    <marker id="b1-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="b1-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="b1-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="b1-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="220" rx="12" fill="var(--sunk)"/>
+    <path d="M 180 88 L 208 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#b1-arr-ok)"/><path d="M 364 88 L 392 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#b1-arr-ok)"/><path d="M 548 88 L 576 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#b1-arr-ok)"/>
+    <g data-node="b1-ev">
+    <rect x="24" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="102" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">1. Events</text>
+    <text x="102" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">Event Storm</text>
+    <text x="102" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="b1-pu">
+    <rect x="208" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="286" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">2. Purity</text>
+    <text x="286" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">Sealed Pipe</text>
+    <text x="286" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="b1-to">
+    <rect x="392" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="470" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">3. Totality</text>
+    <text x="470" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">Maybe+Curry</text>
+    <text x="470" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="b1-tr">
+    <rect x="576" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="654" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">4. Recursion</text>
+    <text x="654" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">TailRec O(1)</text>
+    <text x="654" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g>
+    <g data-node="b1-status">
+      <rect x="24" y="160" width="708" height="40" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="378" y="185" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">PASS: Act I cleared! Zero crashes, zero mutations.</text>
+    </g>
+  </svg><pre><code>-- eventStorm, pure, total, tailRec</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> What combination achieves 100% across all four Act I gauges?<ul><li>○ DB-first, Impure, Partial, for-loop</li><li><strong>✓</strong> Event Storming, Pure, Total + Curried, TailRec</li><li>○ Event Storming, Impure, Total, for-loop</li></ul><p class="explain">Act I unites clear domain events with pure, total, curried, immutable code.</p></div>
+    </section>
+<section class="chapter" id="ch05">
+      <div class="kicker">Chapter 05 · Act II · Beginner</div>
+      <h2>Types as Walls</h2>
+      <p class="lead">Combine AND records with OR sum types. Block illegal domain states before code runs.</p>
+      <p class="ref">Book 1: Ch 3, 6–9 (ADTs, Abstract Algebra) · Book 2: Ch 4–6 (Types, Integrity) · <code>#ch05</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of molded puzzle blocks that physically refuse invalid combinations.</blockquote>
+      <h3>Count states like algebra</h3><p>Product records multiply field choices (AND). Sum types add mutually exclusive choices (OR).</p><h3>Fewer illegal states mean fewer tests</h3><p>Each type wall removes invalid combinations forever. Your unit test count drops from 14 down to 2.</p>
+      <figure class="fig"><figcaption>Before: 6 illegal states</figcaption><svg viewBox="0 0 760 272" class="primer-svg" role="img" aria-labelledby="adt-title adt-desc">
+    <title id="adt-title">Algebraic data type state space diagram</title>
+    <desc id="adt-desc">Shows six legal domain states and three illegal pairs sealed by newtype, sum types, and NonEmptyArray.</desc>
+    <rect x="0" y="0" width="760" height="272" rx="12" fill="var(--sunk)" />
+    <g data-node="adt-ids">
+      <rect x="24" y="24" width="216" height="184" rx="10" fill="var(--surface)" stroke="var(--err)" stroke-width="1.5"/>
+      <text x="132" y="48" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">1. Identifiers (IDs)</text>
+      <text x="132" y="66" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">type = String / Int</text>
+      <g>
+        <rect x="36" y="80" width="192" height="48" rx="6" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+        <text x="132" y="99" text-anchor="middle" class="svg-mono svg-ok" font-size="9" font-weight="700">LEGAL STATE</text>
+        <text x="132" y="116" text-anchor="middle" class="svg-label" font-size="10" font-weight="600">WidgetCode &quot;W1234&quot;</text>
+        <rect x="36" y="140" width="192" height="52" rx="6" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5" />
+        <text x="132" y="159" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="9" font-weight="700">ILLEGAL (COMPILES!)</text>
+        <text x="132" y="177" text-anchor="middle" class="svg-label" fill="var(--err)" font-size="10" >OrderId as OrderQty</text>
+      </g>
+    </g><g data-node="adt-email">
+      <rect x="272" y="24" width="216" height="184" rx="10" fill="var(--surface)" stroke="var(--err)" stroke-width="1.5"/>
+      <text x="380" y="48" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">2. Customer Email (OR)</text>
+      <text x="380" y="66" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">{ email, isVerified }</text>
+      <g>
+        <rect x="284" y="80" width="192" height="48" rx="6" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+        <text x="380" y="99" text-anchor="middle" class="svg-mono svg-ok" font-size="9" font-weight="700">LEGAL STATE</text>
+        <text x="380" y="116" text-anchor="middle" class="svg-label" font-size="10" font-weight="600">Verified VerifiedEmail</text>
+        <rect x="284" y="140" width="192" height="52" rx="6" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5" />
+        <text x="380" y="159" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="9" font-weight="700">ILLEGAL (COMPILES!)</text>
+        <text x="380" y="177" text-anchor="middle" class="svg-label" fill="var(--err)" font-size="10" >Verified + token: null</text>
+      </g>
+    </g><g data-node="adt-cart">
+      <rect x="520" y="24" width="216" height="184" rx="10" fill="var(--surface)" stroke="var(--err)" stroke-width="1.5"/>
+      <text x="628" y="48" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">3. Shopping Cart (State)</text>
+      <text x="628" y="66" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">items :: Array Item</text>
+      <g>
+        <rect x="532" y="80" width="192" height="48" rx="6" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+        <text x="628" y="99" text-anchor="middle" class="svg-mono svg-ok" font-size="9" font-weight="700">LEGAL STATE</text>
+        <text x="628" y="116" text-anchor="middle" class="svg-label" font-size="10" font-weight="600">Active (NonEmpty Item)</text>
+        <rect x="532" y="140" width="192" height="52" rx="6" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5" />
+        <text x="628" y="159" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="9" font-weight="700">ILLEGAL (COMPILES!)</text>
+        <text x="628" y="177" text-anchor="middle" class="svg-label" fill="var(--err)" font-size="10" >Paid cart with [] items</text>
+      </g>
+    </g>
+    <g data-node="adt-meter">
+      <rect x="24" y="220" width="712" height="36" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+      <text x="40" y="242" class="svg-label" font-size="11" font-weight="600">Type-safe share</text>
+      <rect x="148" y="232" width="520" height="12" rx="6" fill="var(--sunk)"/>
+      <rect x="148" y="232" width="260" height="12" rx="6" fill="var(--accent)"/>
+      <text x="720" y="242" text-anchor="end" class="svg-mono" fill="var(--accent)" font-size="11" font-weight="700">50%</text>
+    </g>
+  </svg><pre><code>-- B1 Ch 3, 8-9 + B2 Ch 4-6: Make Illegal States Unrepresentable
+type WidgetCode = String  -- WARNING: swappable with OrderId!
+type OrderQty   = Int     -- WARNING: allows -5 or 0!
+
+type CustomerEmail = { email :: String, isVerified :: Boolean, token :: Maybe String }
+
+type ShoppingCart = { items :: Array CartItem, isPaid :: Boolean }</code></pre></figure>
+      <figure class="fig"><figcaption>After: 0 illegal states</figcaption><svg viewBox="0 0 760 272" class="primer-svg" role="img" aria-labelledby="adt-title adt-desc">
+    <title id="adt-title">Algebraic data type state space diagram</title>
+    <desc id="adt-desc">Shows six legal domain states and three illegal pairs sealed by newtype, sum types, and NonEmptyArray.</desc>
+    <rect x="0" y="0" width="760" height="272" rx="12" fill="var(--sunk)" />
+    <g data-node="adt-ids">
+      <rect x="24" y="24" width="216" height="184" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="132" y="48" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">1. Identifiers (IDs)</text>
+      <text x="132" y="66" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">newtype WidgetCode</text>
+      <g>
+        <rect x="36" y="80" width="192" height="48" rx="6" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+        <text x="132" y="99" text-anchor="middle" class="svg-mono svg-ok" font-size="9" font-weight="700">LEGAL STATE</text>
+        <text x="132" y="116" text-anchor="middle" class="svg-label" font-size="10" font-weight="600">WidgetCode &quot;W1234&quot;</text>
+        <rect x="36" y="140" width="192" height="52" rx="6" fill="var(--sunk)" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="132" y="159" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">BLOCKED AT COMPILE</text>
+        <text x="132" y="177" text-anchor="middle" class="svg-label" fill="var(--muted)" font-size="10" text-decoration="line-through">OrderId as OrderQty</text>
+      </g>
+    </g><g data-node="adt-email">
+      <rect x="272" y="24" width="216" height="184" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="380" y="48" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">2. Customer Email (OR)</text>
+      <text x="380" y="66" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">data Email = U | V</text>
+      <g>
+        <rect x="284" y="80" width="192" height="48" rx="6" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+        <text x="380" y="99" text-anchor="middle" class="svg-mono svg-ok" font-size="9" font-weight="700">LEGAL STATE</text>
+        <text x="380" y="116" text-anchor="middle" class="svg-label" font-size="10" font-weight="600">Verified VerifiedEmail</text>
+        <rect x="284" y="140" width="192" height="52" rx="6" fill="var(--sunk)" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="380" y="159" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">BLOCKED AT COMPILE</text>
+        <text x="380" y="177" text-anchor="middle" class="svg-label" fill="var(--muted)" font-size="10" text-decoration="line-through">Verified + token: null</text>
+      </g>
+    </g><g data-node="adt-cart">
+      <rect x="520" y="24" width="216" height="184" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="628" y="48" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">3. Shopping Cart (State)</text>
+      <text x="628" y="66" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">NonEmptyArray Item</text>
+      <g>
+        <rect x="532" y="80" width="192" height="48" rx="6" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+        <text x="628" y="99" text-anchor="middle" class="svg-mono svg-ok" font-size="9" font-weight="700">LEGAL STATE</text>
+        <text x="628" y="116" text-anchor="middle" class="svg-label" font-size="10" font-weight="600">Active (NonEmpty Item)</text>
+        <rect x="532" y="140" width="192" height="52" rx="6" fill="var(--sunk)" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="628" y="159" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="9" font-weight="700">BLOCKED AT COMPILE</text>
+        <text x="628" y="177" text-anchor="middle" class="svg-label" fill="var(--muted)" font-size="10" text-decoration="line-through">Paid cart with [] items</text>
+      </g>
+    </g>
+    <g data-node="adt-meter">
+      <rect x="24" y="220" width="712" height="36" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+      <text x="40" y="242" class="svg-label" font-size="11" font-weight="600">Type-safe share</text>
+      <rect x="148" y="232" width="520" height="12" rx="6" fill="var(--sunk)"/>
+      <rect x="148" y="232" width="520" height="12" rx="6" fill="var(--ok)"/>
+      <text x="720" y="242" text-anchor="end" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">100%</text>
+    </g>
+  </svg><pre><code>-- B1 Ch 3, 8-9 + B2 Ch 4-6: Make Illegal States Unrepresentable
+newtype WidgetCode = WidgetCode String
+newtype OrderQty   = OrderQty Int
+
+data CustomerEmail
+  = Unverified EmailAddress
+  | Verified VerifiedEmail
+
+data ShoppingCart
+  = Empty
+  | Active (NonEmptyArray CartItem)
+  | Paid PaidCart</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Which type blocks a Verified email without a token?<ul><li>○ Record with boolean isVerified</li><li><strong>✓</strong> data Email = Unverified Raw | Verified Checked</li><li>○ String comment</li></ul><p class="explain">A Sum Type forces Verified to carry only verified data.</p></div>
+    </section>
+<section class="chapter" id="ch06">
+      <div class="kicker">Chapter 06 · Act II · Beginner</div>
+      <h2>Smart Constructors &amp; Aggregates</h2>
+      <p class="lead">Hide raw constructors behind gated factories, compare Entity IDs, and guard invariants at Aggregate Roots.</p>
+      <p class="ref">Book 1: Ch 3, 6–7 (newtype, Eq/Ord) · Book 2: Ch 5–6 (Value Objects, Entities, Aggregates) · <code>#ch06</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of a ticket booth stamping only valid passes, plus one manager signing every order edit.</blockquote>
+      <h3>Prove rules once at the door</h3><p>Export the type name without its raw constructor. Every caller must pass through mkWidgetCode and handle Either.</p><h3>Equality tells two kinds apart</h3><p>Value Objects match when all fields match. Entities keep the same identity even after an address update.</p>
+      <figure class="fig"><figcaption>Before: Bad code, root bypassed</figcaption><svg viewBox="0 0 760 256" class="primer-svg" role="img" aria-labelledby="smc-t smc-d">
+    <title id="smc-t">Smart constructor gate and aggregate diagram</title>
+    <desc id="smc-d">Validates WidgetCode through a smart constructor, compares Value Object vs Entity equality, and guards invariants at the root.</desc>
+    <defs>
+    <marker id="smc-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="smc-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="smc-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="smc-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="256" rx="12" fill="var(--sunk)"/>
+    <path d="M 180 76 L 220 76" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#smc-err)"/>
+    <path d="M 444 76 L 484 76" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#smc-err)"/>
+    <g data-node="smc-in">
+      <rect x="24" y="36" width="156" height="80" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+      <text x="102" y="64" text-anchor="middle" class="svg-muted" font-size="10" font-weight="700">RAW INPUT</text>
+      <text x="102" y="92" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="16" font-weight="700">"G12"</text>
+    </g>
+    <g data-node="smc-gate">
+      <rect x="224" y="36" width="220" height="80" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+      <text x="334" y="62" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">mkWidgetCode (Gate)</text>
+      <text x="334" y="84" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">Left InvalidCode</text>
+      <text x="334" y="102" text-anchor="middle" class="svg-label" font-size="9">Raw ctor hidden</text>
+    </g>
+    <g data-node="smc-agg">
+      <rect x="488" y="36" width="248" height="80" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+      <text x="612" y="62" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">Order Aggregate Root</text>
+      <text x="612" y="84" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">BYPASSED (2 rules broken)</text>
+      <text x="612" y="102" text-anchor="middle" class="svg-label" font-size="9">Direct array mutation allowed</text>
+    </g>
+    <g data-node="smc-eq">
+      <rect x="24" y="148" width="712" height="84" rx="10" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"/>
+      <text x="44" y="176" class="svg-mono" fill="var(--warn)" font-size="11" font-weight="700">VALUE OBJECT EQUALITY (all fields)</text>
+      <text x="44" y="200" class="svg-title" font-size="13" font-weight="700">Address changed -&gt; Comparing old vs updated:</text>
+      <text x="712" y="196" text-anchor="end" class="svg-mono" fill="var(--warn)" font-size="14" font-weight="700">False</text>
+      <text x="44" y="220" class="svg-label" font-size="10">False (address field changed)</text>
+    </g>
+  </svg><pre><code>-- Ch 06: Smart Constructor &amp; Aggregate (B1 Ch 3, 6-7 + B2 Ch 5-6)
+newtype WidgetCode = WidgetCode String -- raw ctor HIDDEN!
+mkWidgetCode :: String -&gt; Either Err WidgetCode
+mkWidgetCode s = if matches &quot;^W[0-9]{4}$&quot; s
+  then Right (WidgetCode s) else Left InvalidCode
+-- mkWidgetCode &quot;G12&quot; == Left &quot;Must match W#### (4 digits)&quot;
+
+derive newtype instance Eq Address -- Value Object structural eq
+-- WARNING: Direct line push bypasses Order max-total rule!</code></pre></figure>
+      <figure class="fig"><figcaption>After: Smart Ctor + Entity ID</figcaption><svg viewBox="0 0 760 256" class="primer-svg" role="img" aria-labelledby="smc-t smc-d">
+    <title id="smc-t">Smart constructor gate and aggregate diagram</title>
+    <desc id="smc-d">Validates WidgetCode through a smart constructor, compares Value Object vs Entity equality, and guards invariants at the root.</desc>
+    <defs>
+    <marker id="smc-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="smc-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="smc-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="smc-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="256" rx="12" fill="var(--sunk)"/>
+    <path d="M 180 76 L 220 76" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#smc-ok)"/>
+    <path d="M 444 76 L 484 76" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#smc-ok)"/>
+    <g data-node="smc-in">
+      <rect x="24" y="36" width="156" height="80" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+      <text x="102" y="64" text-anchor="middle" class="svg-muted" font-size="10" font-weight="700">RAW INPUT</text>
+      <text x="102" y="92" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="16" font-weight="700">"W1234"</text>
+    </g>
+    <g data-node="smc-gate">
+      <rect x="224" y="36" width="220" height="80" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+      <text x="334" y="62" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">mkWidgetCode (Gate)</text>
+      <text x="334" y="84" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">Right WidgetCode</text>
+      <text x="334" y="102" text-anchor="middle" class="svg-label" font-size="9">^W[0-9]{4}$ OK</text>
+    </g>
+    <g data-node="smc-agg">
+      <rect x="488" y="36" width="248" height="80" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+      <text x="612" y="62" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">Order Aggregate Root</text>
+      <text x="612" y="84" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">Invariants guarded (0 broken)</text>
+      <text x="612" y="102" text-anchor="middle" class="svg-label" font-size="9">Single entry: addOrderLine</text>
+    </g>
+    <g data-node="smc-eq">
+      <rect x="24" y="148" width="712" height="84" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="44" y="176" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">ENTITY EQUALITY (by CustomerId)</text>
+      <text x="44" y="200" class="svg-title" font-size="13" font-weight="700">Address changed -&gt; Comparing old vs updated:</text>
+      <text x="712" y="196" text-anchor="end" class="svg-mono" fill="var(--ok)" font-size="14" font-weight="700">True</text>
+      <text x="44" y="220" class="svg-label" font-size="10">True (same CustomerId)</text>
+    </g>
+  </svg><pre><code>-- Ch 06: Smart Constructor &amp; Aggregate (B1 Ch 3, 6-7 + B2 Ch 5-6)
+newtype WidgetCode = WidgetCode String -- raw ctor HIDDEN!
+mkWidgetCode :: String -&gt; Either Err WidgetCode
+mkWidgetCode s = if matches &quot;^W[0-9]{4}$&quot; s
+  then Right (WidgetCode s) else Left InvalidCode
+-- mkWidgetCode &quot;W1234&quot; == Right (WidgetCode &quot;W1234&quot;)
+
+instance Eq Customer where eq a b = a.id == b.id -- Entity identity
+addOrderLine :: Line -&gt; Order -&gt; Either LimitErr Order -- Root guards total!</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Why hide the raw constructor of WidgetCode?<ul><li>○ To make code files longer</li><li><strong>✓</strong> So callers can build only checked WidgetCode values</li><li>○ To disable type checking</li></ul><p class="explain">Hiding the constructor forces every value through the smart constructor gate.</p></div>
+    </section>
+<section class="chapter" id="ch07">
+      <div class="kicker">Chapter 07 · Act II · Intermediate</div>
+      <h2>State Machines via Types</h2>
+      <p class="lead">Give each lifecycle state its own PureScript type so illegal transitions never compile.</p>
+      <p class="ref">Book 2: Ch 6–7 (State Machines, Modeling Workflows) · <code>#ch07</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of a subway turnstile that unlocks only after you tap a valid ticket.</blockquote>
+      <h3>Functions accept only legal source states</h3><p>payCart accepts ActiveCart, never EmptyCart or PaidCart. Double payment becomes impossible at compile time.</p>
+      <figure class="fig"><figcaption>Before: Boolean flags allow bad pay</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="fsm-t fsm-d">
+    <title id="fsm-t">Typed shopping cart state machine</title>
+    <desc id="fsm-d">Three distinct types: EmptyCart, ActiveCart, and PaidCart preventing empty or double payments.</desc>
+    <defs>
+    <marker id="fsm-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="fsm-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="fsm-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="fsm-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <path d="M 240 104 L 268 104" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#fsm-ok)"/>
+    <path d="M 488 104 L 516 104" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#fsm-ok)"/>
+    <rect x="234" y="24" width="60" height="18" rx="4" fill="var(--sunk)"/>
+    <text x="254" y="37" text-anchor="middle" class="svg-mono svg-ok" font-size="10" font-weight="700">addItem</text>
+    <rect x="476" y="24" width="60" height="18" rx="4" fill="var(--sunk)"/>
+    <text x="502" y="37" text-anchor="middle" class="svg-mono svg-ok" font-size="10" font-weight="700">payCart</text>
+    <g data-node="fsm-empty">
+      <rect x="24" y="52" width="216" height="104" rx="12" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2.25"/>
+      <text x="132" y="82" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="10" font-weight="700">CURRENT STATE</text>
+      <text x="132" y="110" text-anchor="middle" class="svg-title" font-size="15" font-weight="700">EmptyCart</text>
+      <text x="132" y="134" text-anchor="middle" class="svg-mono svg-ink2" font-size="11">0 item(s)</text>
+    </g><g data-node="fsm-active">
+      <rect x="272" y="52" width="216" height="104" rx="12" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="380" y="82" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="10" font-weight="700">TYPE</text>
+      <text x="380" y="110" text-anchor="middle" class="svg-title" font-size="15" font-weight="700">ActiveCart</text>
+      <text x="380" y="134" text-anchor="middle" class="svg-mono svg-ink2" font-size="11">1 item(s)</text>
+    </g><g data-node="fsm-paid">
+      <rect x="520" y="52" width="216" height="104" rx="12" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="628" y="82" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="10" font-weight="700">TYPE</text>
+      <text x="628" y="110" text-anchor="middle" class="svg-title" font-size="15" font-weight="700">PaidCart</text>
+      <text x="628" y="134" text-anchor="middle" class="svg-mono svg-ink2" font-size="11">Receipt locked</text>
+    </g>
+    <g data-node="fsm-banner">
+      <rect x="24" y="180" width="712" height="44" rx="8" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5"/>
+      <text x="380" y="207" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">Warning: Boolean flags allow empty pay &amp; double pay!</text>
+    </g>
+  </svg><pre><code>-- Untyped boolean flags (allows illegal transitions!)
+type Cart = { items :: Array Item, isPaid :: Boolean }
+-- Current: empty (items: 0)
+-- WARNING: payCart accepts EmptyCart or double-pays PaidCart!</code></pre></figure>
+      <figure class="fig"><figcaption>After: Typed FSM blocks bad pay</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="fsm-t fsm-d">
+    <title id="fsm-t">Typed shopping cart state machine</title>
+    <desc id="fsm-d">Three distinct types: EmptyCart, ActiveCart, and PaidCart preventing empty or double payments.</desc>
+    <defs>
+    <marker id="fsm-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="fsm-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="fsm-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="fsm-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <path d="M 240 104 L 268 104" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#fsm-ok)"/>
+    <path d="M 488 104 L 516 104" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#fsm-ok)"/>
+    <rect x="234" y="24" width="60" height="18" rx="4" fill="var(--sunk)"/>
+    <text x="254" y="37" text-anchor="middle" class="svg-mono svg-ok" font-size="10" font-weight="700">addItem</text>
+    <rect x="476" y="24" width="60" height="18" rx="4" fill="var(--sunk)"/>
+    <text x="502" y="37" text-anchor="middle" class="svg-mono svg-ok" font-size="10" font-weight="700">payCart</text>
+    <g data-node="fsm-empty">
+      <rect x="24" y="52" width="216" height="104" rx="12" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2.25"/>
+      <text x="132" y="82" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="10" font-weight="700">CURRENT STATE</text>
+      <text x="132" y="110" text-anchor="middle" class="svg-title" font-size="15" font-weight="700">EmptyCart</text>
+      <text x="132" y="134" text-anchor="middle" class="svg-mono svg-ink2" font-size="11">0 item(s)</text>
+    </g><g data-node="fsm-active">
+      <rect x="272" y="52" width="216" height="104" rx="12" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="380" y="82" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="10" font-weight="700">TYPE</text>
+      <text x="380" y="110" text-anchor="middle" class="svg-title" font-size="15" font-weight="700">ActiveCart</text>
+      <text x="380" y="134" text-anchor="middle" class="svg-mono svg-ink2" font-size="11">1 item(s)</text>
+    </g><g data-node="fsm-paid">
+      <rect x="520" y="52" width="216" height="104" rx="12" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="628" y="82" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="10" font-weight="700">TYPE</text>
+      <text x="628" y="110" text-anchor="middle" class="svg-title" font-size="15" font-weight="700">PaidCart</text>
+      <text x="628" y="134" text-anchor="middle" class="svg-mono svg-ink2" font-size="11">Receipt locked</text>
+    </g>
+    <g data-node="fsm-banner">
+      <rect x="24" y="180" width="712" height="44" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="380" y="207" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">COMPILER BLOCKED: illegal transition rejected!</text>
+    </g>
+  </svg><pre><code>-- Ch 07: Typed Cart State Machine (B2 Ch 6-7)
+data Cart
+  = EmptyCart
+  | ActiveCart (NonEmptyArray CartItem)
+  | PaidCart PaidReceipt
+
+payCart :: ActiveCart -&gt; Payment -&gt; PaidCart
+-- Current: empty (items: 0)
+-- COMPILER BLOCKED: cannot run that action in empty!</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Which input type should payCart accept?<ul><li>○ Cart (any state)</li><li><strong>✓</strong> ActiveCart</li><li>○ PaidCart</li></ul><p class="explain">Accepting only ActiveCart guarantees items exist and payment has not happened yet.</p></div>
+    </section>
+<section class="chapter" id="ch08">
+      <div class="kicker">Chapter 08 · Act II · Intermediate</div>
+      <h2>Typeclasses, Semigroup &amp; Folds</h2>
+      <p class="lead">Combine values using associative &lt;&gt; laws, Monoid identities, and safe Foldable reductions.</p>
+      <p class="ref">Book 1: Ch 6–11 (Typeclasses, Abstract Algebra, Folds) · <code>#ch08</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of Lego bricks that snap together in any grouping, plus a flat empty baseplate.</blockquote>
+      <h3>Grouping never changes the answer</h3><p>Semigroup obeys (a &lt;&gt; b) &lt;&gt; c == a &lt;&gt; (b &lt;&gt; c). That law lets teams split huge totals across parallel workers safely.</p><h3>Fold collapses any list into one result</h3><p>foldl starts from mempty on the left; foldr nests from the right. Both turn [10, 20, 30] into 60.</p>
+      <figure class="fig"><figcaption>Monoid: Associativity law</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="alg-t alg-d">
+    <title id="alg-t">Semigroup associativity and Monoid identity</title>
+    <desc id="alg-d">Compares Monoid parenthesizations or foldl vs foldr reducing [10, 20, 30] to 60.</desc>
+    <defs>
+    <marker id="alg-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="alg-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="alg-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="alg-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <g data-node="mon-left">
+      <rect x="24" y="36" width="328" height="108" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.75"/>
+      <text x="188" y="64" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">LEFT GROUPING</text>
+      <text x="188" y="96" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="16" font-weight="700">(10 + 20) + 30</text>
+      <text x="188" y="124" text-anchor="middle" class="svg-mono svg-ok" font-size="14" font-weight="700">= 60</text>
+    </g>
+    <rect x="360" y="72" width="40" height="36" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/>
+    <text x="380" y="95" text-anchor="middle" class="svg-mono svg-ok" font-size="16" font-weight="700">==</text>
+    <g data-node="mon-right">
+      <rect x="408" y="36" width="328" height="108" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.75"/>
+      <text x="572" y="64" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">RIGHT GROUPING</text>
+      <text x="572" y="96" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="16" font-weight="700">10 + (20 + 30)</text>
+      <text x="572" y="124" text-anchor="middle" class="svg-mono svg-ok" font-size="14" font-weight="700">= 60</text>
+    </g>
+    <g data-node="mon-id">
+      <rect x="24" y="168" width="712" height="52" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="380" y="199" text-anchor="middle" class="svg-mono svg-ok" font-size="12" font-weight="700">Monoid Identity: x + 0 == x  ·  Law verified: TRUE</text>
+    </g>
+  </svg><pre><code>-- Ch 08: Semigroup &amp; Monoid (B1 Ch 8-9)
+-- Domain: sum | op: (+) | mempty: 0
+leftAssoc  = (10 + 20) + 30  -- 60
+rightAssoc = 10 + (20 + 30)  -- 60
+-- Associativity law holds: true
+-- Identity: x &lt;&gt; mempty == x</code></pre></figure>
+      <figure class="fig"><figcaption>Foldable: Right fold to 60</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="alg-t alg-d">
+      <title id="alg-t">Foldable foldl and foldr reduction diagram</title>
+      <desc id="alg-d">Compares Monoid parenthesizations or foldl vs foldr reducing [10, 20, 30] to 60.</desc>
+      <defs>
+    <marker id="alg-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="alg-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="alg-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="alg-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+      <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+      <path d="M 192 84 L 228 84" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#alg-acc)"/>
+      <path d="M 396 84 L 432 84" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#alg-acc)"/>
+      <path d="M 600 84 L 628 84" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#alg-ok)"/>
+      <g data-node="fld-0"><rect x="24" y="44" width="168" height="80" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/><text x="108" y="72" text-anchor="middle" class="svg-muted" font-size="10" font-weight="700">STEP 1 (RIGHT)</text><text x="108" y="100" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="14" font-weight="700">30 + 0 = 30</text></g>
+      <g data-node="fld-1"><rect x="232" y="44" width="164" height="80" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/><text x="314" y="72" text-anchor="middle" class="svg-accent" font-size="10" font-weight="700">STEP 2</text><text x="314" y="100" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="14" font-weight="700">20 + 30 = 50</text></g>
+      <g data-node="fld-2"><rect x="436" y="44" width="164" height="80" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/><text x="518" y="72" text-anchor="middle" class="svg-accent" font-size="10" font-weight="700">STEP 3</text><text x="518" y="100" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="14" font-weight="700">10 + 50 = 60</text></g>
+      <g data-node="fld-out"><rect x="632" y="44" width="104" height="80" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="2"/><text x="684" y="72" text-anchor="middle" class="svg-ok" font-size="10" font-weight="700">TOTAL</text><text x="684" y="102" text-anchor="middle" class="svg-mono svg-ok" font-size="22" font-weight="700">60</text></g>
+      <g data-node="fld-expr"><rect x="24" y="160" width="712" height="56" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/><text x="380" y="193" text-anchor="middle" class="svg-mono svg-ink2" font-size="13" font-weight="700">foldr (+) 0 [10,20,30]  =&gt;  (10 + (20 + (30 + 0))) = 60</text></g>
+    </svg><pre><code>-- Ch 08: Foldable over List (B1 Ch 10-11)
+prices :: List Int
+prices = 10 : 20 : 30 : Nil
+total = foldr (+) 0 prices  -- (10 + (20 + (30 + 0))) = 60
+count = foldl (\n _ -&gt; n + 1) 0 prices  -- 3</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> What does Monoid add on top of Semigroup?<ul><li>○ Mutable loops</li><li><strong>✓</strong> An empty identity value called mempty</li><li>○ Database access</li></ul><p class="explain">mempty leaves any value unchanged when combined via &lt;&gt;.</p></div>
+    </section>
+<section class="chapter" id="ch09">
+      <div class="kicker">Chapter 09 · Act III · Intermediate</div>
+      <h2>Workflows as Pipelines &amp; DI</h2>
+      <p class="lead">Inject external checks via plain partial application so every workflow step takes one order.</p>
+      <p class="ref">Book 2: Ch 7, 9 (Pipelines, Composing with Partial Application) · <code>#ch09</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of bolting tools onto a workbench before turning on the conveyor belt.</blockquote>
+      <h3>No giant DI container required</h3><p>Pass checkCode and checkAddr first in validateOrder. What remains is a crisp single-argument pipeline function.</p>
+      <figure class="fig"><figcaption>Before: OOP Container (3 mocks)</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="di-t di-d">
+      <title id="di-t">Dependency injection via partial application</title>
+      <desc id="di-d">Compares baking services into single-argument pipeline steps versus an OOP DI container.</desc>
+      <defs>
+    <marker id="di-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="di-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="di-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="di-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+      <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+      <g data-node="di-oop">
+        <rect x="148" y="44" width="464" height="160" rx="12" fill="var(--err-bg)" stroke="var(--err)" stroke-width="2"/>
+        <text x="380" y="84" text-anchor="middle" class="svg-title" font-size="16" font-weight="700">PlaceOrderService (OOP Container)</text>
+        <text x="380" y="114" text-anchor="middle" class="svg-mono svg-err" font-size="11" font-weight="700">constructor(db, http, logger)</text>
+        <text x="380" y="144" text-anchor="middle" class="svg-label" font-size="11">3 hidden dependencies · Needs 3 stateful mocks</text>
+        <text x="380" y="176" text-anchor="middle" class="svg-mono svg-err" font-size="12" font-weight="700">Mocks Needed: 3</text>
+      </g>
+    </svg><pre><code>-- OOP Container Anti-pattern: hidden constructor wiring
+class PlaceOrderService {
+  constructor(db, http, logger) { /* 3 stateful mocks needed! */ }
+  execute(raw) { /* hidden calls inside method body */ }
+}</code></pre></figure>
+      <figure class="fig"><figcaption>After: Partial App DI (0 mocks)</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="di-t di-d">
+    <title id="di-t">Dependency injection via partial application</title>
+    <desc id="di-d">Compares baking services into single-argument pipeline steps versus an OOP DI container.</desc>
+    <defs>
+    <marker id="di-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="di-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="di-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="di-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <g data-node="di-code">
+    <rect x="24" y="24" width="216" height="52" rx="8" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="132" y="54" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="11" font-weight="700">Baked: checkCode</text>
+  </g>
+  <path d="M 132 76 L 132 112" fill="none" stroke="var(--accent)" stroke-width="2"  marker-end="url(#di-acc)"/><g data-node="di-addr">
+    <rect x="272" y="24" width="216" height="52" rx="8" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="380" y="54" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="11" font-weight="700">Baked: checkAddr</text>
+  </g>
+  <path d="M 380 76 L 380 112" fill="none" stroke="var(--accent)" stroke-width="2"  marker-end="url(#di-acc)"/><g data-node="di-price">
+    <rect x="520" y="24" width="216" height="52" rx="8" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="628" y="54" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="11" font-weight="700">Baked: getPrice</text>
+  </g>
+  <path d="M 628 76 L 628 112" fill="none" stroke="var(--accent)" stroke-width="2"  marker-end="url(#di-acc)"/>
+    <path d="M 240 160 L 268 160" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#di-ok)"/>
+    <path d="M 488 160 L 516 160" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#di-ok)"/>
+    <g data-node="di-p1"><rect x="24" y="116" width="216" height="88" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.5"/><text x="132" y="154" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">validateCode</text><text x="132" y="176" text-anchor="middle" class="svg-mono svg-ok" font-size="10">Raw -&gt; Code</text></g>
+    <g data-node="di-p2"><rect x="272" y="116" width="216" height="88" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.5"/><text x="380" y="154" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">validateAddr</text><text x="380" y="176" text-anchor="middle" class="svg-mono svg-ok" font-size="10">Code -&gt; Valid</text></g>
+    <g data-node="di-p3"><rect x="520" y="116" width="216" height="88" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/><text x="628" y="154" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">priceOrder</text><text x="628" y="176" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10">Valid -&gt; Priced (0 mocks)</text></g>
+  </svg><pre><code>-- Ch 09: Dependency Injection via Partial Application (B2 Ch 9)
+validateOrder :: CheckCode -&gt; CheckAddr -&gt; RawOrder -&gt; ValidOrder
+validate = validateOrder prodCheckCode prodCheckAddr
+price    = priceOrder    prodGetPrice
+
+-- Pipeline ready! Each step takes only 1 Order argument.</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> How does Functional DDD replace a DI container?<ul><li>○ Global singletons</li><li><strong>✓</strong> Partial application passing functions first</li><li>○ Nested try/catch blocks</li></ul><p class="explain">Functions as parameters let you bake real or fake helpers without frameworks.</p></div>
+    </section>
+<section class="chapter" id="ch10">
+      <div class="kicker">Chapter 10 · Act III · Intermediate</div>
+      <h2>Functor &amp; Bifunctor (lmap)</h2>
+      <p class="lead">Lift plain functions with map (&lt;$&gt;) and align error tracks cleanly with lmap.</p>
+      <p class="ref">Book 1: Ch 12–15 (Functors, Bifunctors, Laws) · Book 2: Ch 10 (Errors) · <code>#ch10</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of repainting the item inside a sealed box while keeping the outer box label intact.</blockquote>
+      <h3>Two channels inside Either</h3><p>map edits only the Right value channel. lmap edits only the Left error channel so stages share one error type.</p>
+      <figure class="fig"><figcaption>Functor: map (+10) on Right</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="fun-t fun-d">
+    <title id="fun-t">Functor map and Bifunctor lmap diagram</title>
+    <desc id="fun-d">Shows map transforming the Right value channel while lmap transforms the Left error channel.</desc>
+    <defs>
+    <marker id="fun-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="fun-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="fun-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="fun-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <path d="M 272 116 L 484 116" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#fun-acc)"/>
+    <rect x="304" y="88" width="152" height="22" rx="6" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1"/>
+    <text x="380" y="103" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">map (+10)</text>
+    <g data-node="fun-in">
+      <rect x="24" y="48" width="244" height="136" rx="12" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+      <text x="146" y="78" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">INPUT (Either String)</text>
+      <text x="146" y="122" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="16" font-weight="700">Right 100</text>
+      <text x="146" y="158" text-anchor="middle" class="svg-label" font-size="10">Value slot active</text>
+    </g>
+    <g data-node="fun-out">
+      <rect x="488" y="48" width="248" height="136" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="612" y="78" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">OUTPUT</text>
+      <text x="612" y="122" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="13" font-weight="700">Right 110</text>
+      <text x="612" y="158" text-anchor="middle" class="svg-label" font-size="10">Value channel mapped</text>
+    </g>
+    <g data-node="fun-note">
+      <rect x="24" y="200" width="712" height="32" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+      <text x="380" y="220" text-anchor="middle" class="svg-mono svg-ink2" font-size="11">Right 110</text>
+    </g>
+  </svg><pre><code>-- Ch 10: Functor &amp; Bifunctor (B1 Ch 12-15 + B2 Ch 10)
+-- Box: Either String | Op: map
+result = map (\n -&gt; n + 10) (Right 100)  -- Right 110
+-- Value channel mapped</code></pre></figure>
+      <figure class="fig"><figcaption>Bifunctor: lmap on Left</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="fun-t fun-d">
+    <title id="fun-t">Functor map and Bifunctor lmap diagram</title>
+    <desc id="fun-d">Shows map transforming the Right value channel while lmap transforms the Left error channel.</desc>
+    <defs>
+    <marker id="fun-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="fun-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="fun-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="fun-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <path d="M 272 116 L 484 116" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#fun-acc)"/>
+    <rect x="304" y="88" width="152" height="22" rx="6" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1"/>
+    <text x="380" y="103" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">lmap ValErr</text>
+    <g data-node="fun-in">
+      <rect x="24" y="48" width="244" height="136" rx="12" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+      <text x="146" y="78" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">INPUT (Either String)</text>
+      <text x="146" y="122" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="16" font-weight="700">Left &quot;bad&quot;</text>
+      <text x="146" y="158" text-anchor="middle" class="svg-label" font-size="10">Empty / Error slot active</text>
+    </g>
+    <g data-node="fun-out">
+      <rect x="488" y="48" width="248" height="136" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="612" y="78" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">OUTPUT</text>
+      <text x="612" y="122" text-anchor="middle" class="svg-mono" fill="var(--ink)" font-size="13" font-weight="700">Left (ValErr &quot;bad&quot;)</text>
+      <text x="612" y="158" text-anchor="middle" class="svg-label" font-size="10">Left channel updated</text>
+    </g>
+    <g data-node="fun-note">
+      <rect x="24" y="200" width="712" height="32" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+      <text x="380" y="220" text-anchor="middle" class="svg-mono svg-ink2" font-size="11">Left (ValErr &quot;bad&quot;)</text>
+    </g>
+  </svg><pre><code>-- Ch 10: Functor &amp; Bifunctor (B1 Ch 12-15 + B2 Ch 10)
+-- Box: Either String | Op: lmap
+result = lmap ValErr (Left &quot;bad&quot;)      -- Left (ValErr &quot;bad&quot;)
+-- Left channel updated</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> What does lmap change on Either String Int?<ul><li>○ Only the Right Int value</li><li><strong>✓</strong> Only the Left String error channel</li><li>○ Nothing</li></ul><p class="explain">Bifunctor lmap transforms the left error slot and preserves Right values.</p></div>
+    </section>
+<section class="chapter" id="ch11">
+      <div class="kicker">Chapter 11 · Act III · Intermediate</div>
+      <h2>Railroad &amp; Monads</h2>
+      <p class="lead">Put happy values on the top track and errors on the bottom track.</p>
+      <p class="ref">Book 1: Ch 12–19 (Functors, Applicatives, Monads) · Book 2: Ch 7, 10 (Errors) · <code>#ch11</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of parallel train tracks. Valid orders stay on green; faults switch cleanly to crimson.</blockquote>
+      <h3>Choose Either vs Applicative V</h3><p>Use Monadic Either (do / &gt;&gt;=) when step two needs step one's result. Use Applicative V (ado / &lt;*&gt;) to collect independent form errors.</p>
+      <figure class="fig"><figcaption>Before: Either reports 1/2</figcaption><svg viewBox="0 0 760 272" class="primer-svg" role="img" aria-labelledby="rail-title rail-desc">
+    <title id="rail-title">Two-track railroad error handling diagram</title>
+    <desc id="rail-desc">Shows the green Right track above and crimson Left track below comparing Monadic Either fail-fast and Applicative V accumulation.</desc>
+    <defs>
+    <marker id="rail-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="rail-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="rail-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="rail-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="272" rx="12" fill="var(--sunk)" />
+    
+    <path d="M 16 92 L 744 92" fill="none" stroke="var(--ok)" stroke-width="2.5" opacity="0.35"/>
+    <path d="M 16 192 L 744 192" fill="none" stroke="var(--err)" stroke-width="2.5" opacity="0.35"/>
+  <path d="M 16 92 L 168 92" fill="none" stroke="var(--ok)" stroke-width="3.5"/><path d="M 168 92 L 168 184 Q 168 192 176 192 L 744 192" fill="none" stroke="var(--err)" stroke-width="3.5"/>
+    
+    <rect x="24" y="20" width="196" height="24" rx="4" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+    <text x="122" y="36" text-anchor="middle" class="svg-mono svg-ok" font-size="10" font-weight="700">Right (Happy Track)</text>
+    <rect x="524" y="20" width="212" height="24" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1"/>
+    <text x="630" y="36" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">MODE: do / &gt;&gt;= (FIRST)</text>
+    <rect x="24" y="224" width="224" height="24" rx="4" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1"/>
+    <text x="136" y="240" text-anchor="middle" class="svg-mono svg-err" font-size="10" font-weight="700">Left (Short-Circuit Track)</text>
+    <rect x="464" y="224" width="272" height="24" rx="4" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1"/>
+    <text x="600" y="240" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">Left BadWidgetCode</text>
+  
+    <g data-node="rail-validate">
+      <rect x="24" y="60" width="148" height="64" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+      <text x="98" y="84" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">validateOrder</text>
+      <text x="98" y="106" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="600">2 errors</text>
+      <rect x="56" y="135" width="84" height="18" rx="4" fill="var(--sunk)" data-mask="true"/>
+         <text x="98" y="148" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">do / &gt;&gt;=</text>
+    </g><g data-node="rail-price">
+      <rect x="208" y="60" width="148" height="64" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25"/>
+      <text x="282" y="84" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">priceOrder</text>
+      <text x="282" y="106" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="10" font-weight="600">Skipped</text>
+      <rect x="240" y="135" width="84" height="18" rx="4" fill="var(--sunk)" data-mask="true"/>
+         <text x="282" y="148" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">lmap</text>
+    </g><g data-node="rail-ack">
+      <rect x="392" y="60" width="148" height="64" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25"/>
+      <text x="466" y="84" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">ackOrder</text>
+      <text x="466" y="106" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="10" font-weight="600">Skipped</text>
+      <rect x="424" y="135" width="84" height="18" rx="4" fill="var(--sunk)" data-mask="true"/>
+         <text x="466" y="148" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">map (&lt;$&gt;)</text>
+    </g><g data-node="rail-events">
+      <rect x="576" y="60" width="148" height="64" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25"/>
+      <text x="650" y="84" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">createEvents</text>
+      <text x="650" y="106" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="10" font-weight="600">Skipped</text>
+      <rect x="608" y="135" width="84" height="18" rx="4" fill="var(--sunk)" data-mask="true"/>
+         <text x="650" y="148" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">traverse</text>
+    </g>
+  </svg><pre><code>-- Monadic Either (B1 Ch 18-19 + B2 Ch 10)
+placeOrder :: UnvalidatedOrder -&gt; Either PlaceOrderError (Array Event)
+placeOrder raw = do
+  valid  &lt;- lmap ValidationErr (validateOrder raw) -- SHORT-CIRCUIT!
+  priced &lt;- lmap PricingErr    (priceOrder valid)
+  let ack = acknowledgeOrder priced
+  pure (createEvents priced ack)
+-- Result: Left BadWidgetCode</code></pre></figure>
+      <figure class="fig"><figcaption>After: Applicative V 2/2</figcaption><svg viewBox="0 0 760 272" class="primer-svg" role="img" aria-labelledby="rail-title rail-desc">
+    <title id="rail-title">Two-track railroad error handling diagram</title>
+    <desc id="rail-desc">Shows the green Right track above and crimson Left track below comparing Monadic Either fail-fast and Applicative V accumulation.</desc>
+    <defs>
+    <marker id="rail-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="rail-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="rail-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="rail-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="272" rx="12" fill="var(--sunk)" />
+    
+    <path d="M 16 92 L 744 92" fill="none" stroke="var(--ok)" stroke-width="2.5" opacity="0.35"/>
+    <path d="M 16 192 L 744 192" fill="none" stroke="var(--err)" stroke-width="2.5" opacity="0.35"/>
+  <path d="M 16 92 L 168 92" fill="none" stroke="var(--ok)" stroke-width="3.5"/><path d="M 168 92 L 168 184 Q 168 192 176 192 L 744 192" fill="none" stroke="var(--err)" stroke-width="3.5"/><path d="M 32 92 L 32 184 Q 32 192 40 192 L 204 192" fill="none" stroke="var(--err)" stroke-width="2.5" stroke-dasharray="5 3"/>
+    
+    <rect x="24" y="20" width="196" height="24" rx="4" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+    <text x="122" y="36" text-anchor="middle" class="svg-mono svg-ok" font-size="10" font-weight="700">Valid (Top Track)</text>
+    <rect x="524" y="20" width="212" height="24" rx="4" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1"/>
+    <text x="630" y="36" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">MODE: ado / &lt;*&gt; (ALL)</text>
+    <rect x="24" y="224" width="224" height="24" rx="4" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1"/>
+    <text x="136" y="240" text-anchor="middle" class="svg-mono svg-err" font-size="10" font-weight="700">Invalid [Err1, Err2...]</text>
+    <rect x="464" y="224" width="272" height="24" rx="4" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1"/>
+    <text x="600" y="240" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">Invalid [BadWidgetCode, InvalidAddress]</text>
+  
+    <g data-node="rail-validate">
+      <rect x="24" y="60" width="148" height="64" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+      <text x="98" y="84" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">validateOrder</text>
+      <text x="98" y="106" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="600">2 errors</text>
+      <rect x="56" y="135" width="84" height="18" rx="4" fill="var(--sunk)" data-mask="true"/>
+         <text x="98" y="148" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">ado / &lt;*&gt;</text>
+    </g><g data-node="rail-price">
+      <rect x="208" y="60" width="148" height="64" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25"/>
+      <text x="282" y="84" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">priceOrder</text>
+      <text x="282" y="106" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="10" font-weight="600">Skipped</text>
+      <rect x="240" y="135" width="84" height="18" rx="4" fill="var(--sunk)" data-mask="true"/>
+         <text x="282" y="148" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">lmap</text>
+    </g><g data-node="rail-ack">
+      <rect x="392" y="60" width="148" height="64" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25"/>
+      <text x="466" y="84" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">ackOrder</text>
+      <text x="466" y="106" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="10" font-weight="600">Skipped</text>
+      <rect x="424" y="135" width="84" height="18" rx="4" fill="var(--sunk)" data-mask="true"/>
+         <text x="466" y="148" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">map (&lt;$&gt;)</text>
+    </g><g data-node="rail-events">
+      <rect x="576" y="60" width="148" height="64" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25"/>
+      <text x="650" y="84" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">createEvents</text>
+      <text x="650" y="106" text-anchor="middle" class="svg-mono" fill="var(--muted)" font-size="10" font-weight="600">Skipped</text>
+      <rect x="608" y="135" width="84" height="18" rx="4" fill="var(--sunk)" data-mask="true"/>
+         <text x="650" y="148" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="600">traverse</text>
+    </g>
+  </svg><pre><code>-- Applicative Validation (B1 Ch 16-17 + B2 Ch 10)
+validateOrder :: UnvalidatedOrder -&gt; V (NonEmptyArray Err) ValidatedOrder
+validateOrder raw = ado
+  code &lt;- checkWidget raw.code     -- FAIL: BadWidgetCode
+  addr &lt;- checkAddress raw.address -- FAIL: InvalidAddress
+  in { code, addr }
+-- Result: Invalid [BadWidgetCode, InvalidAddress]</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Why does lmap matter on a two-track pipeline?<ul><li>○ It deletes errors silently</li><li><strong>✓</strong> It aligns different error types onto one track</li><li>○ It speeds up CSS</li></ul><p class="explain">lmap wraps each stage's error into one shared PlaceOrderError sum type.</p></div>
+    </section>
+<section class="chapter" id="ch12">
+      <div class="kicker">Chapter 12 · Act III · Advanced</div>
+      <h2>Monad Transformers</h2>
+      <p class="lead">Stack config (ReaderT), errors (ExceptT), and async IO (Aff) into one flat do-block.</p>
+      <p class="ref">Book 1: Ch 18–21 (Monad Stacks, Monad Transformers) · <code>#ch12</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of stacked filter trays where one lift passes async work straight through.</blockquote>
+      <h3>Flatten the callback pyramid</h3><p>Combining config, errors, and Aff manually nests three callbacks deep. ReaderT Config (ExceptT Err Aff) keeps code depth at one.</p>
+      <figure class="fig"><figcaption>Before: 3-level pyramid</figcaption><svg viewBox="0 0 760 256" class="primer-svg" role="img" aria-labelledby="mt-t mt-d">
+      <title id="mt-t">Monad transformer stack vs nested pyramid</title>
+      <desc id="mt-d">Stacks ReaderT Config, ExceptT Err, and Aff into a flat do block instead of three nested callbacks.</desc>
+      <rect x="0" y="0" width="760" height="256" rx="12" fill="var(--sunk)"/>
+      <g data-zone="mt-p1"><rect x="24" y="24" width="712" height="208" rx="12" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5"/><text x="44" y="48" class="svg-mono svg-err" font-size="11" font-weight="700">1. loadRow cfg \row -&gt;</text></g>
+      <g data-zone="mt-p2"><rect x="76" y="64" width="628" height="148" rx="10" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"/><text x="96" y="88" class="svg-mono svg-warn" font-size="11" font-weight="700">2.   case validate row of</text></g>
+      <g data-node="mt-p3"><rect x="132" y="108" width="540" height="84" rx="8" fill="var(--surface)" stroke="var(--err)" stroke-width="1.75"/><text x="402" y="144" text-anchor="middle" class="svg-mono svg-err" font-size="13" font-weight="700">3.     case price ok of ... (Depth: 3)</text><text x="402" y="168" text-anchor="middle" class="svg-label" font-size="11">Hard to read, edit, or compose</text></g>
+    </svg><pre><code>-- Pyramid Anti-pattern: nested case/callback indentation (3 levels)
+runStep cfg = loadRow cfg \row -&gt;
+  case validate row of
+    Left err -&gt; pure (Left err)
+    Right ok -&gt; case price ok of ... -- deeply nested!</code></pre></figure>
+      <figure class="fig"><figcaption>After: Flat AppM stack</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="mt-t mt-d">
+    <title id="mt-t">Monad transformer stack vs nested pyramid</title>
+    <desc id="mt-d">Stacks ReaderT Config, ExceptT Err, and Aff into a flat do block instead of three nested callbacks.</desc>
+    <defs>
+    <marker id="mt-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="mt-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="mt-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="mt-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <path d="M 380 80 L 380 96" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <path d="M 380 148 L 380 164" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <g data-node="mt-cfg">
+    <rect x="64" y="28" width="632" height="52" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75" />
+    <text x="92" y="59" class="svg-title" font-size="14" font-weight="700">ReaderT Config</text>
+    <text x="668" y="59" text-anchor="end" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">ask</text>
+  </g><g data-node="mt-err">
+    <rect x="64" y="96" width="632" height="52" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75" />
+    <text x="92" y="127" class="svg-title" font-size="14" font-weight="700">ExceptT Err</text>
+    <text x="668" y="127" text-anchor="end" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">throwError</text>
+  </g><g data-node="mt-aff">
+    <rect x="64" y="164" width="632" height="52" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75" />
+    <text x="92" y="195" class="svg-title" font-size="14" font-weight="700">Aff (Async DB)</text>
+    <text x="668" y="195" text-anchor="end" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">liftAff</text>
+  </g>
+  </svg><pre><code>-- Ch 12: Flat Monad Transformer Stack (B1 Ch 20-21)
+type AppM a = ReaderT Config (ExceptT Err (Aff)) a
+runStep :: AppM OrderId
+runStep = do
+  cfg &lt;- ask              -- read Config without passing args
+  row &lt;- liftAff loadRow  -- 1 lift from Aff
+  when bad (throwError InvalidOrder)
+  pure row.id</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Which transformer supplies read-only config without manual parameters?<ul><li>○ ExceptT</li><li><strong>✓</strong> ReaderT</li><li>○ List</li></ul><p class="explain">ReaderT carries environment config so any step reads it with ask.</p></div>
+    </section>
+<section class="chapter" id="ch13">
+      <div class="kicker">Chapter 13 · Act III · Act III Boss</div>
+      <h2>Full PlaceOrder Rail Arena</h2>
+      <p class="lead">Wire partial DI, lmap error alignment, Applicative V with traverse, and Monad Transformer stack.</p>
+      <p class="ref">Act III Synthesis: Book 1 Ch 12–21 + Book 2 Ch 7, 9–10 · <code>#ch13</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of switching four railway junctions so an entire multi-stage freight train runs clean.</blockquote>
+      <h3>Four junctions for Act III mastery</h3><p>Each case tests one Act III pattern. Use Undo (Ctrl+Z) or Hint 1–3 anytime and aim for three stars.</p>
+      <figure class="fig"><figcaption>Before: Act III failing</figcaption><svg viewBox="0 0 760 220" class="primer-svg" role="img" aria-labelledby="b3-t b3-d">
+    <title id="b3-t">Act III boss placeorder rail diagram</title>
+    <desc id="b3-d">Four Act III gates: Partial DI, lmap error unification, Applicative V + traverse, and Transformer Stack.</desc>
+    <defs>
+    <marker id="b3-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="b3-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="b3-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="b3-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="220" rx="12" fill="var(--sunk)"/>
+    <path d="M 180 88 L 208 88" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#b3-ink)"/><path d="M 364 88 L 392 88" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#b3-ink)"/><path d="M 548 88 L 576 88" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#b3-ink)"/><g data-node="b3-di">
+    <rect x="24" y="36" width="156" height="104" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+    <text x="102" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">1. Partial DI</text>
+    <text x="102" y="92" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">Container</text>
+    <text x="102" y="118" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">FIX ME</text>
+  </g><g data-node="b3-mp">
+    <rect x="208" y="36" width="156" height="104" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+    <text x="286" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">2. lmap Rail</text>
+    <text x="286" y="92" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">Mismatched</text>
+    <text x="286" y="118" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">FIX ME</text>
+  </g><g data-node="b3-vl">
+    <rect x="392" y="36" width="156" height="104" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+    <text x="470" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">3. V + traverse</text>
+    <text x="470" y="92" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">raw</text>
+    <text x="470" y="118" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">FIX ME</text>
+  </g><g data-node="b3-st">
+    <rect x="576" y="36" width="156" height="104" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+    <text x="654" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">4. AppM Stack</text>
+    <text x="654" y="92" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">Pyramid</text>
+    <text x="654" y="118" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">FIX ME</text>
+  </g>
+    <g data-node="b3-status"><rect x="24" y="160" width="708" height="40" rx="8" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5"/><text x="378" y="185" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">FAIL: Bring Partial DI, lmap, V+traverse, and Stack to 100%.</text></g>
+  </svg><pre><code>-- container, raw, no lmap, pyramid</code></pre></figure>
+      <figure class="fig"><figcaption>After: Act III 100% pass</figcaption><svg viewBox="0 0 760 220" class="primer-svg" role="img" aria-labelledby="b3-t b3-d">
+    <title id="b3-t">Act III boss placeorder rail diagram</title>
+    <desc id="b3-d">Four Act III gates: Partial DI, lmap error unification, Applicative V + traverse, and Transformer Stack.</desc>
+    <defs>
+    <marker id="b3-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="b3-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="b3-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="b3-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="220" rx="12" fill="var(--sunk)"/>
+    <path d="M 180 88 L 208 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#b3-ok)"/><path d="M 364 88 L 392 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#b3-ok)"/><path d="M 548 88 L 576 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#b3-ok)"/><g data-node="b3-di">
+    <rect x="24" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="102" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">1. Partial DI</text>
+    <text x="102" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">0 mocks</text>
+    <text x="102" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="b3-mp">
+    <rect x="208" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="286" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">2. lmap Rail</text>
+    <text x="286" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">Unified Err</text>
+    <text x="286" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="b3-vl">
+    <rect x="392" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="470" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">3. V + traverse</text>
+    <text x="470" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">All lines</text>
+    <text x="470" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="b3-st">
+    <rect x="576" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="654" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">4. AppM Stack</text>
+    <text x="654" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">Depth 1</text>
+    <text x="654" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g>
+    <g data-node="b3-status"><rect x="24" y="160" width="708" height="40" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/><text x="378" y="185" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">PASS: Act III cleared! Full PlaceOrder rail complete.</text></g>
+  </svg><pre><code>-- partial, lmap, V+traverse, AppM</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Which function flips Array (Either e a) into Either e (Array a)?<ul><li><strong>✓</strong> traverse / sequence</li><li>○ lmap</li><li>○ mempty</li></ul><p class="explain">Traversable sequence and traverse invert the outer list and inner effect.</p></div>
+    </section>
+<section class="chapter" id="ch14">
+      <div class="kicker">Chapter 14 · Act IV · Advanced</div>
+      <h2>Bounded Context Maps &amp; ACL</h2>
+      <p class="lead">Place an Anti-Corruption Layer between your domain and external APIs to absorb breaking renames.</p>
+      <p class="ref">Book 2: Ch 3 (Context Maps, Anti-Corruption Layer) · <code>#ch14</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of a travel power adapter shielding your laptop from foreign wall sockets.</blockquote>
+      <h3>Stop outside churn at the border</h3><p>When a legacy API renames zip to zip_code_v2, Shared Kernel breaks nine files. An ACL adapter isolates the edit to one line.</p>
+      <figure class="fig"><figcaption>Before: Shared Kernel breaks 9 files</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="cm-t cm-d">
+    <title id="cm-t">Bounded context map and ACL diagram</title>
+    <desc id="cm-d">Shows the ACL translator absorbing legacy API renames before reaching the Order-Taking core.</desc>
+    <defs>
+    <marker id="cm-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="cm-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="cm-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="cm-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <path d="M 212 96 L 268 96" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#cm-ink)"/>
+    <path d="M 468 96 L 524 96" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#cm-err)"/>
+    <g data-node="cm-leg">
+      <rect x="24" y="48" width="188" height="96" rx="10" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"/>
+      <text x="118" y="78" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Legacy Address API</text>
+      <text x="118" y="106" text-anchor="middle" class="svg-mono" fill="var(--warn)" font-size="11" font-weight="700">zip_code_v2!</text>
+      <text x="118" y="128" text-anchor="middle" class="svg-label" font-size="10">Upstream system</text>
+    </g>
+    <g data-node="cm-mid">
+      <rect x="272" y="48" width="196" height="96" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="2"/>
+      <text x="370" y="84" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Shared Kernel</text>
+      <text x="370" y="108" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">Leaks schema</text>
+    </g>
+    <g data-node="cm-core">
+      <rect x="528" y="48" width="208" height="96" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+      <text x="632" y="78" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Order-Taking Core</text>
+      <text x="632" y="106" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="12" font-weight="700">9 files broken</text>
+      <text x="632" y="128" text-anchor="middle" class="svg-label" font-size="10">9 domain files broken!</text>
+    </g>
+    <g data-node="cm-sum">
+      <rect x="24" y="176" width="712" height="44" rx="8" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5"/>
+      <text x="380" y="203" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">Legacy rename shock: 9 domain files broken!</text>
+    </g>
+  </svg><pre><code>-- Shared Kernel Anti-pattern (tight cross-team coupling)
+-- Legacy renamed zip -&gt; zip_code_v2
+-- Broken domain files across 3 teams: 9!</code></pre></figure>
+      <figure class="fig"><figcaption>After: ACL shields core (0 broken)</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="cm-t cm-d">
+    <title id="cm-t">Bounded context map and ACL diagram</title>
+    <desc id="cm-d">Shows the ACL translator absorbing legacy API renames before reaching the Order-Taking core.</desc>
+    <defs>
+    <marker id="cm-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="cm-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="cm-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="cm-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <path d="M 212 96 L 268 96" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#cm-ink)"/>
+    <path d="M 468 96 L 524 96" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#cm-ok)"/>
+    <g data-node="cm-leg">
+      <rect x="24" y="48" width="188" height="96" rx="10" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"/>
+      <text x="118" y="78" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Legacy Address API</text>
+      <text x="118" y="106" text-anchor="middle" class="svg-mono" fill="var(--warn)" font-size="11" font-weight="700">zip_code_v2!</text>
+      <text x="118" y="128" text-anchor="middle" class="svg-label" font-size="10">Upstream system</text>
+    </g>
+    <g data-node="cm-mid">
+      <rect x="272" y="48" width="196" height="96" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="370" y="84" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">ACL Adapter</text>
+      <text x="370" y="108" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="10" font-weight="700">Shields core</text>
+    </g>
+    <g data-node="cm-core">
+      <rect x="528" y="48" width="208" height="96" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+      <text x="632" y="78" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Order-Taking Core</text>
+      <text x="632" y="106" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="12" font-weight="700">0 files broken</text>
+      <text x="632" y="128" text-anchor="middle" class="svg-label" font-size="10">1 ACL adapter line updated!</text>
+    </g>
+    <g data-node="cm-sum">
+      <rect x="24" y="176" width="712" height="44" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="380" y="203" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">Legacy rename shock: 1 ACL adapter line updated!</text>
+    </g>
+  </svg><pre><code>-- Ch 14: Anti-Corruption Layer (B2 Ch 3)
+fromLegacy dto = mkAddr dto.zip_code_v2  -- ONLY ACL updated!
+-- Order-Taking core files broken: 0</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Where should an external API field rename be handled?<ul><li>○ Inside every domain module</li><li><strong>✓</strong> Inside the Anti-Corruption Layer adapter</li><li>○ Inside CSS layout</li></ul><p class="explain">The ACL translates external shapes once so domain types stay clean.</p></div>
+    </section>
+<section class="chapter" id="ch15">
+      <div class="kicker">Chapter 15 · Act IV · Advanced</div>
+      <h2>Onion &amp; Pure Sandwich</h2>
+      <p class="lead">Keep the domain core pure inside. Push JSON, databases, and HTTP to the edges.</p>
+      <p class="ref">Book 1: Ch 22–25 (Effect, Aff, Argonaut JSON) · Book 2: Ch 1–3, 11–12 (Onion, DTOs, Edges) · <code>#ch15</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of a sandwich: Aff bread handles I/O on top and bottom; pure rules sit clean inside.</blockquote>
+      <h3>Never trust raw JSON inside the core</h3><p>Argonaut decodes untrusted payloads at the outer wall. Bad inputs bounce back before touching domain logic.</p>
+      <figure class="fig"><figcaption>Before: Tangled IO (4 mocks)</figcaption><svg viewBox="0 0 760 272" class="primer-svg" role="img" aria-labelledby="onion-title onion-desc">
+      <title id="onion-title">Pure IO sandwich architecture diagram</title>
+      <desc id="onion-desc">Shows Argonaut DTO validation at the outer wall, inward-only dependencies, and Aff I/O isolated at the edges.</desc>
+      <defs>
+    <marker id="onion-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="onion-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="onion-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="onion-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+      <rect x="0" y="0" width="760" height="272" rx="12" fill="var(--sunk)" />
+      <path d="M 192 136 L 236 136" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#onion-arr-ok)"/>
+      <path d="M 380 88 L 380 108" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#onion-arr-accent)"/>
+      <path d="M 380 164 L 380 184" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#onion-arr-accent)"/>
+      <path d="M 564 136 L 604 136" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#onion-arr-ok)"/>
+      <g data-node="sand-dto">
+        <rect x="24" y="88" width="168" height="96" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="108" y="120" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">Argonaut DTO Gate</text>
+        <text x="108" y="140" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">DECODED OK</text>
+        <text x="108" y="158" text-anchor="middle" class="svg-label" font-size="10">Valid JSON -&gt; Domain type</text>
+      </g>
+      <g data-node="sand-top">
+        <rect x="236" y="28" width="328" height="60" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="400" y="54" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">1. Top Bun · Aff Read Edge</text>
+        <text x="400" y="72" text-anchor="middle" class="svg-mono svg-accent" font-size="10">loadCatalogDb :: Aff Catalog</text>
+      </g>
+      <g data-node="sand-core">
+        <rect x="236" y="108" width="328" height="56" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+        <text x="400" y="132" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">2. Center · decideOrder (Domain)</text>
+        <text x="400" y="150" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">DB + Email mixed · 4 mocks</text>
+      </g>
+      <g data-node="sand-bot">
+        <rect x="236" y="184" width="328" height="60" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="400" y="210" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">3. Bottom Bun · Aff Write Edge</text>
+        <text x="400" y="228" text-anchor="middle" class="svg-mono svg-accent" font-size="10">saveOrder &amp; publishEvents :: Aff Unit</text>
+      </g>
+      <g data-node="sand-events">
+        <rect x="604" y="88" width="132" height="96" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+        <text x="670" y="122" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">Events Out</text>
+        <text x="670" y="142" text-anchor="middle" class="svg-mono svg-ok" font-size="10">OrderPlaced</text>
+        <text x="670" y="160" text-anchor="middle" class="svg-label" font-size="10">Shipping · Bill</text>
+      </g>
+    </svg><pre><code>-- Tangled I/O (DB &amp; HTTP inside domain logic)
+processOrder :: Json -&gt; Aff Unit
+processOrder raw = do
+  price &lt;- fetchDbPrice raw    -- DB coupled inside workflow
+  sendEmailNow raw.email       -- Side effect mid-calculation
+  writeInvoiceNow price        -- Needs 4 mocks to unit test!</code></pre></figure>
+      <figure class="fig"><figcaption>After: Pure Sandwich (0 mocks)</figcaption><svg viewBox="0 0 760 272" class="primer-svg" role="img" aria-labelledby="onion-title onion-desc">
+      <title id="onion-title">Pure IO sandwich architecture diagram</title>
+      <desc id="onion-desc">Shows Argonaut DTO validation at the outer wall, inward-only dependencies, and Aff I/O isolated at the edges.</desc>
+      <defs>
+    <marker id="onion-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="onion-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="onion-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="onion-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+      <rect x="0" y="0" width="760" height="272" rx="12" fill="var(--sunk)" />
+      <path d="M 192 136 L 236 136" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#onion-arr-ok)"/>
+      <path d="M 380 88 L 380 108" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#onion-arr-accent)"/>
+      <path d="M 380 164 L 380 184" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#onion-arr-accent)"/>
+      <path d="M 564 136 L 604 136" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#onion-arr-ok)"/>
+      <g data-node="sand-dto">
+        <rect x="24" y="88" width="168" height="96" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="108" y="120" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">Argonaut DTO Gate</text>
+        <text x="108" y="140" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">DECODED OK</text>
+        <text x="108" y="158" text-anchor="middle" class="svg-label" font-size="10">Valid JSON -&gt; Domain type</text>
+      </g>
+      <g data-node="sand-top">
+        <rect x="236" y="28" width="328" height="60" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="400" y="54" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">1. Top Bun · Aff Read Edge</text>
+        <text x="400" y="72" text-anchor="middle" class="svg-mono svg-accent" font-size="10">loadCatalogDb :: Aff Catalog</text>
+      </g>
+      <g data-node="sand-core">
+        <rect x="236" y="108" width="328" height="56" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+        <text x="400" y="132" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">2. Center · decideOrder (Domain)</text>
+        <text x="400" y="150" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">100% Pure Core · 0 test mocks</text>
+      </g>
+      <g data-node="sand-bot">
+        <rect x="236" y="184" width="328" height="60" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="400" y="210" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">3. Bottom Bun · Aff Write Edge</text>
+        <text x="400" y="228" text-anchor="middle" class="svg-mono svg-accent" font-size="10">saveOrder &amp; publishEvents :: Aff Unit</text>
+      </g>
+      <g data-node="sand-events">
+        <rect x="604" y="88" width="132" height="96" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+        <text x="670" y="122" text-anchor="middle" class="svg-title" font-size="12" font-weight="700">Events Out</text>
+        <text x="670" y="142" text-anchor="middle" class="svg-mono svg-ok" font-size="10">OrderPlaced</text>
+        <text x="670" y="160" text-anchor="middle" class="svg-label" font-size="10">Shipping · Bill</text>
+      </g>
+    </svg><pre><code>-- Pure I/O Sandwich (B1 Ch 22-25 + B2 Ch 3, 11-12)
+handleOrder :: Json -&gt; Aff (Either OrderError (Array Event))
+handleOrder rawJson = case decodeJson rawJson of
+  Left err -&gt; pure (Left (DtoError err))  -- passed
+  Right dto -&gt; do
+    catalog &lt;- loadCatalogDb dto.codes    -- 1. Aff Read
+    let result = decideOrder catalog dto  -- 2. Pure Core (0 mocks!)
+    saveAndPublish result                 -- 3. Aff Write
+    pure result</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> How many mocks does decideOrder need in a Pure Sandwich?<ul><li><strong>✓</strong> 0 mocks</li><li>○ 4 mocks</li><li>○ 12 mocks</li></ul><p class="explain">Pure decision logic accepts loaded data and returns events with zero DB calls.</p></div>
+    </section>
+<section class="chapter" id="ch16">
+      <div class="kicker">Chapter 16 · Act IV · Advanced</div>
+      <h2>Effect, Aff, CQS &amp; CQRS</h2>
+      <p class="lead">Run non-blocking async IO with Aff fibers and separate write event streams from read views.</p>
+      <p class="ref">Book 1: Ch 22–23 (Effect &amp; Aff) · Book 2: Ch 12 (Persistence, CQS/CQRS) · <code>#ch16</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of separate kitchen ticket rails and pickup display boards running in parallel.</blockquote>
+      <h3>Queries answer; commands change state</h3><p>CQRS writes immutable OrderPlaced events and projects fast read views separately, dropping lock contention to zero.</p>
+      <figure class="fig"><figcaption>Before: Sync Effect + CRUD lock</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="cq-t cq-d">
+      <title id="cq-t">CQRS read write split and Aff diagram</title>
+      <desc id="cq-d">Compares shared CRUD table locks against CQRS event writes, read projections, and parallel Aff fibers.</desc>
+      <defs>
+    <marker id="cq-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="cq-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="cq-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="cq-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+      <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+      <path d="M 200 100 L 256 100" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#cq-err)"/>
+      <path d="M 560 100 L 504 100" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#cq-err)"/>
+      <g data-node="cq-w"><rect x="24" y="60" width="176" height="80" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/><text x="112" y="104" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Writes (4x)</text></g>
+      <g data-node="cq-db"><rect x="260" y="52" width="240" height="96" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="2"/><text x="380" y="92" text-anchor="middle" class="svg-title" font-size="14" font-weight="700">Shared CRUD Table</text><text x="380" y="118" text-anchor="middle" class="svg-mono svg-err" font-size="11" font-weight="700">Lock wait: 180 ms</text></g>
+      <g data-node="cq-r"><rect x="564" y="60" width="172" height="80" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/><text x="650" y="104" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Reads (4x)</text></g>
+      <g data-node="cq-sum"><rect x="24" y="176" width="712" height="44" rx="8" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"/><text x="380" y="203" text-anchor="middle" class="svg-mono svg-warn" font-size="11" font-weight="700">Effect (sync main thread) · IO Latency: 480 ms · Lock wait: 180 ms</text></g>
+    </svg><pre><code>-- Ch 16: Effect (sync main thread) + CRUD (B1 Ch 22-23 + B2 Ch 12)
+runAll = do p &lt;- syncPrice; a &lt;- syncAddr          -- 480 ms
+updateRow :: OrderRow -&gt; Aff OrderRow  -- Shared table lock (180 ms!)</code></pre></figure>
+      <figure class="fig"><figcaption>After: Parallel Aff + CQRS (0 ms)</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="cq-t cq-d">
+    <title id="cq-t">CQRS read write split and Aff diagram</title>
+    <desc id="cq-d">Compares shared CRUD table locks against CQRS event writes, read projections, and parallel Aff fibers.</desc>
+    <defs>
+    <marker id="cq-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="cq-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="cq-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="cq-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <path d="M 240 84 L 268 84" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#cq-acc)"/>
+    <path d="M 488 84 L 516 84" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#cq-ok)"/>
+    <g data-node="cq-cmd"><rect x="24" y="40" width="216" height="88" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.75"/><text x="132" y="74" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Command (Write)</text><text x="132" y="98" text-anchor="middle" class="svg-mono svg-accent" font-size="10">4x OrderPlaced</text></g>
+    <g data-node="cq-evt"><rect x="272" y="40" width="216" height="88" rx="10" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.5"/><text x="380" y="74" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Event Stream</text><text x="380" y="98" text-anchor="middle" class="svg-mono svg-ok" font-size="10">Append-only</text></g>
+    <g data-node="cq-read"><rect x="520" y="40" width="216" height="88" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/><text x="628" y="74" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Read Projection</text><text x="628" y="98" text-anchor="middle" class="svg-mono svg-ok" font-size="10">Lock wait: 0 ms</text></g>
+    <g data-node="cq-sum"><rect x="24" y="168" width="712" height="48" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/><text x="380" y="197" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">Aff (async fiber, non-blocking) · Latency: 120 ms · Read Lock: 0 ms</text></g>
+  </svg><pre><code>-- Ch 16: Aff (async fiber, non-blocking) + CQRS (B1 Ch 22-23 + B2 Ch 12)
+runAll = parSequence [ loadPrice ids, loadAddr id ] -- 120 ms
+saveOrder :: OrderPlaced -&gt; Aff Unit   -- Write Event Stream
+getSummary :: OrderId -&gt; Aff Summary   -- Read Projection (0 ms lock)</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> What is the main win of separating CQRS read views from write events?<ul><li><strong>✓</strong> Zero read-write lock contention and clearer models</li><li>○ Replacing types with JSON strings</li><li>○ Removing error handling</li></ul><p class="explain">Separate read projections stay fast and avoid mutating shared write tables.</p></div>
+    </section>
+<section class="chapter" id="ch17">
+      <div class="kicker">Chapter 17 · Act IV · Master</div>
+      <h2>HTTPure &amp; Halogen Full-Stack</h2>
+      <p class="lead">Guard JS interop with safe FFI decoders and share one domain module between HTTPure and Halogen.</p>
+      <p class="ref">Book 1: Ch 26–30 (FFI, HTTPure Backend, Halogen Frontend) · <code>#ch17</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of one master blueprint shared by both the factory line and the store team.</blockquote>
+      <h3>Zero silent API drift between server and UI</h3><p>Rename a field in Shared.Order.purs and the compiler flags both HTTPure and Halogen together before deploy.</p>
+      <figure class="fig"><figcaption>Before: Unsafe FFI crash risk</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="fs-t fs-d">
+    <title id="fs-t">Full-stack shared PureScript types diagram</title>
+    <desc id="fs-d">Shares Shared.Order between HTTPure backend and Halogen frontend with a safe FFI gate.</desc>
+    <defs>
+    <marker id="fs-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="fs-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="fs-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="fs-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <path d="M 180 96 L 204 96" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#fs-err)"/>
+    <path d="M 364 96 L 392 96" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#fs-acc)"/>
+    <path d="M 552 96 L 576 96" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#fs-acc)"/>
+    <g data-node="fs-ffi"><rect x="24" y="52" width="156" height="88" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/><text x="102" y="84" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">FFI Gate</text><text x="102" y="108" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">UNSAFE JS!</text><text x="102" y="126" text-anchor="middle" class="svg-label" font-size="9">Risk: HIGH</text></g>
+    <g data-node="fs-srv"><rect x="208" y="52" width="156" height="88" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/><text x="286" y="84" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">HTTPure</text><text x="286" y="108" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">Synced</text><text x="286" y="126" text-anchor="middle" class="svg-label" font-size="9">Backend API</text></g>
+    <g data-node="fs-shr"><rect x="396" y="52" width="156" height="88" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/><text x="474" y="84" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Shared.Order</text><text x="474" y="108" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">orderTotal</text><text x="474" y="126" text-anchor="middle" class="svg-label" font-size="9">Single source</text></g>
+    <g data-node="fs-ui"><rect x="580" y="52" width="156" height="88" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/><text x="658" y="84" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Halogen UI</text><text x="658" y="108" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">Synced</text><text x="658" y="126" text-anchor="middle" class="svg-label" font-size="9">MVU Component</text></g>
+    <g data-node="fs-sum"><rect x="24" y="172" width="712" height="44" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/><text x="380" y="199" text-anchor="middle" class="svg-mono svg-ok" font-size="11" font-weight="700">Compiler catches: 0 · Silent API drift: 0</text></g>
+  </svg><pre><code>-- Ch 17: Full-Stack Shared Types (B1 Ch 26-30)
+foreign import unsafePort :: Foreign -&gt; Int  -- CRASH RISK!
+import Shared.Order (OrderPlaced) -- HTTPure &amp; Halogen stay synced</code></pre></figure>
+      <figure class="fig"><figcaption>After: Safe FFI + 0 silent drift</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="fs-t fs-d">
+    <title id="fs-t">Full-stack shared PureScript types diagram</title>
+    <desc id="fs-d">Shares Shared.Order between HTTPure backend and Halogen frontend with a safe FFI gate.</desc>
+    <defs>
+    <marker id="fs-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/></marker>
+    <marker id="fs-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/></marker>
+    <marker id="fs-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/></marker>
+    <marker id="fs-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/></marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)"/>
+    <path d="M 180 96 L 204 96" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#fs-ok)"/>
+    <path d="M 364 96 L 392 96" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#fs-acc)"/>
+    <path d="M 552 96 L 576 96" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#fs-acc)"/>
+    <g data-node="fs-ffi"><rect x="24" y="52" width="156" height="88" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/><text x="102" y="84" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">FFI Gate</text><text x="102" y="108" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">Safe Decoder</text><text x="102" y="126" text-anchor="middle" class="svg-label" font-size="9">Risk: 0%</text></g>
+    <g data-node="fs-srv"><rect x="208" y="52" width="156" height="88" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.75"/><text x="286" y="84" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">HTTPure</text><text x="286" y="108" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="10" font-weight="700">Flagged #1</text><text x="286" y="126" text-anchor="middle" class="svg-label" font-size="9">Backend API</text></g>
+    <g data-node="fs-shr"><rect x="396" y="52" width="156" height="88" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/><text x="474" y="84" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Shared.Order</text><text x="474" y="108" text-anchor="middle" class="svg-mono svg-accent" font-size="10" font-weight="700">grandTotal</text><text x="474" y="126" text-anchor="middle" class="svg-label" font-size="9">Single source</text></g>
+    <g data-node="fs-ui"><rect x="580" y="52" width="156" height="88" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.75"/><text x="658" y="84" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">Halogen UI</text><text x="658" y="108" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="10" font-weight="700">Flagged #2</text><text x="658" y="126" text-anchor="middle" class="svg-label" font-size="9">MVU Component</text></g>
+    <g data-node="fs-sum"><rect x="24" y="172" width="712" height="44" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/><text x="380" y="199" text-anchor="middle" class="svg-mono svg-ok" font-size="11" font-weight="700">Compiler catches: 2 · Silent API drift: 0</text></g>
+  </svg><pre><code>-- Ch 17: Full-Stack Shared Types (B1 Ch 26-30)
+parsePort :: Foreign -&gt; Either Err Int  -- Safe decoder gate
+-- Renamed orderTotal -&gt; grandTotal in Shared.Order.purs
+-- Compiler flags 2 exact places: HTTPure + Halogen (0 silent drift!)</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> What happens when you rename a field in Shared.Order.purs?<ul><li>○ Frontend breaks silently in production</li><li><strong>✓</strong> Compiler flags both HTTPure and Halogen before deploy</li><li>○ Nothing compiles ever again</li></ul><p class="explain">One shared type definition eliminates silent contract drift.</p></div>
+    </section>
+<section class="chapter" id="ch18">
+      <div class="kicker">Chapter 18 · Act IV · Master</div>
+      <h2>Evolve With Compiler</h2>
+      <p class="lead">Change business rules and let PureScript point straight to every affected type.</p>
+      <p class="ref">Book 1: Ch 26–30 (FFI, HTTPure, Halogen) · Book 2: Ch 13 (Evolving a Design) · <code>#ch18</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of compiler errors as a friendly checklist painted straight onto affected stations.</blockquote>
+      <h3>Change types first, then follow red squiggles</h3><p>When you add Shipping or VIP Sum Types, PureScript refuses to compile until every branch handles the new rule.</p>
+      <figure class="fig"><figcaption>Before: Baseline workflow</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="evo-title evo-desc">
+    <title id="evo-title">Compiler-guided change impact diagram</title>
+    <desc id="evo-desc">Highlights the exact PlaceOrder pipeline stages flagged by PureScript when business rules change.</desc>
+    <defs>
+    <marker id="evo-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="evo-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="evo-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="evo-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)" />
+    <rect x="24" y="20" width="708" height="32" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 3"/>
+       <text x="378" y="40" text-anchor="middle" class="svg-mono svg-muted" font-size="10">HTTPure Edge: direct workflow call</text>
+    <path d="M 180 120 L 208 120" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#evo-arr-ink)"/><path d="M 364 120 L 392 120" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#evo-arr-ink)"/><path d="M 548 120 L 576 120" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#evo-arr-ink)"/>
+    <g data-node="evo-validate">
+      <rect x="24" y="72" width="156" height="96" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="102" y="96" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="9" font-weight="700">UNTOUCHED</text>
+      <text x="102" y="122" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">validateOrder</text>
+      <text x="102" y="146" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">Unchanged</text>
+    </g><g data-node="evo-price">
+      <rect x="208" y="72" width="156" height="96" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="286" y="96" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="9" font-weight="700">UNTOUCHED</text>
+      <text x="286" y="122" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">priceOrder</text>
+      <text x="286" y="146" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">Unchanged</text>
+    </g><g data-node="evo-ack">
+      <rect x="392" y="72" width="156" height="96" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="470" y="96" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="9" font-weight="700">UNTOUCHED</text>
+      <text x="470" y="122" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">ackOrder</text>
+      <text x="470" y="146" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">Unchanged</text>
+    </g><g data-node="evo-events">
+      <rect x="576" y="72" width="156" height="96" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.25"/>
+      <text x="654" y="96" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="9" font-weight="700">UNTOUCHED</text>
+      <text x="654" y="122" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">createEvents</text>
+      <text x="654" y="146" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">Unchanged</text>
+    </g>
+    <g data-node="evo-summary">
+      <rect x="24" y="192" width="708" height="36" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+      <text x="378" y="214" text-anchor="middle" class="svg-mono svg-ok" font-size="11" font-weight="700">Compiler-guided edits: 0 · Silent runtime bugs: 0</text>
+    </g>
+  </svg><pre><code>-- B2 Ch 13 + B1 Ch 26-30: Compiler-Guided Evolution
+-- Changes: 0 | Silent runtime bugs: 0
+-- CustomerStatus: unchanged
+-- OrderLine: no promo code
+-- Shipping: flat
+-- apiHandler = placeOrderWorkflow</code></pre></figure>
+      <figure class="fig"><figcaption>After: 4 changes, 0 silent bugs</figcaption><svg viewBox="0 0 760 248" class="primer-svg" role="img" aria-labelledby="evo-title evo-desc">
+    <title id="evo-title">Compiler-guided change impact diagram</title>
+    <desc id="evo-desc">Highlights the exact PlaceOrder pipeline stages flagged by PureScript when business rules change.</desc>
+    <defs>
+    <marker id="evo-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="evo-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="evo-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="evo-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="248" rx="12" fill="var(--sunk)" />
+    <rect x="24" y="20" width="708" height="32" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/>
+       <text x="378" y="40" text-anchor="middle" class="svg-mono svg-ok" font-size="11" font-weight="700">HTTPure Edge Wrapper: onlyDuringBusinessHours (Core 0 edits)</text>
+    <path d="M 180 120 L 208 120" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#evo-arr-ink)"/><path d="M 364 120 L 392 120" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#evo-arr-ink)"/><path d="M 548 120 L 576 120" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#evo-arr-ink)"/>
+    <g data-node="evo-validate">
+      <rect x="24" y="72" width="156" height="96" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="102" y="96" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="9" font-weight="700">GUIDED EDIT</text>
+      <text x="102" y="122" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">validateOrder</text>
+      <text x="102" y="146" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">+Maybe Promo</text>
+    </g><g data-node="evo-price">
+      <rect x="208" y="72" width="156" height="96" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="286" y="96" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="9" font-weight="700">GUIDED EDIT</text>
+      <text x="286" y="122" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">priceOrder</text>
+      <text x="286" y="146" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">+Shipping +VIP</text>
+    </g><g data-node="evo-ack">
+      <rect x="392" y="72" width="156" height="96" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="470" y="96" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="9" font-weight="700">GUIDED EDIT</text>
+      <text x="470" y="122" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">ackOrder</text>
+      <text x="470" y="146" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">+Total w/ Ship</text>
+    </g><g data-node="evo-events">
+      <rect x="576" y="72" width="156" height="96" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="654" y="96" text-anchor="middle" class="svg-mono" fill="var(--accent)" font-size="9" font-weight="700">GUIDED EDIT</text>
+      <text x="654" y="122" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">createEvents</text>
+      <text x="654" y="146" text-anchor="middle" class="svg-mono svg-ink2" font-size="10">+ShipEvt +Promo</text>
+    </g>
+    <g data-node="evo-summary">
+      <rect x="24" y="192" width="708" height="36" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1"/>
+      <text x="378" y="214" text-anchor="middle" class="svg-mono svg-ok" font-size="11" font-weight="700">Compiler-guided edits: 4 · Silent runtime bugs: 0</text>
+    </g>
+  </svg><pre><code>-- B2 Ch 13 + B1 Ch 26-30: Compiler-Guided Evolution
+-- Changes: 4 | Silent runtime bugs: 0
+data CustomerStatus = Normal | Vip CustomerId
+type OrderLine = { code :: WidgetCode, promo :: Maybe PromoCode }
+type PricedOrderWithShipping = { base :: PricedOrder, shipping :: Price }
+apiHandler = onlyDuringBusinessHours placeOrderWorkflow</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Where does a business-hours check belong?<ul><li>○ Inside every math helper</li><li><strong>✓</strong> As a wrapper at the HTTPure outer edge</li><li>○ Inside CSS styles</li></ul><p class="explain">Wrapping at the edge keeps core pricing untouched and reusable.</p></div>
+    </section>
+<section class="chapter" id="ch19">
+      <div class="kicker">Chapter 19 · Act IV · Play Arena</div>
+      <h2>Architect's Bench</h2>
+      <p class="lead">Solve four escalating refactoring cases using live gauges, Undo, and three hint tiers.</p>
+      <p class="ref">Synthesizes Book 1 (Ch 1–28) + Book 2 (Ch 4–13) · <code>#ch19</code></p>
+      <blockquote class="metaphor"><strong>Physical Metaphor:</strong> Think of the final flight simulator combining every skill from Chapters 01 through 18.</blockquote>
+      <h3>Fix four real production defects</h3><p>Watch all four integrity bars respond live as you patch crashes, illegal states, error tracks, and boundary walls.</p>
+      <figure class="fig"><figcaption>Before: Case 4 open</figcaption><svg viewBox="0 0 760 220" class="primer-svg" role="img" aria-labelledby="bnc-title bnc-desc">
+    <title id="bnc-title">Current architect bench case blueprint</title>
+    <desc id="bnc-desc">Shows pass or fail status across four layers: Total functions, ADT walls, Error rail, and Boundary DTO sandwich.</desc>
+    <defs>
+    <marker id="bnc-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="bnc-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="bnc-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="bnc-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="220" rx="12" fill="var(--sunk)" />
+    <path d="M 180 88 L 208 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#bnc-arr-ok)"/><path d="M 364 88 L 392 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#bnc-arr-ok)"/><path d="M 548 88 L 576 88" fill="none" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#bnc-arr-ink)"/>
+    <g data-node="bench-total">
+    <rect x="24" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="102" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">1. Total Pipe</text>
+    <text x="102" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">Maybe (Safe)</text>
+    <text x="102" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="bench-adt">
+    <rect x="208" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="286" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">2. ADT Walls</text>
+    <text x="286" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">0 illegal</text>
+    <text x="286" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="bench-rail">
+    <rect x="392" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="470" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">3. Error Rail</text>
+    <text x="470" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">V + lmap</text>
+    <text x="470" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="bench-edge">
+    <rect x="576" y="36" width="156" height="104" rx="10" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.75"/>
+    <text x="654" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">4. Edge Gate</text>
+    <text x="654" y="92" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">0% sealed</text>
+    <text x="654" y="118" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="10" font-weight="700">FIX ME</text>
+  </g>
+    <g data-node="bench-status">
+      <rect x="24" y="160" width="708" height="40" rx="8" fill="var(--err-bg)" stroke="var(--err)" stroke-width="1.5"/>
+      <text x="378" y="185" text-anchor="middle" class="svg-mono" fill="var(--err)" font-size="11" font-weight="700">FAIL: Boundary integrity 0%. Fix remaining walls.</text>
+    </g>
+  </svg><pre><code>-- dtoGate: false, ioSandwich: false, vipType: false</code></pre></figure>
+      <figure class="fig"><figcaption>After: Capstone 100% sealed</figcaption><svg viewBox="0 0 760 220" class="primer-svg" role="img" aria-labelledby="bnc-title bnc-desc">
+    <title id="bnc-title">Current architect bench case blueprint</title>
+    <desc id="bnc-desc">Shows pass or fail status across four layers: Total functions, ADT walls, Error rail, and Boundary DTO sandwich.</desc>
+    <defs>
+    <marker id="bnc-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="bnc-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="bnc-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--err)"/>
+    </marker>
+    <marker id="bnc-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+    <rect x="0" y="0" width="760" height="220" rx="12" fill="var(--sunk)" />
+    <path d="M 180 88 L 208 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#bnc-arr-ok)"/><path d="M 364 88 L 392 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#bnc-arr-ok)"/><path d="M 548 88 L 576 88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#bnc-arr-ok)"/>
+    <g data-node="bench-total">
+    <rect x="24" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="102" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">1. Total Pipe</text>
+    <text x="102" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">Maybe (Safe)</text>
+    <text x="102" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="bench-adt">
+    <rect x="208" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="286" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">2. ADT Walls</text>
+    <text x="286" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">0 illegal</text>
+    <text x="286" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="bench-rail">
+    <rect x="392" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="470" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">3. Error Rail</text>
+    <text x="470" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">V + lmap</text>
+    <text x="470" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g><g data-node="bench-edge">
+    <rect x="576" y="36" width="156" height="104" rx="10" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.75"/>
+    <text x="654" y="68" text-anchor="middle" class="svg-title" font-size="13" font-weight="700">4. Edge Gate</text>
+    <text x="654" y="92" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">100% sealed</text>
+    <text x="654" y="118" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="10" font-weight="700">PASS</text>
+  </g>
+    <g data-node="bench-status">
+      <rect x="24" y="160" width="708" height="40" rx="8" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="378" y="185" text-anchor="middle" class="svg-mono" fill="var(--ok)" font-size="11" font-weight="700">PASS: Boundary sealed, pure core isolated, VIP typed.</text>
+    </g>
+  </svg><pre><code>-- dtoGate: true, ioSandwich: true, vipType: true</code></pre></figure>
+      <div class="quiz"><strong>Mini-Check:</strong> Which practice prevents silent bugs when rules change?<ul><li>○ Booleans everywhere</li><li><strong>✓</strong> Explicit ADTs, total functions, and pure edges</li><li>○ Skipping type signatures</li></ul><p class="explain">Explicit types turn hidden regressions into instant compiler guidance.</p></div>
+    </section>
+  </main>
+</body>
+</html>

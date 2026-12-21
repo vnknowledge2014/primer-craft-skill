@@ -1,0 +1,448 @@
+{
+  "languages": ["en", "vi"],
+  "defaultLang": "en",
+  "meta": {
+    "title": {
+      "en": "TypeRail Lab",
+      "vi": "TypeRail Lab"
+    },
+    "subtitle": {
+      "en": "PureScript, FP, and Functional DDD from novice to master.",
+      "vi": "PureScript, Lập trình hàm và Functional DDD từ cơ bản đến làm chủ."
+    }
+  },
+  "lessons": [
+    {
+      "id": "pipe",
+      "num": "01",
+      "level": { "en": "Novice", "vi": "Nhập môn" },
+      "title": { "en": "Pure Pipe & Currying", "vi": "Ống thuần & Currying" },
+      "summary": {
+        "en": "Treat each pure function as a sealed pipe. Same input always gives the same output.",
+        "vi": "Xem mỗi hàm thuần như một đường ống kín. Cùng đầu vào luôn cho cùng đầu ra."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 1–5 (Purity, Functions, PureScript) · Book 2: Ch 4, 8 (Functions, Currying)",
+        "vi": "Sách 1: Chương 1–5 (Hàm thuần, PureScript) · Sách 2: Chương 4, 8 (Hàm, Currying)"
+      },
+      "steps": [
+        {
+          "title": { "en": "Send a clean price", "vi": "Truyền giá hợp lệ" },
+          "procedure": {
+            "en": "Select input 120 in Pure mode.",
+            "vi": "Chọn đầu vào 120 ở chế độ Thuần (Pure)."
+          },
+          "description": {
+            "en": "The sealed pipe reads only its argument and tax rate. It writes no global state.",
+            "vi": "Ống kín chỉ đọc tham số và thuế suất. Nó không ghi ra biến toàn cục."
+          },
+          "changed": ["+Pure pipe", "~Output: Just 132.00 USD", "=Side effects: 0"],
+          "preset": { "input": "120", "style": "pure", "taxRate": 0.1, "curried": true }
+        },
+        {
+          "title": { "en": "Trigger a partial crash", "vi": "Gây lỗi hàm chưa toàn phần" },
+          "warning": {
+            "en": "Caution: Impure mode throws a runtime crash on input 0.",
+            "vi": "Cảnh báo: Chế độ Impure sẽ gây lỗi runtime khi đầu vào là 0."
+          },
+          "procedure": {
+            "en": "Switch to Impure mode, then pick input 0.",
+            "vi": "Chuyển sang chế độ Impure, sau đó chọn đầu vào 0."
+          },
+          "description": {
+            "en": "Partial functions lie about their output type. Zero breaks the program at runtime.",
+            "vi": "Hàm chưa toàn phần nói dối về kiểu đầu ra. Số 0 làm hỏng chương trình lúc chạy."
+          },
+          "changed": ["-Total output", "+Runtime Crash", "~Side effects: 2"],
+          "preset": { "input": "0", "style": "impure", "taxRate": 0.1, "curried": true }
+        },
+        {
+          "title": { "en": "Lock tax rate with currying", "vi": "Khóa thuế suất bằng currying" },
+          "procedure": {
+            "en": "Switch back to Pure mode with Curried on.",
+            "vi": "Quay lại chế độ Pure và bật Curried."
+          },
+          "description": {
+            "en": "Currying feeds one parameter at a time. Passing 0.10 creates addVat for reuse across pipes.",
+            "vi": "Currying nhận từng tham số một. Truyền 0.10 tạo ra hàm addVat để tái dùng trong ống."
+          },
+          "changed": ["+Maybe Number", "+addVat = applyTax 0.10", "=Crash risk: 0"],
+          "preset": { "input": "0", "style": "pure", "taxRate": 0.1, "curried": true }
+        }
+      ],
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 1: Discipline is Freedom", "vi": "C1: Kỷ luật tạo tự do" }, "idea": { "en": "No mutable variables, no hidden loops, pure functions.", "vi": "Không biến đổi ngầm, không vòng lặp đột biến." } },
+        { "book": "B1", "chapter": { "en": "Ch 2–5: Functions & PureScript", "vi": "C2–5: Hàm & PureScript" }, "idea": { "en": "Currying, composition, and strict static types.", "vi": "Currying, ghép hàm và kiểu tĩnh chặt chẽ." } },
+        { "book": "B2", "chapter": { "en": "Ch 8: Understanding Functions", "vi": "C8: Hiểu sâu về Hàm" }, "idea": { "en": "Total functions turn crashes into explicit return values.", "vi": "Hàm toàn phần biến lỗi crash thành giá trị trả về rõ ràng." } }
+      ]
+    },
+    {
+      "id": "adt",
+      "num": "02",
+      "level": { "en": "Beginner", "vi": "Cơ bản" },
+      "title": { "en": "Types as Walls", "vi": "Kiểu dữ liệu là tường bảo vệ" },
+      "summary": {
+        "en": "Combine AND records with OR sum types. Block illegal domain states before code runs.",
+        "vi": "Kết hợp bản ghi AND với kiểu tổng OR. Chặn trạng thái phi pháp ngay trước khi chạy."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 3, 6–9 (ADTs, Abstract Algebra) · Book 2: Ch 4–6 (Types, Integrity)",
+        "vi": "Sách 1: Chương 3, 6–9 (ADT, Đại số trừu tượng) · Sách 2: Chương 4–6 (Kiểu, Toàn vẹn)"
+      },
+      "steps": [
+        {
+          "title": { "en": "Count the illegal holes", "vi": "Đếm các lỗ hổng phi pháp" },
+          "warning": {
+            "en": "Caution: Raw strings and boolean flags allow six illegal combinations.",
+            "vi": "Cảnh báo: Chuỗi thô và cờ boolean cho phép 6 tổ hợp phi pháp."
+          },
+          "procedure": {
+            "en": "Keep all three walls off first.",
+            "vi": "Giữ tắt cả ba bức tường trước để quan sát."
+          },
+          "description": {
+            "en": "A bare record mixes OrderId with Qty and allows paid empty carts.",
+            "vi": "Bản ghi thô dễ trộn OrderId với Qty và cho phép giỏ hàng rỗng đã thanh toán."
+          },
+          "changed": ["~Illegal states: 6", "~Unit tests: 14"],
+          "preset": { "wrapNewtype": false, "splitSumType": false, "guardNonEmpty": false }
+        },
+        {
+          "title": { "en": "Wrap IDs in newtype", "vi": "Bọc ID bằng newtype" },
+          "procedure": {
+            "en": "Turn on newtype IDs.",
+            "vi": "Bật công tắc newtype IDs."
+          },
+          "description": {
+            "en": "WidgetCode and OrderQty become distinct types with zero runtime cost.",
+            "vi": "WidgetCode và OrderQty trở thành hai kiểu riêng biệt với chi phí runtime bằng 0."
+          },
+          "changed": ["+newtype WidgetCode", "~Illegal states: 4", "-Swapped IDs"],
+          "preset": { "wrapNewtype": true, "splitSumType": false, "guardNonEmpty": false }
+        },
+        {
+          "title": { "en": "Split flags into Sum Type", "vi": "Tách cờ thành Sum Type" },
+          "procedure": {
+            "en": "Turn on Sum Type Email.",
+            "vi": "Bật công tắc Sum Type Email."
+          },
+          "description": {
+            "en": "CustomerEmail is either Unverified or Verified. No verified email can miss a token.",
+            "vi": "CustomerEmail chỉ là Unverified hoặc Verified. Không email xác thực nào thiếu token."
+          },
+          "changed": ["+data CustomerEmail", "~Illegal states: 2", "-Orphan flags"],
+          "preset": { "wrapNewtype": true, "splitSumType": true, "guardNonEmpty": false }
+        },
+        {
+          "title": { "en": "Seal cart with NonEmptyArray", "vi": "Khóa giỏ bằng NonEmptyArray" },
+          "procedure": {
+            "en": "Turn on NonEmpty Cart.",
+            "vi": "Bật công tắc NonEmpty Cart."
+          },
+          "description": {
+            "en": "The compiler rejects an empty paid cart. Zero illegal states stay possible.",
+            "vi": "Trình biên dịch chặn giỏ đã trả tiền nhưng rỗng. Số trạng thái phi pháp về 0."
+          },
+          "changed": ["+NonEmptyArray CartItem", "~Illegal states: 0", "~Unit tests: 2"],
+          "preset": { "wrapNewtype": true, "splitSumType": true, "guardNonEmpty": true }
+        }
+      ],
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 8–9: Abstract Algebra", "vi": "C8–9: Đại số trừu tượng" }, "idea": { "en": "Product (AND) and Sum (OR) types mirror math rules.", "vi": "Kiểu tích (AND) và kiểu tổng (OR) khớp đúng quy luật toán." } },
+        { "book": "B2", "chapter": { "en": "Ch 4–5: Domain Modeling with Types", "vi": "C4–5: Mô hình miền bằng Kiểu" }, "idea": { "en": "Use newtype wrappers for every ID, code, and quantity.", "vi": "Dùng newtype bọc mọi mã ID, mã hàng và số lượng." } },
+        { "book": "B2", "chapter": { "en": "Ch 6: Integrity & Consistency", "vi": "C6: Toàn vẹn & Nhất quán" }, "idea": { "en": "Make illegal states unrepresentable instead of writing extra checks.", "vi": "Khiến trạng thái phi pháp không thể biểu diễn bằng kiểu." } }
+      ]
+    },
+    {
+      "id": "railroad",
+      "num": "03",
+      "level": { "en": "Intermediate", "vi": "Trung cấp" },
+      "title": { "en": "Railroad & Monads", "vi": "Đường ray & Monad" },
+      "summary": {
+        "en": "Put happy values on the top track and errors on the bottom track.",
+        "vi": "Đặt dữ liệu đúng ở ray trên và lỗi ở ray dưới."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 12–19 (Functors, Applicatives, Monads) · Book 2: Ch 7, 10 (Errors)",
+        "vi": "Sách 1: Chương 12–19 (Functor, Applicative, Monad) · Sách 2: Chương 7, 10 (Lỗi)"
+      },
+      "steps": [
+        {
+          "title": { "en": "Watch a clear green run", "vi": "Xem chuyến tàu chạy thông" },
+          "procedure": {
+            "en": "Clear all three faults in Either mode.",
+            "vi": "Tắt cả ba lỗi ở chế độ Either."
+          },
+          "description": {
+            "en": "Every station stays on the Right track. Pure helpers ride along with map.",
+            "vi": "Mọi ga đều giữ tàu ở ray xanh (Right). Hàm thuần gắn vào bằng map."
+          },
+          "changed": ["=Track: Right", "=Errors: 0"],
+          "preset": { "mode": "either", "faultCode": false, "faultAddress": false, "faultPrice": false, "showAdapters": true }
+        },
+        {
+          "title": { "en": "Compare Monadic fail-fast", "vi": "Quan sát Monad dừng sớm" },
+          "warning": {
+            "en": "Caution: Either hides the second fault when two checks fail.",
+            "vi": "Cảnh báo: Either che mất lỗi thứ hai khi cả hai bước đều sai."
+          },
+          "procedure": {
+            "en": "Inject Bad Code and Invalid Address in Either mode.",
+            "vi": "Bật đồng thời Sai mã hàng và Sai địa chỉ ở chế độ Either."
+          },
+          "description": {
+            "en": "Bind (>>=) shunts down at BadWidgetCode and skips every later station.",
+            "vi": "Toán tử bind (>>=) rẽ xuống ray đỏ ở BadWidgetCode và bỏ qua mọi ga sau."
+          },
+          "changed": ["+Left BadWidgetCode", "-InvalidAddress (hidden)", "~Mode: do / >>="],
+          "preset": { "mode": "either", "faultCode": true, "faultAddress": true, "faultPrice": false, "showAdapters": true }
+        },
+        {
+          "title": { "en": "Collect all errors with Applicative", "vi": "Gom đủ lỗi bằng Applicative" },
+          "procedure": {
+            "en": "Switch mode to Applicative V.",
+            "vi": "Chuyển chế độ sang Applicative V."
+          },
+          "description": {
+            "en": "Applicative ado checks independent inputs in parallel and returns both errors together.",
+            "vi": "Cú pháp ado của Applicative kiểm tra song song và trả về cả hai lỗi cùng lúc."
+          },
+          "changed": ["+V (NonEmptyArray Err)", "~Reported: 2 / 2", "~Mode: ado / <*>"],
+          "preset": { "mode": "validation", "faultCode": true, "faultAddress": true, "faultPrice": false, "showAdapters": true }
+        }
+      ],
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 12–15: Functors", "vi": "C12–15: Functor" }, "idea": { "en": "map (<$>) lifts a plain function onto the top track.", "vi": "map (<$>) nâng hàm thường lên chạy trên ray xanh." } },
+        { "book": "B1", "chapter": { "en": "Ch 16–19: Applicatives & Monads", "vi": "C16–19: Applicative & Monad" }, "idea": { "en": "Use <*> to collect errors; use >>= to chain dependent steps.", "vi": "Dùng <*> để gom lỗi; dùng >>= để nối các bước phụ thuộc." } },
+        { "book": "B2", "chapter": { "en": "Ch 10: Working with Errors", "vi": "C10: Xử lý lỗi" }, "idea": { "en": "lmap aligns error types so different stations share one rail.", "vi": "lmap đồng nhất kiểu lỗi để mọi ga ghép chung một đường ray." } }
+      ]
+    },
+    {
+      "id": "onion",
+      "num": "04",
+      "level": { "en": "Advanced", "vi": "Nâng cao" },
+      "title": { "en": "Onion & Pure Sandwich", "vi": "Kiến trúc Hành & Bánh kẹp thuần" },
+      "summary": {
+        "en": "Keep the domain core pure inside. Push JSON, databases, and HTTP to the edges.",
+        "vi": "Giữ lõi miền thuần khiết ở giữa. Đẩy JSON, cơ sở dữ liệu và HTTP ra rìa."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 22–25 (Effect, Aff, Argonaut JSON) · Book 2: Ch 1–3, 11–12 (Onion, DTOs, Edges)",
+        "vi": "Sách 1: Chương 22–25 (Effect, Aff, Argonaut JSON) · Sách 2: Chương 1–3, 11–12 (Hành, DTO, Rìa)"
+      },
+      "steps": [
+        {
+          "title": { "en": "Block bad JSON at the gate", "vi": "Chặn JSON xấu ngay tại cổng" },
+          "warning": {
+            "en": "Caution: Never pass raw untrusted JSON into the pure domain core.",
+            "vi": "Cảnh báo: Không bao giờ đưa JSON thô chưa kiểm chứng vào lõi miền."
+          },
+          "procedure": {
+            "en": "Select payload Negative Qty.",
+            "vi": "Chọn gói tin JSON Số lượng âm."
+          },
+          "description": {
+            "en": "Argonaut decodes DTOs at the wall and rejects -3 before any workflow runs.",
+            "vi": "Argonaut giải mã DTO ngay tại tường ngoài và chặn -3 trước khi luồng chạy."
+          },
+          "changed": ["+DTO Gate: Rejected", "=Core touched: No"],
+          "preset": { "viewMode": "onion", "payload": "negQty", "pureSandwich": true }
+        },
+        {
+          "title": { "en": "Inspect the Pure Sandwich", "vi": "Soi cấu trúc Bánh kẹp thuần" },
+          "procedure": {
+            "en": "Switch diagram view to Pure Sandwich.",
+            "vi": "Chuyển góc nhìn sang Bánh kẹp thuần."
+          },
+          "description": {
+            "en": "Read via Aff at top, compute purely in the center, save via Aff below.",
+            "vi": "Đọc bằng Aff ở trên, tính thuần ở giữa, ghi bằng Aff ở dưới."
+          },
+          "changed": ["~Mocks needed: 0", "~IO in core: 0"],
+          "preset": { "viewMode": "sandwich", "payload": "valid", "pureSandwich": true }
+        },
+        {
+          "title": { "en": "See tangled I/O pain", "vi": "Thấy tác hại khi trộn I/O" },
+          "procedure": {
+            "en": "Turn off Pure Core.",
+            "vi": "Tắt công tắc Pure Core."
+          },
+          "description": {
+            "en": "Mixing DB calls and email sends inside logic forces four test mocks.",
+            "vi": "Trộn lời gọi DB và gửi email trong logic khiến bạn cần tới 4 mock khi test."
+          },
+          "changed": ["~Mocks needed: 4", "~IO in core: 3"],
+          "preset": { "viewMode": "sandwich", "payload": "valid", "pureSandwich": false }
+        }
+      ],
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 22–23: Effect & Aff", "vi": "C22–23: Effect & Aff" }, "idea": { "en": "Async I/O stays explicit inside Aff return types.", "vi": "Tác vụ bất đồng bộ nằm rõ ràng trong kiểu trả về Aff." } },
+        { "book": "B1", "chapter": { "en": "Ch 24–25: JSON with Argonaut", "vi": "C24–25: JSON với Argonaut" }, "idea": { "en": "decodeJson validates external shapes into safe records.", "vi": "decodeJson kiểm tra cấu trúc ngoài thành bản ghi an toàn." } },
+        { "book": "B2", "chapter": { "en": "Ch 3, 11–12: Onion & Persistence", "vi": "C3, 11–12: Hành & Lưu trữ" }, "idea": { "en": "All dependency arrows point inward toward the pure core.", "vi": "Mọi mũi tên phụ thuộc đều trỏ vào lõi thuần." } }
+      ]
+    },
+    {
+      "id": "evolve",
+      "num": "05",
+      "level": { "en": "Master", "vi": "Làm chủ" },
+      "title": { "en": "Evolve With Compiler", "vi": "Tiến hóa cùng trình biên dịch" },
+      "summary": {
+        "en": "Change business rules and let PureScript point straight to every affected type.",
+        "vi": "Thay đổi nghiệp vụ và để PureScript chỉ thẳng từng kiểu bị ảnh hưởng."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 26–30 (FFI, HTTPure, Halogen) · Book 2: Ch 13 (Evolving a Design)",
+        "vi": "Sách 1: Chương 26–30 (FFI, HTTPure, Halogen) · Sách 2: Chương 13 (Tiến hóa thiết kế)"
+      },
+      "steps": [
+        {
+          "title": { "en": "Add shipping costs", "vi": "Thêm phí vận chuyển" },
+          "procedure": {
+            "en": "Toggle Shipping Cost on.",
+            "vi": "Bật yêu cầu Phí vận chuyển."
+          },
+          "description": {
+            "en": "Adding PricedOrderWithShipping updates price, ack, and event nodes with zero hidden bugs.",
+            "vi": "Thêm PricedOrderWithShipping cập nhật các bước tính giá, xác nhận và sự kiện an toàn."
+          },
+          "changed": ["+PricedOrderWithShipping", "~Edits: 1", "=Silent bugs: 0"],
+          "preset": { "shipping": true, "vipFree": false, "promoCode": false, "businessHours": false }
+        },
+        {
+          "title": { "en": "Add VIP free shipping", "vi": "Thêm miễn phí ship cho VIP" },
+          "procedure": {
+            "en": "Toggle VIP Free Shipping on.",
+            "vi": "Bật yêu cầu Miễn phí ship VIP."
+          },
+          "description": {
+            "en": "A Sum Type CustomerStatus replaces booleans. Pattern matches force every branch update.",
+            "vi": "Sum Type CustomerStatus thay thế boolean. Pattern match ép cập nhật mọi nhánh."
+          },
+          "changed": ["+data CustomerStatus", "~Edits: 2", "=Silent bugs: 0"],
+          "preset": { "shipping": true, "vipFree": true, "promoCode": false, "businessHours": false }
+        },
+        {
+          "title": { "en": "Wrap business hours at the edge", "vi": "Bọc giờ làm việc ở rìa ngoài" },
+          "procedure": {
+            "en": "Toggle Business Hours Wrapper on.",
+            "vi": "Bật lớp bọc Giờ làm việc."
+          },
+          "description": {
+            "en": "A function wrapper enforces store hours at HTTPure edge. The pure core stays untouched.",
+            "vi": "Hàm bao bọc kiểm soát giờ mở cửa ở tầng HTTPure. Lõi thuần không cần sửa."
+          },
+          "changed": ["+onlyDuringBusinessHours", "~Core edits: 0", "=Silent bugs: 0"],
+          "preset": { "shipping": true, "vipFree": true, "promoCode": true, "businessHours": true }
+        }
+      ],
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 28: HTTPure Backend", "vi": "C28: Backend với HTTPure" }, "idea": { "en": "Routes decode requests, call pure workflows, emit responses.", "vi": "Route giải mã request, gọi luồng thuần, trả response." } },
+        { "book": "B1", "chapter": { "en": "Ch 29–30: Halogen Frontend", "vi": "C29–30: Frontend với Halogen" }, "idea": { "en": "Typed actions keep UI state transitions pure and predictable.", "vi": "Action có kiểu giúp cập nhật UI thuần khiết, dễ đoán." } },
+        { "book": "B2", "chapter": { "en": "Ch 13: Evolving a Design", "vi": "C13: Tiến hóa thiết kế" }, "idea": { "en": "Change types first; follow compiler errors like a todo list.", "vi": "Sửa kiểu trước; làm theo lỗi biên dịch như danh sách việc." } }
+      ]
+    },
+    {
+      "id": "bench",
+      "num": "06",
+      "level": { "en": "Play Arena", "vi": "Thực hành" },
+      "title": { "en": "Architect's Bench", "vi": "Bàn thực hành Kiến trúc" },
+      "summary": {
+        "en": "Solve four escalating refactoring cases using live gauges, Undo, and three hint tiers.",
+        "vi": "Giải 4 bài tập nâng dần với đồng hồ đo trực tiếp, Undo và 3 tầng gợi ý."
+      },
+      "bookRef": {
+        "en": "Synthesizes Book 1 (Ch 1–28) + Book 2 (Ch 4–13)",
+        "vi": "Tổng hợp Sách 1 (C1–28) + Sách 2 (C4–13)"
+      },
+      "steps": [
+        {
+          "title": { "en": "Play the 4-step curve", "vi": "Chinh phục đường cong 4 cấp" },
+          "procedure": {
+            "en": "Fix Case 1 first, then advance to Case 4.",
+            "vi": "Sửa Ca 1 trước, rồi tiến dần tới Ca 4."
+          },
+          "description": {
+            "en": "Each case adds one concept. Use Undo (Ctrl+Z) or Hint 1–3 anytime.",
+            "vi": "Mỗi ca thêm đúng một khái niệm. Dùng Undo (Ctrl+Z) hoặc Gợi ý 1–3 bất cứ lúc nào."
+          },
+          "changed": ["+4 Nintendo-paced cases", "+Undo Ctrl+Z", "+3-tier hints"]
+        },
+        {
+          "title": { "en": "Earn three stars", "vi": "Đạt tối đa 3 sao" },
+          "procedure": {
+            "en": "Solve each case in few moves with minimal hints.",
+            "vi": "Giải mỗi ca với ít bước và ít gợi ý nhất."
+          },
+          "description": {
+            "en": "Precision ratings reward clear thinking, not empty points or streaks.",
+            "vi": "Điểm sao thưởng cho tư duy chuẩn xác, không có thanh XP giả."
+          },
+          "changed": ["+1–3 star ratings", "+Type-Safety Analyzer"]
+        }
+      ],
+      "books": [
+        { "book": "B1+B2", "chapter": { "en": "Case 1: Introduce (Ch 1–5, 8)", "vi": "Ca 1: Nhập môn (C1–5, 8)" }, "idea": { "en": "Safe total output with Maybe.", "vi": "Hàm toàn phần an toàn với Maybe." } },
+        { "book": "B1+B2", "chapter": { "en": "Case 2: Develop (Ch 3, 5–6)", "vi": "Ca 2: Phát triển (C3, 5–6)" }, "idea": { "en": "Zero illegal states via ADTs.", "vi": "0 trạng thái phi pháp nhờ ADT." } },
+        { "book": "B1+B2", "chapter": { "en": "Case 3–4: Twist & Mastery", "vi": "Ca 3–4: Kết hợp & Làm chủ" }, "idea": { "en": "Applicative V + lmap + DTO + Pure Sandwich.", "vi": "Applicative V + lmap + DTO + Bánh kẹp thuần." } }
+      ]
+    }
+  ],
+  "benchCases": [
+    {
+      "id": "case-1",
+      "stage": { "en": "1 · Introduce", "vi": "1 · Nhập môn" },
+      "title": { "en": "Stop the Divide-by-Zero Crash", "vi": "Chặn lỗi sập do chia 0" },
+      "goal": {
+        "en": "Make unitPrice total so input 0 returns Nothing instead of crashing.",
+        "vi": "Chuyển unitPrice thành hàm toàn phần để đầu vào 0 trả Nothing thay vì sập."
+      },
+      "hints": [
+        { "en": "Symptom: Purity gauge sits at 25% and warns of a crash.", "vi": "Triệu chứng: Đồng hồ Purity chỉ 25% và báo nguy cơ sập." },
+        { "en": "Cause: Function output uses partial division without Maybe.", "vi": "Nguyên nhân: Hàm dùng phép chia chưa toàn phần, thiếu Maybe." },
+        { "en": "Fix: Switch Output Contract to Total (Maybe).", "vi": "Cách sửa: Chuyển Hợp đồng đầu ra sang Toàn phần (Maybe)." }
+      ]
+    },
+    {
+      "id": "case-2",
+      "stage": { "en": "2 · Develop", "vi": "2 · Phát triển" },
+      "title": { "en": "Seal Six Illegal States", "vi": "Khóa 6 trạng thái phi pháp" },
+      "goal": {
+        "en": "Drop Illegal States from 6 down to 0 using types alone.",
+        "vi": "Đưa số trạng thái phi pháp từ 6 về 0 chỉ bằng hệ thống kiểu."
+      },
+      "hints": [
+        { "en": "Symptom: Six invalid combinations still compile cleanly.", "vi": "Triệu chứng: Sáu tổ hợp sai vẫn biên dịch được." },
+        { "en": "Cause: Raw strings, flags, and bare arrays leave holes open.", "vi": "Nguyên nhân: Chuỗi thô, cờ boolean và mảng thường còn để hở." },
+        { "en": "Fix: Enable Sum Types, NonEmptyArray, and Smart Constructor.", "vi": "Cách sửa: Bật Sum Types, NonEmptyArray và Smart Constructor." }
+      ]
+    },
+    {
+      "id": "case-3",
+      "stage": { "en": "3 · Twist", "vi": "3 · Kết hợp" },
+      "title": { "en": "Wire the Two-Track Rail", "vi": "Nối đường ray hai làn" },
+      "goal": {
+        "en": "Report both validation errors together with one unified error type.",
+        "vi": "Báo đồng thời cả hai lỗi kiểm tra trên cùng một kiểu lỗi thống nhất."
+      },
+      "hints": [
+        { "en": "Symptom: Error Rail gauge stops below 100%.", "vi": "Triệu chứng: Đồng hồ Error Rail chưa đạt 100%." },
+        { "en": "Cause: Raw throws drop tracks; Either hides the second fault.", "vi": "Nguyên nhân: Hàm thô ném exception; Either che mất lỗi thứ hai." },
+        { "en": "Fix: Pick Applicative V mode and enable lmap Error Unifier.", "vi": "Cách sửa: Chọn chế độ Applicative V và bật bộ đồng nhất lmap." }
+      ]
+    },
+    {
+      "id": "case-4",
+      "stage": { "en": "4 · Mastery", "vi": "4 · Làm chủ" },
+      "title": { "en": "Pure Sandwich Under Change", "vi": "Bánh kẹp thuần khi đổi nghiệp vụ" },
+      "goal": {
+        "en": "Protect the boundary with Argonaut, isolate Aff I/O, and type VIP.",
+        "vi": "Khóa ranh giới bằng Argonaut, tách Aff I/O ra rìa và gõ kiểu VIP."
+      },
+      "hints": [
+        { "en": "Symptom: Boundary Wall sits at 0% and Purity leaks I/O.", "vi": "Triệu chứng: Đồng hồ Boundary chỉ 0% và lõi bị rò rỉ I/O." },
+        { "en": "Cause: Unchecked JSON enters core, DB mixes with rules, VIP uses bool.", "vi": "Nguyên nhân: JSON thô đi thẳng vào lõi, trộn DB và dùng cờ VIP." },
+        { "en": "Fix: Enable Argonaut DTO Gate, Pure Aff Sandwich, and VIP Sum Type.", "vi": "Cách sửa: Bật Cổng DTO Argonaut, Bánh kẹp Aff và Sum Type VIP." }
+      ]
+    }
+  ]
+}

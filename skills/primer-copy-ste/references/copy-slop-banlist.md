@@ -1,6 +1,6 @@
 # Banned AI Slop Words & Button Labeling Rules (From `taste-copywriting`)
 
-## 1. Banned Words (`lint_ste_copy.py` Errors)
+## 1. Banned Words (`primer lint-ste` Errors)
 Every banned word below replaces a real fact with empty hype. Replace it with a concrete number, mechanism, or step. (Literal trade uses like a climbing harness or watch hairspring remain valid.)
 
 | Banned Word / Phrase | Replace With |

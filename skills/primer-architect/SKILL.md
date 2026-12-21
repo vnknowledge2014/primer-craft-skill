@@ -39,11 +39,11 @@ Run the bias check: *Would this stack still win if familiarity were held equal?*
 
 ### Step 4: Design the Single-Source State Model
 
-Copy `references/state-machine-contract.md`. Keep domain math, faults, and challenge checks in `src/model/<topic>Model.js` with **zero DOM/Three.js imports**. Expose pure `applyAction(state, action)` for exact Undo/Retry and store progress in a **versioned** `localStorage` record (`schemaVersion: 2`).
+Copy `references/state-machine-contract.md`. Keep domain math, faults, and challenge checks in `src/model/<topic>Model.js` with **zero DOM/Three.js imports**. Expose pure `applyAction(state, action)` behind `ActionIntent` (`NEXT`/`PREV`/`ADJUST_UP`/`ADJUST_DOWN`/`CONFIRM`/`UNDO`/`HINT`/`RESET`) for Undo and multi-platform shells (`primer-platforms`). Persist via versioned `localStorage` or SQLite WASM (`primer-zero-cost`).
 
 ### Step 5: Draft the ADR & Init Persistent Journal
 
-Use `assets/adr-template.md` for `docs/adr-001-architecture.md` (`Status: Proposed`), then run `primer_loop.py init` to track effort passes and next steps in `.primer/journal.json`.
+Use `assets/adr-template.md` for `docs/adr-001-architecture.md` (`Status: Proposed`), add `$0` triggers (`primer-zero-cost`), and run `primer loop init . --topic "<name>" --effort arcade --brief "<goal>"`.
 
 ## Error Handling
 

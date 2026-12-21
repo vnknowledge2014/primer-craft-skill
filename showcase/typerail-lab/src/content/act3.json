@@ -1,0 +1,266 @@
+{
+  "chapters": {
+    "ch09": {
+      "id": "ch09",
+      "num": "09",
+      "level": { "en": "Intermediate", "vi": "Trung cấp" },
+      "title": { "en": "Workflows as Pipelines & DI", "vi": "Dây chuyền & DI bằng Hàm" },
+      "summary": {
+        "en": "Inject external checks via plain partial application so every workflow step takes one order.",
+        "vi": "Tiêm hàm phụ thuộc bằng áp dụng từng phần để mỗi trạm chỉ nhận đúng một đơn hàng."
+      },
+      "bookRef": {
+        "en": "Book 2: Ch 7, 9 (Pipelines, Composing with Partial Application)",
+        "vi": "Sách 2: Chương 7, 9 (Dây chuyền, Ghép hàm bằng Partial Application)"
+      },
+      "metaphor": {
+        "en": "Think of bolting tools onto a workbench before turning on the conveyor belt.",
+        "vi": "Giống gắn sẵn đồ nghề lên bàn trước khi bật băng chuyền sản xuất."
+      },
+      "concepts": ["partial-di", "currying"],
+      "prose": [
+        {
+          "heading": { "en": "No giant DI container required", "vi": "Không cần framework DI container nặng nề" },
+          "body": {
+            "en": "Pass checkCode and checkAddr first in validateOrder. What remains is a crisp single-argument pipeline function.",
+            "vi": "Truyền trước checkCode và checkAddr vào validateOrder. Kết quả còn lại là hàm một tham số nối thẳng vào dây chuyền."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Compare OOP container pain", "vi": "So sánh với DI container OOP" },
+          "procedure": { "en": "Switch to OOP Container mode.", "vi": "Chuyển sang chế độ OOP Container." },
+          "description": { "en": "Constructor injection hides three mock dependencies inside class state.", "vi": "Tiêm qua constructor giấu 3 phụ thuộc cần mock bên trong trạng thái lớp." },
+          "changed": ["~Mocks: 3", "-Pure pipeline"],
+          "preset": { "style": "container", "bakedCode": true, "bakedAddr": true, "bakedPrice": true }
+        },
+        {
+          "title": { "en": "Bake all three helpers", "vi": "Gắn sẵn cả 3 hàm kiểm tra" },
+          "procedure": { "en": "Switch back to Partial DI and bake all 3 services.", "vi": "Chuyển lại Partial DI và bật đủ cả 3 dịch vụ." },
+          "description": { "en": "Every pipeline stage now accepts one Order value with zero hidden mocks.", "vi": "Mỗi bước nay chỉ nhận đúng một Order và không cần mock ẩn." },
+          "changed": ["~Mocks: 0", "+Pipeline ready"],
+          "preset": { "style": "partialApp", "bakedCode": true, "bakedAddr": true, "bakedPrice": true }
+        }
+      ],
+      "miniCheck": {
+        "question": { "en": "How does Functional DDD replace a DI container?", "vi": "Functional DDD thay thế DI container bằng cách nào?" },
+        "options": [
+          { "en": "Global singletons", "vi": "Biến toàn cục singleton" },
+          { "en": "Partial application passing functions first", "vi": "Áp dụng từng phần bằng cách truyền hàm phụ trước" },
+          { "en": "Nested try/catch blocks", "vi": "Lồng khối try/catch" }
+        ],
+        "answerIdx": 1,
+        "explain": { "en": "Functions as parameters let you bake real or fake helpers without frameworks.", "vi": "Hàm làm tham số cho phép gắn hàm thật hoặc giả mà không cần framework." }
+      },
+      "books": [
+        { "book": "B2", "chapter": { "en": "Ch 9: Composing a Pipeline", "vi": "C9: Ghép một dây chuyền" }, "idea": { "en": "Use dependency baking with curried functions.", "vi": "Gắn sẵn phụ thuộc nhờ hàm curried." } }
+      ]
+    },
+    "ch10": {
+      "id": "ch10",
+      "num": "10",
+      "level": { "en": "Intermediate", "vi": "Trung cấp" },
+      "title": { "en": "Functor & Bifunctor (lmap)", "vi": "Functor & Bifunctor (lmap)" },
+      "summary": {
+        "en": "Lift plain functions with map (<$>) and align error tracks cleanly with lmap.",
+        "vi": "Nâng hàm thường bằng map (<$>) và đồng nhất kênh lỗi gọn gàng bằng lmap."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 12–15 (Functors, Bifunctors, Laws) · Book 2: Ch 10 (Errors)",
+        "vi": "Sách 1: Chương 12–15 (Functor, Bifunctor, Định luật) · Sách 2: Chương 10 (Lỗi)"
+      },
+      "metaphor": {
+        "en": "Think of repainting the item inside a sealed box while keeping the outer box label intact.",
+        "vi": "Giống sơn lại món hàng bên trong hộp kín mà không phá hỏng nhãn bên ngoài."
+      },
+      "concepts": ["functor-bifunctor", "railroad-track"],
+      "prose": [
+        {
+          "heading": { "en": "Two channels inside Either", "vi": "Hai kênh tách biệt bên trong Either" },
+          "body": {
+            "en": "map edits only the Right value channel. lmap edits only the Left error channel so stages share one error type.",
+            "vi": "map chỉ biến đổi kênh giá trị Right. lmap chỉ biến đổi kênh lỗi Left để mọi trạm dùng chung một kiểu lỗi."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Map inside Right and Left", "vi": "Ánh xạ trên Right và Left" },
+          "procedure": { "en": "Toggle Faulty vs Valid inside Either.", "vi": "Đổi giữa Valid và Faulty trong Either." },
+          "description": { "en": "map leaves Left untouched; lmap updates Left while leaving Right untouched.", "vi": "map giữ nguyên Left; lmap đổi Left nhưng giữ nguyên Right." },
+          "changed": ["+lmap ValErr", "=Right untouched"],
+          "preset": { "box": "either", "valueOk": false, "op": "lmap" }
+        },
+        {
+          "title": { "en": "Verify the Identity Law", "vi": "Kiểm chứng định luật đồng nhất" },
+          "procedure": { "en": "Click Identity Law.", "vi": "Bấm nút Identity Law." },
+          "description": { "en": "map identity x always equals x, guaranteeing Functor changes only values.", "vi": "map identity x luôn bằng x, đảm bảo Functor không làm biến dạng vỏ hộp." },
+          "changed": ["~map identity == id"],
+          "preset": { "box": "either", "valueOk": true, "op": "law" }
+        }
+      ],
+      "miniCheck": {
+        "question": { "en": "What does lmap change on Either String Int?", "vi": "Hàm lmap thay đổi phần nào trên Either String Int?" },
+        "options": [
+          { "en": "Only the Right Int value", "vi": "Chỉ giá trị Right Int" },
+          { "en": "Only the Left String error channel", "vi": "Chỉ kênh lỗi Left String" },
+          { "en": "Nothing", "vi": "Không đổi gì" }
+        ],
+        "answerIdx": 1,
+        "explain": { "en": "Bifunctor lmap transforms the left error slot and preserves Right values.", "vi": "lmap của Bifunctor chỉ đổi kênh lỗi bên trái và giữ nguyên Right." }
+      },
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 12–15: Functors & Bifunctors", "vi": "C12–15: Functor & Bifunctor" }, "idea": { "en": "Laws guarantee predictable mapping across Maybe, Either, and Array.", "vi": "Định luật đảm bảo map hoạt động nhất quán trên Maybe, Either, Array." } }
+      ]
+    },
+    "ch12": {
+      "id": "ch12",
+      "num": "12",
+      "level": { "en": "Advanced", "vi": "Nâng cao" },
+      "title": { "en": "Monad Transformers", "vi": "Monad Transformers" },
+      "summary": {
+        "en": "Stack config (ReaderT), errors (ExceptT), and async IO (Aff) into one flat do-block.",
+        "vi": "Xếp tầng cấu hình (ReaderT), lỗi (ExceptT) và Aff vào một khối do phẳng dễ đọc."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 18–21 (Monad Stacks, Monad Transformers)",
+        "vi": "Sách 1: Chương 18–21 (Chồng Monad, Monad Transformers)"
+      },
+      "metaphor": {
+        "en": "Think of stacked filter trays where one lift passes async work straight through.",
+        "vi": "Giống các khay lọc xếp gọn cho phép một lệnh lift đưa tác vụ async xuyên qua mượt mà."
+      },
+      "concepts": ["monad-transformer", "railroad-track"],
+      "prose": [
+        {
+          "heading": { "en": "Flatten the callback pyramid", "vi": "San phẳng kim tự tháp lồng nhau" },
+          "body": {
+            "en": "Combining config, errors, and Aff manually nests three callbacks deep. ReaderT Config (ExceptT Err Aff) keeps code depth at one.",
+            "vi": "Trộn thủ công cấu hình, lỗi và Aff sẽ lồng sâu 3 cấp. ReaderT Config (ExceptT Err Aff) giữ độ sâu code phẳng ở mức 1."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "See the nested pyramid", "vi": "Thấy kim tự tháp lồng nhau" },
+          "procedure": { "en": "Switch to Nested Pyramid.", "vi": "Chuyển sang chế độ Nested Pyramid." },
+          "description": { "en": "Each extra effect adds another indentation level and manual error branch.", "vi": "Mỗi hiệu ứng thêm vào lại tạo thêm một cấp thụt lề và rẽ nhánh lỗi thủ công." },
+          "changed": ["~Indent depth: 3", "-Flat do block"],
+          "preset": { "style": "pyramid", "needConfig": true, "needError": true, "needDb": true }
+        },
+        {
+          "title": { "en": "Flatten with AppM stack", "vi": "San phẳng bằng chồng AppM" },
+          "procedure": { "en": "Switch to Transformer Stack.", "vi": "Chuyển sang chế độ Transformer Stack." },
+          "description": { "en": "ask, throwError, and liftAff share one flat do-block at depth one.", "vi": "ask, throwError và liftAff chạy chung trong một khối do phẳng độ sâu 1." },
+          "changed": ["~Indent depth: 1", "+liftAff: 1"],
+          "preset": { "style": "transformer", "needConfig": true, "needError": true, "needDb": true }
+        }
+      ],
+      "miniCheck": {
+        "question": { "en": "Which transformer supplies read-only config without manual parameters?", "vi": "Transformer nào cung cấp cấu hình chỉ đọc không cần truyền tay?" },
+        "options": [
+          { "en": "ExceptT", "vi": "ExceptT" },
+          { "en": "ReaderT", "vi": "ReaderT" },
+          { "en": "List", "vi": "List" }
+        ],
+        "answerIdx": 1,
+        "explain": { "en": "ReaderT carries environment config so any step reads it with ask.", "vi": "ReaderT mang cấu hình môi trường để mọi bước đọc bằng ask." }
+      },
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 20–21: Monad Transformers", "vi": "C20–21: Monad Transformers" }, "idea": { "en": "Combine effects explicitly with ReaderT, ExceptT, and lift.", "vi": "Gộp hiệu ứng tường minh bằng ReaderT, ExceptT và lift." } }
+      ]
+    },
+    "ch13": {
+      "id": "ch13",
+      "num": "13",
+      "level": { "en": "Act III Boss", "vi": "Boss Phần III" },
+      "title": { "en": "Full PlaceOrder Rail Arena", "vi": "Đấu trường Dây chuyền PlaceOrder" },
+      "summary": {
+        "en": "Wire partial DI, lmap error alignment, Applicative V with traverse, and Monad Transformer stack.",
+        "vi": "Lắp ráp Partial DI, lmap đồng nhất lỗi, Applicative V kèm traverse và chồng Monad Transformer."
+      },
+      "bookRef": {
+        "en": "Act III Synthesis: Book 1 Ch 12–21 + Book 2 Ch 7, 9–10",
+        "vi": "Tổng hợp Phần III: Sách 1 C12–21 + Sách 2 C7, 9–10"
+      },
+      "metaphor": {
+        "en": "Think of switching four railway junctions so an entire multi-stage freight train runs clean.",
+        "vi": "Giống gạt đúng 4 ghi đường sắt để cả đoàn tàu đặt hàng chạy thông qua mọi trạm."
+      },
+      "concepts": ["partial-di", "functor-bifunctor", "railroad-track", "monad-transformer"],
+      "prose": [
+        {
+          "heading": { "en": "Four junctions for Act III mastery", "vi": "Bốn ghi đường ray chốt hạ Phần III" },
+          "body": {
+            "en": "Each case tests one Act III pattern. Use Undo (Ctrl+Z) or Hint 1–3 anytime and aim for three stars.",
+            "vi": "Mỗi ca kiểm chứng một mẫu của Phần III. Dùng Undo (Ctrl+Z) hoặc Gợi ý 1–3 để đạt 3 sao."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Clear all 4 rail cases", "vi": "Vượt qua cả 4 ca đường ray" },
+          "procedure": { "en": "Fix Case 1 first, then advance to Case 4.", "vi": "Sửa Ca 1 trước, rồi tiến đến Ca 4." },
+          "description": { "en": "Case 4 combines Partial DI, lmap, V+traverse, and Transformer stack.", "vi": "Ca 4 kết hợp đủ Partial DI, lmap, V+traverse và chồng Transformer." },
+          "changed": ["+4 Act III Boss cases", "+Undo Ctrl+Z", "+3-tier hints"]
+        }
+      ],
+      "miniCheck": {
+        "question": { "en": "Which function flips Array (Either e a) into Either e (Array a)?", "vi": "Hàm nào biến đổi Array (Either e a) thành Either e (Array a)?" },
+        "options": [
+          { "en": "traverse / sequence", "vi": "traverse / sequence" },
+          { "en": "lmap", "vi": "lmap" },
+          { "en": "mempty", "vi": "mempty" }
+        ],
+        "answerIdx": 0,
+        "explain": { "en": "Traversable sequence and traverse invert the outer list and inner effect.", "vi": "sequence và traverse của Traversable đảo lồng giữa danh sách và hiệu ứng." }
+      },
+      "books": [
+        { "book": "B1+B2", "chapter": { "en": "Act III Boss Synthesis", "vi": "Tổng hợp Boss Phần III" }, "idea": { "en": "Connect every effect abstraction into one real pipeline.", "vi": "Ghép mọi lớp hiệu ứng thành một dây chuyền thực tế." } }
+      ],
+      "cases": [
+        {
+          "stage": { "en": "1 · Introduce", "vi": "1 · Nhập môn" },
+          "title": { "en": "Replace OOP Container", "vi": "Thay OOP Container" },
+          "goal": { "en": "Inject services with partial application instead of a hidden container.", "vi": "Tiêm dịch vụ bằng áp dụng từng phần thay vì container ẩn." },
+          "hints": [
+            { "en": "Symptom: Partial DI gauge sits at 25%.", "vi": "Triệu chứng: Đồng hồ Partial DI ở mức 25%." },
+            { "en": "Cause: Constructor container hides dependencies.", "vi": "Nguyên nhân: Container ẩn phụ thuộc trong constructor." },
+            { "en": "Fix: Switch DI Mode to Partial.", "vi": "Cách sửa: Chuyển chế độ DI sang Partial." }
+          ]
+        },
+        {
+          "stage": { "en": "2 · Develop", "vi": "2 · Phát triển" },
+          "title": { "en": "Align Error Channels", "vi": "Đồng nhất kênh lỗi" },
+          "goal": { "en": "Enable lmap so Validation and Pricing errors share one rail.", "vi": "Bật lmap để lỗi Validation và Pricing đi chung một đường ray." },
+          "hints": [
+            { "en": "Symptom: lmap gauge sits at 30%.", "vi": "Triệu chứng: Đồng hồ lmap ở mức 30%." },
+            { "en": "Cause: Stages emit different incompatible error types.", "vi": "Nguyên nhân: Các bước trả ra kiểu lỗi khác nhau." },
+            { "en": "Fix: Turn on lmap Unified.", "vi": "Cách sửa: Bật lmap Unified." }
+          ]
+        },
+        {
+          "stage": { "en": "3 · Twist", "vi": "3 · Kết hợp" },
+          "title": { "en": "Validate Every Order Line", "vi": "Kiểm tra mọi dòng đơn hàng" },
+          "goal": { "en": "Combine Applicative V with traverse over all order lines.", "vi": "Kết hợp Applicative V cùng traverse qua toàn bộ dòng hàng." },
+          "hints": [
+            { "en": "Symptom: Validation gauge stops below 100%.", "vi": "Triệu chứng: Đồng hồ Validation chưa tới 100%." },
+            { "en": "Cause: Either hides line errors without traverse.", "vi": "Nguyên nhân: Either che lỗi các dòng còn lại và thiếu traverse." },
+            { "en": "Fix: Pick Applicative V and turn on traverseLines.", "vi": "Cách sửa: Chọn Applicative V và bật traverseLines." }
+          ]
+        },
+        {
+          "stage": { "en": "4 · Mastery", "vi": "4 · Làm chủ" },
+          "title": { "en": "Complete Act III Pipeline", "vi": "Hoàn tất dây chuyền Phần III" },
+          "goal": { "en": "Bring Partial DI, lmap, V+traverse, and Transformer Stack all to 100%.", "vi": "Đưa đủ Partial DI, lmap, V+traverse và Stack lên 100%." },
+          "hints": [
+            { "en": "Symptom: All four gauges show red warnings.", "vi": "Triệu chứng: Cả bốn đồng hồ đều báo đỏ." },
+            { "en": "Cause: Container, raw rail, no lmap, and pyramid nesting remain.", "vi": "Nguyên nhân: Còn container, ray thô, thiếu lmap và lồng kim tự tháp." },
+            { "en": "Fix: Enable Partial, lmap, Applicative V, traverseLines, and Stack.", "vi": "Cách sửa: Bật đủ Partial, lmap, Applicative V, traverseLines và Stack." }
+          ]
+        }
+      ]
+    }
+  }
+}

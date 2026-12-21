@@ -39,7 +39,7 @@ Open `references/craft-checklist.json` and check rendered crops at `1440x900` an
 - Subject fills 60–70% of the stage viewport with purposeful margin.
 - Every drawn form shares one light direction and 3 tonal values (light, mid, dark).
 - Zero toy sliders outside real engineering controls; every control visibly changes the stage.
-- Recompose layout for `390px` phones (stack stage above inspector, horizontal-scroll lesson strip, minimum `44px` tap targets).
+- Recompose layout for `390px` phones (stack stage above inspector, horizontal-scroll lesson strip, minimum `48px` tap targets) and Smart TV 10-foot UI (`padding: 5vh 5vw` overscan, `>=24px` body copy, `4px` focus ring).
 
 ## Error Handling
 
@@ -74,4 +74,4 @@ Open `references/craft-checklist.json` and check rendered crops at `1440x900` an
 
 ### Advanced Example
 
-For **Horology Lab**, define both Light Archival Paper (watchmaker's cream mat `#f6f1e6` + ruby accent `#b83b1d` + brass secondary `#8a5e14`) and Dark Blueprint (`#101624` + `#f08a59`), toggled via `[data-theme="dark"]` with `color-scheme: light dark` and persisted in `localStorage`. Verify every token pair passes WCAG `4.5:1` via `verify_primer_svg.py`.
+For **Horology Lab**, define both Light Archival Paper (watchmaker's cream mat `#f6f1e6` + ruby accent `#b83b1d` + brass secondary `#8a5e14`) and Dark Blueprint (`#101624` + `#f08a59`), toggled via `[data-theme="dark"]` with `color-scheme: light dark` and persisted in `localStorage`. Verify every token pair passes WCAG `4.5:1` via `primer verify-svg`.

@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/primer-cli"]
+resolver = "2"

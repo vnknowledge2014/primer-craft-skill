@@ -1,0 +1,70 @@
+title: The TypeRail Book — PureScript, FP & Functional DDD
+edition: Complete Edition (19/19 Chapters Live — Acts I-IV + Capstone)
+languages: [en, vi]
+sources:
+  B1: Functional Programming Made Easier (Charles Scalfani, Ch 1-30)
+  B2: Domain Modeling Made Functional (Scott Wlaschin, Ch 1-13)
+
+glossary:
+  - { id: bounded-context, en: Bounded Context, vi: Ngữ cảnh Giới hạn }
+  - { id: domain-event, en: Domain Event, vi: Sự kiện Miền }
+  - { id: ubiquitous-language, en: Ubiquitous Language, vi: Ngôn ngữ Chung }
+  - { id: pure-function, en: Pure Function, vi: Hàm thuần }
+  - { id: total-function, en: Total Function, vi: Hàm toàn phần }
+  - { id: memoization, en: Memoization, vi: Ghi nhớ kết quả }
+  - { id: currying, en: Currying, vi: Currying (tách tham số) }
+  - { id: pattern-matching, en: Pattern Matching, vi: Khớp mẫu }
+  - { id: tail-recursion, en: Tail Recursion, vi: Đệ quy đuôi }
+  - { id: adt, en: Algebraic Data Type, vi: Kiểu dữ liệu Đại số }
+  - { id: smart-constructor, en: Smart Constructor, vi: Hàm tạo thông minh }
+  - { id: value-object-entity, en: Value Object vs Entity, vi: Giá trị vs Thực thể }
+  - { id: aggregate, en: Aggregate Root, vi: Gốc Tập hợp }
+  - { id: state-machine, en: State Machine, vi: Máy trạng thái }
+  - { id: typeclass, en: Typeclass, vi: Lớp kiểu (Typeclass) }
+  - { id: semigroup-monoid, en: Semigroup & Monoid, vi: Nửa nhóm & Monoid }
+  - { id: foldable, en: Foldable, vi: Có thể gập (Foldable) }
+  - { id: partial-di, en: Partial Application DI, vi: Tiêm phụ thuộc bằng Hàm }
+  - { id: functor-bifunctor, en: Functor & Bifunctor, vi: Functor & Bifunctor }
+  - { id: railroad-track, en: Railroad Track, vi: Đường ray hai làn }
+  - { id: monad-transformer, en: Monad Transformer, vi: Bộ biến đổi Monad }
+  - { id: acl, en: Anti-Corruption Layer, vi: Lớp Chống Ô nhiễm (ACL) }
+  - { id: pure-sandwich, en: Pure Sandwich, vi: Bánh kẹp thuần }
+  - { id: cqrs-aff, en: CQS, CQRS & Aff, vi: CQS, CQRS & Aff }
+  - { id: fullstack-purs, en: Shared Types Full-Stack, vi: Dùng chung Kiểu Full-Stack }
+
+acts:
+  - act: I
+    en: Foundations — Functions & Domain Language
+    vi: Nền móng — Hàm & Ngôn ngữ Miền
+    chapters:
+      - { id: ch01, num: "01", status: live, ref: "B2 C1-2", en: "Event Storming & Ubiquitous Language" }
+      - { id: ch02, num: "02", status: live, ref: "B1 C1-2, B2 C8", en: "Purity, Memoization & Total Functions" }
+      - { id: ch03, num: "03", status: live, ref: "B1 C2-5", en: "Currying, Pipes & Tail Recursion" }
+      - { id: ch04, num: "04", status: live, ref: "B1 C1-5, B2 C1-2,8", en: "Act I Boss: Pure Pricing Arena" }
+  - act: II
+    en: Types as Business Rules
+    vi: Kiểu dữ liệu là Luật Nghiệp vụ
+    chapters:
+      - { id: ch05, num: "05", status: live, ref: "B1 C3,8-9; B2 C4-6", en: "Types as Walls (ADTs)" }
+      - { id: ch06, num: "06", status: live, ref: "B1 C3,6-7; B2 C5-6", en: "Smart Constructors & Aggregates" }
+      - { id: ch07, num: "07", status: live, ref: "B2 C6-7", en: "State Machines via Types" }
+      - { id: ch08, num: "08", status: live, ref: "B1 C6-11", en: "Typeclasses, Semigroup & Folds" }
+  - act: III
+    en: Error Rails & Effect Hierarchy
+    vi: Đường ray Lỗi & Bộ ba Hiệu ứng
+    chapters:
+      - { id: ch09, num: "09", status: live, ref: "B2 C7,9", en: "Workflows as Pipelines & DI" }
+      - { id: ch10, num: "10", status: live, ref: "B1 C12-15; B2 C10", en: "Functor & Bifunctor (lmap)" }
+      - { id: ch11, num: "11", status: live, ref: "B1 C12-19; B2 C7,10", en: "Railroad, Applicative & Monads" }
+      - { id: ch12, num: "12", status: live, ref: "B1 C18-21", en: "Monad Transformers (ReaderT/ExceptT)" }
+      - { id: ch13, num: "13", status: live, ref: "B1 C12-21; B2 C10", en: "Act III Boss: Full PlaceOrder Rail" }
+  - act: IV
+    en: Production Architecture & Evolution
+    vi: Kiến trúc Sản phẩm & Tiến hóa
+    chapters:
+      - { id: ch14, num: "14", status: live, ref: "B2 C3", en: "Bounded Context Maps & ACL" }
+      - { id: ch15, num: "15", status: live, ref: "B1 C22-25; B2 C1-3,11-12", en: "Onion, Argonaut DTO & Pure Sandwich" }
+      - { id: ch16, num: "16", status: live, ref: "B1 C22-23; B2 C12", en: "Effect, Aff, CQS & CQRS" }
+      - { id: ch17, num: "17", status: live, ref: "B1 C26-30", en: "HTTPure Backend & Halogen Frontend" }
+      - { id: ch18, num: "18", status: live, ref: "B1 C26-30; B2 C13", en: "Evolve With Compiler" }
+      - { id: ch19, num: "19", status: live, ref: "B1 C1-28; B2 C4-13", en: "Capstone: Master Architect's Bench" }

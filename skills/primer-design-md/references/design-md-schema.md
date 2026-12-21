@@ -48,4 +48,4 @@ One sentence naming domain, mood, and primary visual metaphor.
 | **Systems & Financial Clarity** (`stripe`) | `#f6f9fc` / `#0d253d` / `#4434d4` | `#0b1220` / `#eef2f8` / `#8f88ff` | Economics, math, order books, algorithms |
 | **Playful Modular Studio** (`figma`) | `#f7f5f2` / `#1a1a1a` / `#c93b1a` | `#18191e` / `#f2f2f2` / `#ff7a59` | Music theory, food science, creative coding |
 
-*(All accents above are darkened/lightened variants to hold >= 4.5:1 contrast against their canvas; always verify with `check_design_md.py`.)*
+*(All accents above are darkened/lightened variants to hold >= 4.5:1 contrast against their canvas; always verify with `primer check-design`.)*

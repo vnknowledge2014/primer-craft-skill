@@ -39,6 +39,7 @@ Follow `references/cel-shaded-kit.md`:
 - Warm shaders on load before first frame; keep entry chunk light by lazy-loading Three.js.
 - Cap pixel ratio at `Math.min(devicePixelRatio, 2)` (drop to `1.25` under low-tier GPU fallback).
 - Pause `requestAnimationFrame` when the tab is hidden or the 3D lesson is inactive.
+- Provide a clean 2D SVG schematic fallback for Smart TVs and low-power mobile GPUs (`primer-platforms`).
 - Avoid post-processing bloom on pale backgrounds unless emissive stays `< 1.0`.
 
 ### Step 5: Verify Visually and Mechanically

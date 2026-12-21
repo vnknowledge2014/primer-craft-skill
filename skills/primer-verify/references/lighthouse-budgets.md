@@ -24,7 +24,7 @@
 | `largest-contentful-paint` | Eager Three.js or blocking fonts | Make Lesson 1 inline 2D SVG; lazy `import('three')`; `font-display: swap` |
 | `total-blocking-time` | Heavy startup physics or DOM thrash | Compute only active step; defer shader warmup to 3D tab open |
 | `cumulative-layout-shift` | Unsized SVG/canvas or late font swap | Give explicit `aspect-ratio` / `min-height` on stage & `viewBox` on SVG |
-| `color-contrast` | Faint muted labels on warm cream | Run `verify_primer_svg.py` and keep every text token `>= 4.5:1` |
+| `color-contrast` | Faint muted labels on warm cream | Run `primer verify-svg` and keep every text token `>= 4.5:1` |
 | `svg-img-alt` / `image-alt` | Inline SVG missing accessible name | Add `role="img"`, `aria-labelledby`, `<title>` first, `<desc>` |
 | `llms-txt` | Missing file or SPA HTML returned | Add plain Markdown `public/llms.txt` summarizing lessons and URLs |
 | `agent-accessibility-tree` | Icon-only buttons missing labels | Add `aria-label` on icon buttons, native `<dialog>`, ARIA tab roles |

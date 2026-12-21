@@ -1,0 +1,192 @@
+{
+  "chapters": {
+    "ch06": {
+      "id": "ch06",
+      "num": "06",
+      "level": { "en": "Beginner", "vi": "Cơ bản" },
+      "title": { "en": "Smart Constructors & Aggregates", "vi": "Smart Constructor & Aggregate" },
+      "summary": {
+        "en": "Hide raw constructors behind gated factories, compare Entity IDs, and guard invariants at Aggregate Roots.",
+        "vi": "Ẩn hàm tạo thô sau cổng kiểm tra, so sánh Entity theo ID và giữ bất biến tại gốc Aggregate."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 3, 6–7 (newtype, Eq/Ord) · Book 2: Ch 5–6 (Value Objects, Entities, Aggregates)",
+        "vi": "Sách 1: Chương 3, 6–7 (newtype, Eq/Ord) · Sách 2: Chương 5–6 (Value Object, Entity, Aggregate)"
+      },
+      "metaphor": {
+        "en": "Think of a ticket booth stamping only valid passes, plus one manager signing every order edit.",
+        "vi": "Giống quầy soát vé chỉ đóng dấu cho vé hợp lệ, và một thủ kho duyệt mọi thay đổi của đơn hàng."
+      },
+      "concepts": ["smart-constructor", "value-object-entity", "aggregate"],
+      "prose": [
+        {
+          "heading": { "en": "Prove rules once at the door", "vi": "Chứng minh luật nghiệp vụ đúng một lần ở cửa" },
+          "body": {
+            "en": "Export the type name without its raw constructor. Every caller must pass through mkWidgetCode and handle Either.",
+            "vi": "Chỉ xuất tên kiểu và giấu hàm tạo thô. Mọi nơi gọi đều phải đi qua mkWidgetCode và xử lý Either."
+          }
+        },
+        {
+          "heading": { "en": "Equality tells two kinds apart", "vi": "Phép so sánh bằng phân biệt rõ hai khái niệm" },
+          "body": {
+            "en": "Value Objects match when all fields match. Entities keep the same identity even after an address update.",
+            "vi": "Value Object bằng nhau khi mọi trường đều khớp. Entity giữ nguyên định danh ID kể cả khi đổi địa chỉ."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Reject bad codes early", "vi": "Chặn mã sai ngay ở cổng" },
+          "procedure": { "en": "Click sample G12.", "vi": "Bấm chọn mẫu mã G12." },
+          "description": { "en": "mkWidgetCode rejects G12 because it lacks four digits after W.", "vi": "mkWidgetCode từ chối G12 vì không đủ bốn chữ số sau chữ W." },
+          "changed": ["+Left InvalidCode", "=Core untouched"],
+          "preset": { "sample": "G12", "eqMode": "entity", "addressChanged": false, "aggregateRoot": true }
+        },
+        {
+          "title": { "en": "Edit customer address", "vi": "Đổi địa chỉ khách hàng" },
+          "procedure": { "en": "Toggle Address Edited, then compare Entity and Value.", "vi": "Bật Đổi địa chỉ rồi so sánh giữa Entity và Value Object." },
+          "description": { "en": "Entity stays True by CustomerId while Value Object turns False because fields changed.", "vi": "Entity vẫn bằng True theo CustomerId còn Value Object thành False do trường dữ liệu khác." },
+          "changed": ["~Entity eq: True", "~Value eq: False"],
+          "preset": { "sample": "W1234", "eqMode": "value", "addressChanged": true, "aggregateRoot": true }
+        }
+      ],
+      "miniCheck": {
+        "question": { "en": "Why hide the raw constructor of WidgetCode?", "vi": "Vì sao nên giấu constructor thô của WidgetCode?" },
+        "options": [
+          { "en": "To make code files longer", "vi": "Để file code dài hơn" },
+          { "en": "So callers can build only checked WidgetCode values", "vi": "Để mọi nơi chỉ tạo được WidgetCode đã kiểm tra hợp lệ" },
+          { "en": "To disable type checking", "vi": "Để tắt kiểm tra kiểu" }
+        ],
+        "answerIdx": 1,
+        "explain": { "en": "Hiding the constructor forces every value through the smart constructor gate.", "vi": "Ẩn constructor buộc mọi giá trị phải đi qua hàm tạo thông minh." }
+      },
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 6–7: Eq, Ord & newtype", "vi": "C6–7: Eq, Ord & newtype" }, "idea": { "en": "Write custom Eq instances for domain identity.", "vi": "Tùy chỉnh instance Eq cho định danh nghiệp vụ." } },
+        { "book": "B2", "chapter": { "en": "Ch 5–6: Entities & Aggregates", "vi": "C5–6: Entity & Aggregate" }, "idea": { "en": "Enforce cross-line invariants at the Aggregate Root.", "vi": "Giữ bất biến nhiều dòng tại gốc Aggregate." } }
+      ]
+    },
+    "ch07": {
+      "id": "ch07",
+      "num": "07",
+      "level": { "en": "Intermediate", "vi": "Trung cấp" },
+      "title": { "en": "State Machines via Types", "vi": "Máy trạng thái bằng Kiểu" },
+      "summary": {
+        "en": "Give each lifecycle state its own PureScript type so illegal transitions never compile.",
+        "vi": "Tạo kiểu riêng cho từng giai đoạn để các bước chuyển trạng thái sai không thể biên dịch."
+      },
+      "bookRef": {
+        "en": "Book 2: Ch 6–7 (State Machines, Modeling Workflows)",
+        "vi": "Sách 2: Chương 6–7 (Máy trạng thái, Luồng nghiệp vụ)"
+      },
+      "metaphor": {
+        "en": "Think of a subway turnstile that unlocks only after you tap a valid ticket.",
+        "vi": "Giống cửa soát vé chỉ mở khi bạn đã quẹt tấm vé hợp lệ."
+      },
+      "concepts": ["state-machine", "adt"],
+      "prose": [
+        {
+          "heading": { "en": "Functions accept only legal source states", "vi": "Hàm chỉ nhận đúng trạng thái nguồn hợp lệ" },
+          "body": {
+            "en": "payCart accepts ActiveCart, never EmptyCart or PaidCart. Double payment becomes impossible at compile time.",
+            "vi": "Hàm payCart chỉ nhận ActiveCart, không nhận EmptyCart hay PaidCart. Thanh toán hai lần bị chặn ngay lúc biên dịch."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Try paying an empty cart", "vi": "Thử thanh toán giỏ hàng rỗng" },
+          "warning": { "en": "Caution: Typed mode blocks invalid transitions immediately.", "vi": "Cảnh báo: Chế độ có kiểu chặn đứng bước chuyển sai ngay lập tức." },
+          "procedure": { "en": "Click payCart while in EmptyCart.", "vi": "Bấm nút payCart khi đang ở EmptyCart." },
+          "description": { "en": "The compiler rejects payCart on EmptyCart with zero runtime crash.", "vi": "Trình biên dịch từ chối payCart trên EmptyCart mà không sập lúc chạy." },
+          "changed": ["+Compiler blocked", "=Illegal pay: 0"],
+          "preset": { "cartState": "empty", "itemsCount": 0, "typedMode": true, "lastBlocked": true }
+        },
+        {
+          "title": { "en": "Add item then pay", "vi": "Thêm món rồi thanh toán" },
+          "procedure": { "en": "Click addItem, then click payCart.", "vi": "Bấm addItem, sau đó bấm payCart." },
+          "description": { "en": "EmptyCart becomes ActiveCart, then transitions cleanly into PaidCart.", "vi": "EmptyCart chuyển sang ActiveCart, rồi sang PaidCart sạch sẽ." },
+          "changed": ["+ActiveCart -> PaidCart", "=Double-pay blocked"],
+          "preset": { "cartState": "paid", "itemsCount": 1, "typedMode": true, "lastBlocked": false }
+        }
+      ],
+      "miniCheck": {
+        "question": { "en": "Which input type should payCart accept?", "vi": "Hàm payCart nên nhận kiểu đầu vào nào?" },
+        "options": [
+          { "en": "Cart (any state)", "vi": "Cart (bất kỳ trạng thái nào)" },
+          { "en": "ActiveCart", "vi": "ActiveCart" },
+          { "en": "PaidCart", "vi": "PaidCart" }
+        ],
+        "answerIdx": 1,
+        "explain": { "en": "Accepting only ActiveCart guarantees items exist and payment has not happened yet.", "vi": "Chỉ nhận ActiveCart đảm bảo giỏ có hàng và chưa thanh toán." }
+      },
+      "books": [
+        { "book": "B2", "chapter": { "en": "Ch 6–7: State Machines", "vi": "C6–7: Máy trạng thái" }, "idea": { "en": "Encode business transitions straight into function signatures.", "vi": "Ghi thẳng quy tắc chuyển trạng thái vào chữ ký hàm." } }
+      ]
+    },
+    "ch08": {
+      "id": "ch08",
+      "num": "08",
+      "level": { "en": "Intermediate", "vi": "Trung cấp" },
+      "title": { "en": "Typeclasses, Semigroup & Folds", "vi": "Typeclass, Semigroup & Fold" },
+      "summary": {
+        "en": "Combine values using associative <> laws, Monoid identities, and safe Foldable reductions.",
+        "vi": "Gộp dữ liệu theo định luật kết hợp <>, phần tử đơn vị Monoid và phép gập Foldable."
+      },
+      "bookRef": {
+        "en": "Book 1: Ch 6–11 (Typeclasses, Abstract Algebra, Folds)",
+        "vi": "Sách 1: Chương 6–11 (Typeclass, Đại số trừu tượng, Fold)"
+      },
+      "metaphor": {
+        "en": "Think of Lego bricks that snap together in any grouping, plus a flat empty baseplate.",
+        "vi": "Giống gạch Lego ghép kiểu nhóm nào cũng khớp, cộng thêm tấm nền trống làm phần tử đơn vị."
+      },
+      "concepts": ["typeclass", "semigroup-monoid", "foldable"],
+      "prose": [
+        {
+          "heading": { "en": "Grouping never changes the answer", "vi": "Cách đặt ngoặc không làm đổi kết quả" },
+          "body": {
+            "en": "Semigroup obeys (a <> b) <> c == a <> (b <> c). That law lets teams split huge totals across parallel workers safely.",
+            "vi": "Semigroup tuân theo (a <> b) <> c == a <> (b <> c). Định luật này cho phép chia nhỏ bài toán chạy song song an toàn."
+          }
+        },
+        {
+          "heading": { "en": "Fold collapses any list into one result", "vi": "Fold gập gọn mọi danh sách thành một kết quả" },
+          "body": {
+            "en": "foldl starts from mempty on the left; foldr nests from the right. Both turn [10, 20, 30] into 60.",
+            "vi": "foldl đi từ mempty bên trái; foldr lồng từ bên phải. Cả hai biến [10, 20, 30] thành 60."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "title": { "en": "Check associativity laws", "vi": "Kiểm tra luật kết hợp" },
+          "procedure": { "en": "Switch domain between Sum, Max, and Text.", "vi": "Đổi miền giữa Sum, Max và Text." },
+          "description": { "en": "Both parenthesizations stay equal for Sum and Max, proving safe Monoid composition.", "vi": "Hai cách đặt ngoặc luôn cho cùng kết quả, chứng minh Monoid an toàn." },
+          "changed": ["~Law holds: True", "+mempty shown"],
+          "preset": { "view": "monoid", "domain": "sum", "foldDir": "foldl", "showLaws": true }
+        },
+        {
+          "title": { "en": "Compare foldl and foldr", "vi": "So sánh foldl và foldr" },
+          "procedure": { "en": "Switch view to Foldable, then toggle foldr.", "vi": "Chuyển sang góc nhìn Foldable rồi bật foldr." },
+          "description": { "en": "See the parentheses reverse while the final sum stays 60.", "vi": "Thấy thứ tự dấu ngoặc đảo chiều nhưng tổng cuối vẫn bằng 60." },
+          "changed": ["~foldl vs foldr", "=Result: 60"],
+          "preset": { "view": "fold", "domain": "sum", "foldDir": "foldr", "showLaws": true }
+        }
+      ],
+      "miniCheck": {
+        "question": { "en": "What does Monoid add on top of Semigroup?", "vi": "Monoid bổ sung thêm gì so với Semigroup?" },
+        "options": [
+          { "en": "Mutable loops", "vi": "Vòng lặp biến đổi" },
+          { "en": "An empty identity value called mempty", "vi": "Phần tử đơn vị rỗng gọi là mempty" },
+          { "en": "Database access", "vi": "Truy cập cơ sở dữ liệu" }
+        ],
+        "answerIdx": 1,
+        "explain": { "en": "mempty leaves any value unchanged when combined via <>.", "vi": "mempty giữ nguyên mọi giá trị khi ghép bằng <>." }
+      },
+      "books": [
+        { "book": "B1", "chapter": { "en": "Ch 8–9: Semigroup & Monoid", "vi": "C8–9: Semigroup & Monoid" }, "idea": { "en": "Verify algebraic laws before trusting composition.", "vi": "Kiểm chứng các định luật đại số trước khi ghép hàm." } },
+        { "book": "B1", "chapter": { "en": "Ch 10–11: Folds", "vi": "C10–11: Folds" }, "idea": { "en": "Replace manual recursion loops with Foldable.", "vi": "Thay vòng lặp đệ quy thủ công bằng Foldable." } }
+      ]
+    }
+  }
+}

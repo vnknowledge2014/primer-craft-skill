@@ -1,0 +1,98 @@
+# Primer Craft v3.0 — Bộ Skill SOTA Tạo Ứng Dụng Học Tập Trực Quan
+
+> [English](README.md) | **Tiếng Việt**
+
+**Một lệnh duy nhất (`/primer <ý tưởng>`), CLI Rust thuần `std` 100% (`primer`), 12 skill hạng A, kiến trúc sống sót `$0/tháng`, gia sư AI chạy cục bộ và hỗ trợ đa nền tảng.**
+
+Primer Craft v3.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ thuật hoặc ý tưởng nào thành ứng dụng học tập tương tác (*"học mà chơi, chơi mà học"*) vượt xa [dilum.dev/primers](https://dilum.dev/primers) — giúp người **non-technical** chỉ cần gõ một lệnh mà không phải học thuộc từng skill con hay tốn tiền server trước khi có người dùng thật.
+
+---
+
+## Điểm đột phá của bản SOTA v3.0 duy nhất
+
+- **100% Rust cho toàn bộ công cụ/script**: Đã xóa sạch toàn bộ script Python/Bash/Node cũ trong `skills/`. Một binary Rust duy nhất (`primer`, Rust 2024, `#![forbid(unsafe_code)]`, **0 crate phụ thuộc ngoài**) gánh trọn việc định tuyến, kiểm tra ngữ cảnh, lint STE100, kiểm định hình học SVG, đo Lighthouse median, xuất sách EN/VI, đóng gói Chat Pack, benchmark eval và cài đặt đa AI host.
+- **Một lệnh `/primer` + `/grill-me` thông minh**: Người dùng non-tech chỉ gõ `/primer <ý tưởng>`. `primer plan` tự quét thư mục hiện tại trước, bỏ qua phỏng vấn nếu ý tưởng đã rõ, và chỉ hỏi **1 câu mỗi lượt** (tối đa 3–4 câu, ngôn ngữ đời thường, luôn đặt phương án **(Khuyên dùng)** lên đầu) khi thực sự thiếu nhánh làm đổi kiến trúc.
+- **Kỷ luật quy trình học từ `/bmad` (không copy phần rườm rà)**: Bảng tín hiệu định tuyến, luật skip rõ ràng, **Self-Critique Gate** trước khi code, 2 chế độ chạy **Flash-Strict** (tối đa 1 skill/bước) & **Frontier** (tối đa 2 skill/bước), và vòng lặp sửa lỗi có chặn trần **RALPH (`max 3` → `HALT`)** qua `primer loop retry`.
+- **Gia sư AI chạy cục bộ (`$0` tiền API cho chủ dự án)**: Đúc kết trực tiếp từ `learn-rs` & `nixus-survival` — Ollama Local (dùng được cả model `:cloud` trên GitHub Pages tĩnh), edge proxy BYOK `/api/ollama-cloud` allowlist đúng 5 path, **bắt buộc dự phòng offline 100%**, tường lửa chống prompt injection `<untrusted>`, truy xuất SQLite 3 tầng L0/L1/L2, và `/grill-me` runtime bằng thẻ chọn nhanh (AG-UI interrupt).
+- **Kiến trúc sống sót `$0/tháng` (Zero-Cost Survival)**: Tầng 0 chạy hoàn toàn trên Cloudflare Pages / GitHub Pages / Vercel Hobby + **SQLite WASM (`sql.js`) + IndexedDB** (kèm xuất/nhập `.db` 1-click) + chia chunk WASM `<= 16 MiB` lưu Cache API + SVG/3D thủ tục/WebAudio (0 egress) và chỉ mở rộng lên Tầng 1/2 khi đạt ngưỡng đo lường rõ ràng.
+- **Một lõi thuần (`ActionIntent`) → 5 nền tảng**: Web/PWA (`$0` mặc định), Chat-Lite 1 file HTML ([`packs/primer-chat-pack.md`](packs/primer-chat-pack.md), `< 2,500` token), Desktop (**Tauri v2** Rust ~5 MB, gọi Ollama trực tiếp không vướng CORS), Mobile (PWA trước → Capacitor/Tauri v2), và Smart TV **10-foot UI** (điều hướng D-pad cho Android TV / LG webOS / Samsung Tizen; rẽ nhánh trung thực sang **Flutter** nếu cần Apple TV `tvOS` vì tvOS không có `WKWebView`).
+
+---
+
+## Cài đặt nhanh
+
+```bash
+# 1. Biên dịch và cài binary Rust CLI `primer` (0 dependencies ngoài)
+cargo install --path crates/primer-cli
+
+# 2. Đồng bộ 12 skill vào Omni (~/.config/_skills_/)
+primer install --skills-dir skills --targets omni
+
+# Hoặc cài theo project cho Claude Code / Codex / .agents:
+primer install --skills-dir skills --targets agents,claude,codex --project-dir /duong/dan/du-an
+```
+
+**Không dùng IDE / Chỉ dùng ChatGPT, Claude, Gemini?** Sao chép [`packs/primer-chat-pack.md`](packs/primer-chat-pack.md) (`< 2,500 token`) dán vào Custom GPT / Projects / Gems rồi gõ `/primer <chủ đề bạn muốn dạy>`.
+
+---
+
+## 10 Lệnh Rust CLI (`primer`)
+
+| Lệnh | Công dụng |
+|---|---|
+| `primer plan` | Định tuyến tất định, quét workspace, dò context gap `/grill-me`, cấy chuỗi skill vào `PLAN.md` + `.primer/workflow.json` |
+| `primer loop` | Nhật ký bền vững `.primer/journal.json` (giữ gọn 3 pass gần nhất) + **RALPH retry max 3** |
+| `primer check-design` | Kiểm tra `DESIGN.md` 9 mục (`<= 2,400 chars`, tương phản WCAG AA `>= 4.5:1`) |
+| `primer lint-ste` | Kiểm định ASD-STE100 (`<= 20 từ` thủ tục, `<= 25 từ` mô tả, 46 từ AI slop) |
+| `primer verify-svg` | Kiểm tra SVG truy cập, cấm đường nối chéo, chống đè node/mask, tương phản CSS |
+| `primer audit` | Chạy Google Lighthouse N lần trên Chrome headless và lấy median Performance bằng Rust thuần |
+| `primer book` | Biên dịch JSON song ngữ `en`/`vi` thành `BOOK.<lang>.md` + bản in `book-<lang>.html` |
+| `primer pack-chat` | Đóng gói Chat-Ready Pack `< 2,500 token` (`packs/primer-chat-pack.md`) |
+| `primer eval` | Kiểm định 12 skill, xác nhận **0 script ngoài Rust** trong `skills/`, chạy 26 test định tuyến |
+| `primer install` | Cài/đồng bộ sạch 12 skill sang `omni`, `agents`, `claude`, `codex` |
+
+---
+
+## 12 Skill SOTA
+
+| Skill | Vai trò |
+|---|---|
+| `primer-craft` | Bộ điều phối trung tâm `/primer` (BMAD-inspired + `/grill-me` + Flash/Frontier) |
+| `primer-architect` | Chọn lineage (`2D`/`3D`/`Hybrid`), Pure Core + `ActionIntent`, so sánh stack, ADR-001 |
+| `primer-zero-cost` | Stack sống sót `$0/tháng`, SQLite WASM + IndexedDB, chunk WASM `<= 16 MiB`, ngưỡng nâng cấp |
+| `primer-local-ai` | Ollama cục bộ + proxy BYOK 5 path + offline fallback + tường lửa `<untrusted>` + `/grill-me` runtime |
+| `primer-platforms` | Web/PWA, Chat-Lite, Tauri v2, Mobile, Smart TV 10-ft (nhánh Flutter cho `tvOS`) |
+| `primer-design-md` | Đặc tả `DESIGN.md` 9 mục siêu gọn (`<= 2,400 chars` / `~600 tokens`) |
+| `primer-taste` | Bảng màu Archival Paper & Dark Blueprint, phân cấp chữ, chuẩn mobile `>=48px` & TV `>=24px` |
+| `primer-diagrams` | Sơ đồ SVG 2D chuẩn biên tập, lưới 4px, 6 luật connector, truy cập đầy đủ |
+| `primer-sim-3d` | Mô phỏng 3D Three.js lazy-load, cutaway, bung linh kiện, dự phòng 2D cho TV/máy yếu |
+| `primer-play` | Đường cong dạy học Nintendo 4 bước, `ActionIntent`, Undo, Hint 3 tầng, Juice, WebAudio |
+| `primer-copy-ste` | Văn phong 80% ASD-STE100 song ngữ EN/VI, chặn AI slop, biên dịch sách in |
+| `primer-verify` | Cổng kiểm định Rust, Lighthouse median-of-3, playtest `before -> input -> after`, RALPH |
+
+---
+
+## Hai Dự Án Minh Họa Đã Xây Bằng `primer-craft`
+
+- **[`showcase/horology-lab/`](showcase/horology-lab/)** — Lab học cơ chế đồng hồ cơ 4 Hz (Lineage C Hybrid: SVG chuỗi năng lượng + 3D cutaway lazy-load + máy đo Timegrapher + 4 bài thực hành, Undo, Hint 3 tầng, Juice, WebAudio).
+- **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Sách & Lab tương tác song ngữ EN/VI **19 chương** về PureScript + Lập trình hàm + Functional DDD (76 SVG tĩnh ưu tiên, 25 thuật ngữ, 3 Boss Arenas, Lighthouse `100/100/100/100`).
+
+---
+
+## Kiểm chứng toàn bộ hệ thống
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+primer eval --skills-dir skills
+primer check-design showcase/horology-lab/DESIGN.md
+primer check-design showcase/typerail-lab/DESIGN.md
+primer lint-ste showcase/typerail-lab/src/content/lessons.json
+primer verify-svg showcase/horology-lab/dist/index.html
+primer verify-svg showcase/typerail-lab/dist/index.html
+```
+
+## Giấy phép
+
+MIT — xem [LICENSE](LICENSE).

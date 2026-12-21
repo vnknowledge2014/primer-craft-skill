@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var t = localStorage.getItem('typerail_theme');
+        if (t === 'light' || t === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = t;
+          document.documentElement.dataset.theme = t;
+        }
+      } catch (e) {}
+    </script>
+    <title>TypeRail Lab — PureScript, FP &amp; Functional DDD Primer</title>
+    <meta
+      name="description"
+      content="An interactive bilingual primer teaching PureScript, Functional Programming, and Functional DDD from novice to master with live 2D diagrams, Railroad error switches, Onion boundaries, and 4-case refactoring puzzles."
+    />
+    <meta property="og:title" content="TypeRail Lab — PureScript, FP &amp; Functional DDD" />
+    <meta
+      property="og:description"
+      content="Hands-on 2D SVG labs covering Purity, Algebraic Data Types, Railroad Oriented Programming, Pure I/O Sandwiches, and compiler-guided design evolution."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@700&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@700&display=swap"
+      />
+    </noscript>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <main style="max-width:720px;margin:32px auto;padding:20px;font-family:system-ui,sans-serif;">
+        <h1>TypeRail Lab — Complete 19-Chapter PureScript, FP &amp; DDD Interactive Book</h1>
+        <p>Enable JavaScript for Book Mode, Lab Mode, live SVG diagrams, and Boss Arenas. Complete 4-Act syllabus (19/19 chapters):</p>
+        <ol>
+          <li><strong>01 Event Storming &amp; Ubiquitous Language</strong> — Commands, past-tense events, context dialects.</li>
+          <li><strong>02 Purity, Memoization &amp; Maybe</strong> — Sealed pipes, safe caching, total functions.</li>
+          <li><strong>03 Currying, Pipes &amp; Tail Recursion</strong> — List pattern matching, O(1) tail recursion, &gt;&gt;&gt;.</li>
+          <li><strong>04 Act I Boss: Pure Pricing Arena</strong> — Four cases with Undo and 3-tier hints.</li>
+          <li><strong>05 Types as Walls (ADTs)</strong> — Collapse 6 illegal states to 0.</li>
+          <li><strong>06 Smart Constructors &amp; Aggregates</strong> — Hidden ctors, Entity vs Value Eq, Aggregate Root.</li>
+          <li><strong>07 State Machines via Types</strong> — EmptyCart, ActiveCart, PaidCart compile-checked transitions.</li>
+          <li><strong>08 Typeclasses, Semigroup &amp; Folds</strong> — Associative &lt;&gt;, mempty, foldl vs foldr.</li>
+          <li><strong>09 Workflows as Pipelines &amp; DI</strong> — Partial application dependency injection.</li>
+          <li><strong>10 Functor &amp; Bifunctor (lmap)</strong> — Value/error mapping and Identity Law.</li>
+          <li><strong>11 Railroad, Applicative &amp; Monads</strong> — Either fail-fast vs Applicative V accumulation.</li>
+          <li><strong>12 Monad Transformers</strong> — Flat ReaderT / ExceptT / Aff stack.</li>
+          <li><strong>13 Act III Boss: Full PlaceOrder Rail</strong> — Four cases uniting DI, lmap, V+traverse, and AppM.</li>
+          <li><strong>14 Bounded Context Maps &amp; ACL</strong> — Absorb upstream API renames at the border.</li>
+          <li><strong>15 Onion, DTO &amp; Pure Sandwich</strong> — Argonaut DTO gate and Aff Read / Pure Core / Aff Write.</li>
+          <li><strong>16 Effect, Aff, CQS &amp; CQRS</strong> — Parallel Aff fibers and read/write separation.</li>
+          <li><strong>17 HTTPure &amp; Halogen Full-Stack</strong> — Guarded FFI and shared domain types.</li>
+          <li><strong>18 Evolve With Compiler</strong> — Compiler-guided rule evolution with 0 silent bugs.</li>
+          <li><strong>19 Capstone: Master Architect Bench</strong> — Four final refactoring cases with live analyzer gauges.</li>
+        </ol>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

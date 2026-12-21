@@ -1,0 +1,139 @@
+{
+  "ch05": {
+    "metaphor": {
+      "en": "Think of molded puzzle blocks that physically refuse invalid combinations.",
+      "vi": "Giống mảnh ghép đúc sẵn: hình dạng khiến các trạng thái sai không thể lắp vào nhau."
+    },
+    "concepts": ["adt", "pattern-matching"],
+    "prose": [
+      {
+        "heading": { "en": "Count states like algebra", "vi": "Đếm trạng thái bằng đại số" },
+        "body": {
+          "en": "Product records multiply field choices (AND). Sum types add mutually exclusive choices (OR).",
+          "vi": "Bản ghi tích nhân số lựa chọn (AND). Kiểu tổng cộng các lựa chọn loại trừ nhau (OR)."
+        }
+      },
+      {
+        "heading": { "en": "Fewer illegal states mean fewer tests", "vi": "Ít trạng thái phi pháp, ít bài test vô nghĩa" },
+        "body": {
+          "en": "Each type wall removes invalid combinations forever. Your unit test count drops from 14 down to 2.",
+          "vi": "Mỗi bức tường kiểu xóa sổ vĩnh viễn các tổ hợp sai. Số unit test cần viết giảm từ 14 xuống còn 2."
+        }
+      }
+    ],
+    "miniCheck": {
+      "question": { "en": "Which type blocks a Verified email without a token?", "vi": "Kiểu nào chặn email đã xác thực nhưng thiếu token?" },
+      "options": [
+        { "en": "Record with boolean isVerified", "vi": "Bản ghi có cờ boolean isVerified" },
+        { "en": "data Email = Unverified Raw | Verified Checked", "vi": "data Email = Unverified Raw | Verified Checked" },
+        { "en": "String comment", "vi": "Chú thích bằng chuỗi" }
+      ],
+      "answerIdx": 1,
+      "explain": { "en": "A Sum Type forces Verified to carry only verified data.", "vi": "Sum Type ép nhánh Verified bắt buộc phải đi kèm dữ liệu đã xác thực." }
+    }
+  },
+  "ch11": {
+    "metaphor": {
+      "en": "Think of parallel train tracks. Valid orders stay on green; faults switch cleanly to crimson.",
+      "vi": "Giống đường ray song song. Đơn đúng chạy ray xanh; lỗi rẽ gọn xuống ray đỏ mà không sập."
+    },
+    "concepts": ["railroad-track", "total-function"],
+    "prose": [
+      {
+        "heading": { "en": "Choose Either vs Applicative V", "vi": "Khi nào chọn Either, khi nào chọn Applicative V?" },
+        "body": {
+          "en": "Use Monadic Either (do / >>=) when step two needs step one's result. Use Applicative V (ado / <*>) to collect independent form errors.",
+          "vi": "Dùng Either (do / >>=) khi bước sau phụ thuộc kết quả bước trước. Dùng Applicative V (ado / <*>) để gom đủ mọi lỗi nhập liệu độc lập."
+        }
+      }
+    ],
+    "miniCheck": {
+      "question": { "en": "Why does lmap matter on a two-track pipeline?", "vi": "Vì sao lmap quan trọng trên đường ray hai làn?" },
+      "options": [
+        { "en": "It deletes errors silently", "vi": "Nó âm thầm xóa bỏ lỗi" },
+        { "en": "It aligns different error types onto one track", "vi": "Nó đồng nhất nhiều kiểu lỗi về cùng một đường ray" },
+        { "en": "It speeds up CSS", "vi": "Nó tăng tốc CSS" }
+      ],
+      "answerIdx": 1,
+      "explain": { "en": "lmap wraps each stage's error into one shared PlaceOrderError sum type.", "vi": "lmap bọc lỗi từng bước vào một kiểu tổng chung PlaceOrderError." }
+    }
+  },
+  "ch15": {
+    "metaphor": {
+      "en": "Think of a sandwich: Aff bread handles I/O on top and bottom; pure rules sit clean inside.",
+      "vi": "Giống bánh kẹp: hai lát Aff xử lý I/O ở trên và dưới; phần nhân logic thuần nằm sạch sẽ ở giữa."
+    },
+    "concepts": ["pure-sandwich", "bounded-context"],
+    "prose": [
+      {
+        "heading": { "en": "Never trust raw JSON inside the core", "vi": "Không bao giờ tin JSON thô bên trong lõi" },
+        "body": {
+          "en": "Argonaut decodes untrusted payloads at the outer wall. Bad inputs bounce back before touching domain logic.",
+          "vi": "Argonaut giải mã gói tin thô ngay ở tường ngoài. Dữ liệu sai bị bật lại trước khi chạm vào lõi nghiệp vụ."
+        }
+      }
+    ],
+    "miniCheck": {
+      "question": { "en": "How many mocks does decideOrder need in a Pure Sandwich?", "vi": "Hàm decideOrder trong Bánh kẹp thuần cần bao nhiêu mock khi test?" },
+      "options": [
+        { "en": "0 mocks", "vi": "0 mock" },
+        { "en": "4 mocks", "vi": "4 mock" },
+        { "en": "12 mocks", "vi": "12 mock" }
+      ],
+      "answerIdx": 0,
+      "explain": { "en": "Pure decision logic accepts loaded data and returns events with zero DB calls.", "vi": "Logic quyết định thuần chỉ nhận dữ liệu đã nạp và trả sự kiện, không gọi DB." }
+    }
+  },
+  "ch18": {
+    "metaphor": {
+      "en": "Think of compiler errors as a friendly checklist painted straight onto affected stations.",
+      "vi": "Giống danh sách việc cần làm mà trình biên dịch đánh dấu thẳng lên từng trạm bị ảnh hưởng."
+    },
+    "concepts": ["adt", "domain-event"],
+    "prose": [
+      {
+        "heading": { "en": "Change types first, then follow red squiggles", "vi": "Sửa kiểu dữ liệu trước, đi theo gạch đỏ sau" },
+        "body": {
+          "en": "When you add Shipping or VIP Sum Types, PureScript refuses to compile until every branch handles the new rule.",
+          "vi": "Khi bạn thêm phí vận chuyển hay Sum Type VIP, PureScript không cho biên dịch tới khi mọi nhánh đều xử lý đủ luật mới."
+        }
+      }
+    ],
+    "miniCheck": {
+      "question": { "en": "Where does a business-hours check belong?", "vi": "Quy tắc kiểm tra giờ mở cửa nên đặt ở đâu?" },
+      "options": [
+        { "en": "Inside every math helper", "vi": "Bên trong từng hàm tính tiền" },
+        { "en": "As a wrapper at the HTTPure outer edge", "vi": "Làm hàm bọc ở rìa ngoài HTTPure" },
+        { "en": "Inside CSS styles", "vi": "Trong CSS" }
+      ],
+      "answerIdx": 1,
+      "explain": { "en": "Wrapping at the edge keeps core pricing untouched and reusable.", "vi": "Bọc ở rìa ngoài giữ nguyên lõi tính giá và dễ tái sử dụng." }
+    }
+  },
+  "ch19": {
+    "metaphor": {
+      "en": "Think of the final flight simulator combining every skill from Chapters 01 through 18.",
+      "vi": "Giống buồng lái mô phỏng tổng hợp mọi kỹ năng từ Chương 01 đến Chương 18."
+    },
+    "concepts": ["total-function", "adt", "railroad-track", "pure-sandwich"],
+    "prose": [
+      {
+        "heading": { "en": "Fix four real production defects", "vi": "Chẩn đoán và sửa 4 lỗi thực tế" },
+        "body": {
+          "en": "Watch all four integrity bars respond live as you patch crashes, illegal states, error tracks, and boundary walls.",
+          "vi": "Quan sát cả bốn thanh độ an toàn phản ứng tức thì khi bạn vá lỗi sập, trạng thái phi pháp, đường ray lỗi và tường ranh giới."
+        }
+      }
+    ],
+    "miniCheck": {
+      "question": { "en": "Which practice prevents silent bugs when rules change?", "vi": "Cách nào chặn đứng lỗi im lặng khi đổi nghiệp vụ?" },
+      "options": [
+        { "en": "Booleans everywhere", "vi": "Dùng boolean ở khắp nơi" },
+        { "en": "Explicit ADTs, total functions, and pure edges", "vi": "Dùng ADT rõ nghĩa, hàm toàn phần và tách I/O ra rìa" },
+        { "en": "Skipping type signatures", "vi": "Bỏ qua chữ ký kiểu" }
+      ],
+      "answerIdx": 1,
+      "explain": { "en": "Explicit types turn hidden regressions into instant compiler guidance.", "vi": "Kiểu dữ liệu rõ ràng biến lỗi ngầm thành chỉ dẫn tức thì từ compiler." }
+    }
+  }
+}

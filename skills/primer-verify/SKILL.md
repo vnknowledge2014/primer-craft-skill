@@ -10,8 +10,8 @@ Never guess that a primer is fast, accessible, or visually crisp. Run automated 
 ## Prerequisites
 
 - Built primer served locally (e.g., `http://127.0.0.1:4173`) via `vite preview` or static server.
-- Node.js 22+ (`npx`), Google Chrome/Chromium (`CHROME_PATH` auto-detected on macOS).
-- Python 3 (standard library) for STE copy and SVG checks.
+- Rust CLI `primer` on `PATH` (`primer check-design`, `primer lint-ste`, `primer verify-svg`, `primer audit`, `primer loop`).
+- Node.js 22+ (`npx`) + Google Chrome/Chromium (`CHROME_PATH` auto-detected on macOS/Linux/Windows) for `primer audit`.
 - Read `references/lighthouse-budgets.md` for category targets and audit-to-fix mapping.
 
 ## Usage
@@ -19,9 +19,9 @@ Never guess that a primer is fast, accessible, or visually crisp. Run automated 
 ### Step 1: Run Static `DESIGN.md`, STE Copy & SVG Gates
 
 ```bash
-python3 ~/.config/_skills_/primer-design-md/scripts/check_design_md.py DESIGN.md
-python3 ~/.config/_skills_/primer-copy-ste/scripts/lint_ste_copy.py src/content/lessons.json
-python3 ~/.config/_skills_/primer-diagrams/scripts/verify_primer_svg.py dist/index.html src/styles/tokens.css
+primer check-design DESIGN.md
+primer lint-ste src/content/lessons.json
+primer verify-svg dist/index.html src/styles/tokens.css
 ```
 
 Resolve every missing section, token overflow, slop word, overlap, or contrast `< 4.5:1`.
@@ -31,7 +31,7 @@ Resolve every missing section, token overflow, slop word, overlap, or contrast `
 Start preview server (`npx vite preview --host 127.0.0.1 --port 4173 --strictPort`), then execute:
 
 ```bash
-bash ~/.config/_skills_/primer-verify/scripts/run_lighthouse.sh http://127.0.0.1:4173 3
+primer audit http://127.0.0.1:4173 --runs 3
 ```
 
 Single runs swing 5–10 points; always use the median of 3 runs. Confirm targets:
@@ -48,7 +48,8 @@ Map failing audits using `references/lighthouse-budgets.md`, check modern native
 Check `1440x900` and `390x844` with **0** console errors:
 - Assert `before -> action -> after` on every lesson, fault, Undo/Reset, Hint ladder, and challenge solve.
 - Test `Cmd+K` dialog (single `Escape` close), `EN/VI` toggle, Light/Dark theme, and non-overlapping 3D pins.
-- Record kept pass via `primer_loop.py keep` (or 5-gate `finish`) and stop preview servers.
+- On any gate failure, run `primer loop retry . --gate <name> --error "<msg>"` (max 3 attempts: `direct_fix -> alternative -> simplify -> halt`).
+- Record kept pass via `primer loop keep .` (or 5-gate `primer loop finish .`) and stop preview servers.
 
 ## Error Handling
 
@@ -72,9 +73,9 @@ Check `1440x900` and `390x844` with **0** console errors:
 ### Basic Example
 
 ```bash
-bash ~/.config/_skills_/primer-verify/scripts/run_lighthouse.sh http://127.0.0.1:4173 3 performance,accessibility
+primer audit http://127.0.0.1:4173 --runs 3 --categories performance,accessibility
 ```
 
 ### Advanced Example
 
-Full **Horology Lab** gate: run `npm run build`, `lint_ste_copy.py`, `verify_primer_svg.py`, `run_lighthouse.sh` (all 5 categories incl. `agentic-browsing`), record median scores in `VERIFICATION_REPORT.md`, then confirm all 5 interactive lessons, 3D exploded view, and mobile layout in Chrome.
+Full **Horology Lab** gate: run `npm run build`, `primer lint-ste`, `primer verify-svg`, `primer audit` (all 5 categories incl. `agentic-browsing`), record median scores in `VERIFICATION_REPORT.md`, then confirm all 5 interactive lessons, 3D exploded view, and mobile layout in Chrome.

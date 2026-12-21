@@ -1,0 +1,12 @@
+[package]
+name = "primer-cli"
+version = "3.0.0"
+edition = "2024"
+license = "MIT"
+description = "100% pure-std Rust CLI for primer-craft SOTA v3.0: deterministic routing, /grill-me gap detection, STE/SVG/DESIGN linters, RALPH loop journal, Lighthouse median audit, book compiler, chat pack builder, eval harness, and multi-host installer."
+
+[[bin]]
+name = "primer"
+path = "src/main.rs"
+
+[dependencies]

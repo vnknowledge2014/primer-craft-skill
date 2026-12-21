@@ -9,7 +9,7 @@ Drop one tight `DESIGN.md` at the root of every primer project so any coding age
 
 ## Prerequisites
 
-- Python 3 (standard library only) for `scripts/check_design_md.py`.
+- Rust CLI `primer` on `PATH` (`primer check-design DESIGN.md`).
 - Topic and tone selected via `primer-architect`.
 - Read `references/design-md-schema.md` for the 9-section template and 5 primer archetypes.
 
@@ -40,14 +40,14 @@ Write all 9 canonical sections concisely using bullets and compact hex tables (n
 ### Step 3: Validate Sections, Token Budget, and WCAG AA Contrast
 
 ```bash
-python3 ~/.config/_skills_/primer-design-md/scripts/check_design_md.py DESIGN.md
+primer check-design DESIGN.md
 ```
 
 Fix every missing section, contrast ratio `< 4.5:1`, or length overflow (`> 2,600 chars` error; target `<= 2,400 chars`).
 
 ### Step 4: Resume With `DESIGN.md`, Not Raw Brand Dumps
 
-On future sessions, read `DESIGN.md` alongside `primer_loop.py brief` to restore visual and project context in under `1,500 tokens`.
+On future sessions, read `DESIGN.md` alongside `primer loop brief .` to restore visual and project context in under `1,500 tokens`.
 
 ## Error Handling
 
@@ -70,7 +70,7 @@ On future sessions, read `DESIGN.md` alongside `primer_loop.py brief` to restore
 
 ### Basic Example
 
-A 1-lesson HTTP Caching primer uses the **Precision Dark Telemetry** archetype in a `1,450`-char `DESIGN.md` (`~360 tokens`), verified clean with `check_design_md.py`.
+A 1-lesson HTTP Caching primer uses the **Precision Dark Telemetry** archetype in a `1,450`-char `DESIGN.md` (`~360 tokens`), verified clean with `primer check-design`.
 
 ### Advanced Example
 

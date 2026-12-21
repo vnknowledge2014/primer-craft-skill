@@ -9,7 +9,7 @@ Draw crisp, zero-slop inline SVGs that communicate faster than prose. Synthesize
 
 ## Prerequisites
 
-- Python 3 (standard library only) to run `scripts/verify_primer_svg.py`.
+- Rust CLI `primer` on `PATH` (`primer verify-svg`).
 - Semantic color tokens from `primer-taste` (`--paper`, `--ink`, `--accent`, `--link`).
 - Read `references/connector-and-budget-rules.md` and `references/svg-primitives.md`.
 
@@ -45,7 +45,7 @@ Start from `references/svg-primitives.md`:
 ### Step 5: Verify Automatically
 
 ```bash
-python3 ~/.config/_skills_/primer-diagrams/scripts/verify_primer_svg.py dist/index.html
+primer verify-svg dist/index.html
 ```
 
 Inspect every reported line, overlap, or contrast failure and fix coordinates before shipping.

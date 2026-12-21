@@ -29,7 +29,7 @@ export function computeState(params, t = 0) {
 ```
 
 ## 2. Curriculum JSON Contract (`src/content/lessons.json`)
-Store bilingual (`en`, `vi`, …) copy separately from physics so `lint_ste_copy.py` can validate every string automatically:
+Store bilingual (`en`, `vi`, …) copy separately from physics so `primer lint-ste` can validate every string automatically:
 
 ```json
 {

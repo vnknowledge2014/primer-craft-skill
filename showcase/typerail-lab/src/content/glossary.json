@@ -1,0 +1,204 @@
+{
+  "concepts": [
+    {
+      "id": "bounded-context",
+      "chapterId": "ch01",
+      "term": { "en": "Bounded Context", "vi": "Ngữ cảnh Giới hạn" },
+      "definition": { "en": "A subsystem boundary where each domain word keeps one clear meaning and model.", "vi": "Ranh giới phân hệ nơi mỗi thuật ngữ nghiệp vụ giữ một nghĩa và mô hình rõ ràng." },
+      "metaphor": { "en": "Think of separate rooms with doors. Order means a cart in Sales and a box in Shipping.", "vi": "Giống các phòng có cửa riêng. Chữ Order là giỏ hàng ở phòng Bán và kiện hàng ở Kho." },
+      "purescript": "type ShippingPackage = { orderId :: OrderId, weight :: Kilograms }"
+    },
+    {
+      "id": "domain-event",
+      "chapterId": "ch01",
+      "term": { "en": "Domain Event", "vi": "Sự kiện Miền" },
+      "definition": { "en": "An immutable past-tense record stating that a business fact happened.", "vi": "Bản ghi bất biến ở thì quá khứ xác nhận một sự việc nghiệp vụ đã xảy ra." },
+      "metaphor": { "en": "Think of a printed receipt. You cannot rewrite yesterday's order after printing it.", "vi": "Giống hóa đơn đã in. Bạn không thể sửa ngược sự việc của ngày hôm qua." },
+      "purescript": "data OrderEvent = OrderPlaced ValidatedOrder | OrderAcknowledged OrderId"
+    },
+    {
+      "id": "ubiquitous-language",
+      "chapterId": "ch01",
+      "term": { "en": "Ubiquitous Language", "vi": "Ngôn ngữ Chung" },
+      "definition": { "en": "Shared vocabulary spoken by domain experts and written straight into code types.", "vi": "Bộ từ vựng chung mà chuyên gia nghiệp vụ nói và lập trình viên viết thẳng vào kiểu code." },
+      "metaphor": { "en": "Think of a single flight checklist shared by pilots, ground crew, and software.", "vi": "Giống một bảng kiểm chuyến bay dùng chung giữa phi công, kỹ thuật và phần mềm." },
+      "purescript": "data OrderTakingCommand = PlaceOrder UnvalidatedOrder"
+    },
+    {
+      "id": "pure-function",
+      "chapterId": "ch02",
+      "term": { "en": "Pure Function", "vi": "Hàm thuần" },
+      "definition": { "en": "A function whose output depends only on its inputs with zero side effects.", "vi": "Hàm có đầu ra chỉ phụ thuộc vào đầu vào và không gây tác dụng phụ." },
+      "metaphor": { "en": "Think of a sealed pipe. Water in gives the same water out with zero hidden leaks.", "vi": "Giống một đường ống kín. Cùng đầu vào luôn ra cùng kết quả, không rò rỉ ngầm." },
+      "purescript": "applyTax :: Number -> Number -> Number\napplyTax rate price = price * (1.0 + rate)"
+    },
+    {
+      "id": "total-function",
+      "chapterId": "ch02",
+      "term": { "en": "Total Function", "vi": "Hàm toàn phần" },
+      "definition": { "en": "A function that returns a valid typed value for every possible input without crashing.", "vi": "Hàm luôn trả về giá trị đúng kiểu cho mọi đầu vào mà không bao giờ sập." },
+      "metaphor": { "en": "Think of a vending machine that gives a refund token instead of catching fire.", "vi": "Giống máy bán nước tự động biết trả lại thông báo hết hàng thay vì phát nổ." },
+      "purescript": "safeDiv :: Int -> Int -> Maybe Int\nsafeDiv _ 0 = Nothing\nsafeDiv a b = Just (a / b)"
+    },
+    {
+      "id": "memoization",
+      "chapterId": "ch02",
+      "term": { "en": "Memoization", "vi": "Ghi nhớ kết quả" },
+      "definition": { "en": "Caching a pure function's output by input so repeated calls skip recomputation.", "vi": "Lưu đệm kết quả hàm thuần theo đầu vào để lần gọi lặp lại không phải tính lại." },
+      "metaphor": { "en": "Think of writing a solved math answer on a sticky note for instant reuse.", "vi": "Giống ghi đáp án bài toán ra giấy nhớ để lần sau nhìn vào lấy ngay." },
+      "purescript": "-- Safe ONLY when function has 0 hidden globals or mutations"
+    },
+    {
+      "id": "currying",
+      "chapterId": "ch03",
+      "term": { "en": "Currying", "vi": "Currying (tách tham số)" },
+      "definition": { "en": "Turning a multi-argument function into a chain of one-argument functions.", "vi": "Biến hàm nhiều tham số thành chuỗi các hàm chỉ nhận một tham số mỗi lần." },
+      "metaphor": { "en": "Think of locking one dial on a coffee brewer to reuse that exact strength.", "vi": "Giống khóa sẵn mức nước trên máy pha cà phê để các lần sau chỉ cần bỏ hạt." },
+      "purescript": "addVat :: Number -> Number\naddVat = applyTax 0.10"
+    },
+    {
+      "id": "pattern-matching",
+      "chapterId": "ch03",
+      "term": { "en": "Pattern Matching", "vi": "Khớp mẫu" },
+      "definition": { "en": "Inspecting a value's exact shape so the compiler checks every branch.", "vi": "Kiểm tra trực tiếp hình dạng dữ liệu để trình biên dịch bắt buộc phủ đủ mọi nhánh." },
+      "metaphor": { "en": "Think of a coin sorter where each slot catches one exact coin size.", "vi": "Giống máy phân loại xu, mỗi khe chỉ nhận đúng một kích cỡ đồng xu." },
+      "purescript": "case xs of\n  Nil -> acc\n  Cons h t -> go (acc + h) t"
+    },
+    {
+      "id": "tail-recursion",
+      "chapterId": "ch03",
+      "term": { "en": "Tail Recursion", "vi": "Đệ quy đuôi" },
+      "definition": { "en": "Calling itself as the final action so the runtime reuses one stack frame.", "vi": "Lời gọi đệ quy nằm ở bước cuối cùng giúp bộ máy tái dùng một khung ngăn xếp." },
+      "metaphor": { "en": "Think of passing a running tally sheet down a line instead of stacking sticky notes.", "vi": "Giống truyền một tờ sổ cộng dồn qua hàng người thay vì chồng cao giấy nháp." },
+      "purescript": "go acc (Cons x xs) = go (acc + x) xs"
+    },
+    {
+      "id": "adt",
+      "chapterId": "ch05",
+      "term": { "en": "Algebraic Data Type", "vi": "Kiểu dữ liệu Đại số" },
+      "definition": { "en": "Composing Product (AND) records and Sum (OR) choices to seal illegal states out.", "vi": "Kết hợp kiểu tích (AND) và kiểu tổng (OR) để chặn đứng các trạng thái phi pháp." },
+      "metaphor": { "en": "Think of molded puzzle blocks that physically refuse invalid fits.", "vi": "Giống mảnh ghép đúc sẵn chỉ khớp đúng vị trí hợp lệ." },
+      "purescript": "data CustomerEmail = Unverified Email | Verified VerifiedEmail"
+    },
+    {
+      "id": "smart-constructor",
+      "chapterId": "ch06",
+      "term": { "en": "Smart Constructor", "vi": "Hàm tạo thông minh" },
+      "definition": { "en": "A gated factory function that hides the raw constructor and returns Maybe or Either.", "vi": "Hàm tạo có kiểm tra ẩn constructor thô và trả về Maybe hoặc Either." },
+      "metaphor": { "en": "Think of a ticket booth that stamps only valid passes.", "vi": "Giống quầy soát vé chỉ đóng dấu cho tấm vé hợp lệ." },
+      "purescript": "mkWidgetCode :: String -> Either Err WidgetCode"
+    },
+    {
+      "id": "value-object-entity",
+      "chapterId": "ch06",
+      "term": { "en": "Value Object vs Entity", "vi": "Giá trị vs Thực thể" },
+      "definition": { "en": "Value Objects compare all fields; Entities compare identity ID across edits.", "vi": "Value Object so sánh toàn bộ trường; Entity so sánh theo ID dù trường khác thay đổi." },
+      "metaphor": { "en": "Two identical ten-dollar bills match by value; two passports match by ID.", "vi": "Hai tờ tiền mệnh giá giống nhau bằng nhau; hai hộ chiếu so theo mã số ID." },
+      "purescript": "eqCustomer a b = a.customerId == b.customerId"
+    },
+    {
+      "id": "aggregate",
+      "chapterId": "ch06",
+      "term": { "en": "Aggregate Root", "vi": "Gốc Tập hợp" },
+      "definition": { "en": "The single entry point enforcing consistency rules across grouped domain records.", "vi": "Cổng duy nhất kiểm soát luật nhất quán cho cả cụm đối tượng nghiệp vụ." },
+      "metaphor": { "en": "Think of a warehouse manager signing off on every box change.", "vi": "Giống thủ kho duyệt mọi thay đổi bên trong một đơn hàng." },
+      "purescript": "addLine :: OrderLine -> Order -> Either LimitErr Order"
+    },
+    {
+      "id": "state-machine",
+      "chapterId": "ch07",
+      "term": { "en": "State Machine", "vi": "Máy trạng thái" },
+      "definition": { "en": "Modeling each lifecycle stage as a distinct type so illegal transitions fail compilation.", "vi": "Mô hình hóa mỗi giai đoạn thành một kiểu riêng để bước chuyển sai bị compiler chặn." },
+      "metaphor": { "en": "Think of subway turnstiles that open only after tapping a paid ticket.", "vi": "Giống cửa tàu điện chỉ mở sau khi bạn quẹt thẻ đã thanh toán." },
+      "purescript": "payCart :: ActiveCart -> Payment -> PaidCart"
+    },
+    {
+      "id": "typeclass",
+      "chapterId": "ch08",
+      "term": { "en": "Typeclass", "vi": "Lớp kiểu (Typeclass)" },
+      "definition": { "en": "A contract of operations and laws that many types can implement explicitly.", "vi": "Bản hợp đồng gồm phép toán và định luật cho nhiều kiểu dữ liệu triển khai rõ ràng." },
+      "metaphor": { "en": "Think of a wall socket standard that fits any safe certified plug.", "vi": "Giống chuẩn ổ cắm chung cho mọi phích cắm đúng tiêu chuẩn." },
+      "purescript": "class Eq a where eq :: a -> a -> Boolean"
+    },
+    {
+      "id": "semigroup-monoid",
+      "chapterId": "ch08",
+      "term": { "en": "Semigroup & Monoid", "vi": "Nửa nhóm & Monoid" },
+      "definition": { "en": "Semigroup merges values associatively via <>; Monoid adds an empty identity value mempty.", "vi": "Semigroup ghép hai giá trị có tính kết hợp qua <>; Monoid bổ sung phần tử rỗng mempty." },
+      "metaphor": { "en": "Think of Lego bricks that snap in any grouping, plus an empty baseplate.", "vi": "Giống gạch Lego ghép kiểu nhóm nào cũng khớp, cộng thêm tấm nền trống." },
+      "purescript": "(a <> b) <> c == a <> (b <> c)"
+    },
+    {
+      "id": "foldable",
+      "chapterId": "ch08",
+      "term": { "en": "Foldable", "vi": "Có thể gập (Foldable)" },
+      "definition": { "en": "Reducing any container of items down to one summary value step by step.", "vi": "Gập gọn mọi tập hợp phần tử về một giá trị tổng kết duy nhất." },
+      "metaphor": { "en": "Think of folding a strip of receipts into one single grand total.", "vi": "Giống cộng dồn xấp hóa đơn thành đúng một con số tổng." },
+      "purescript": "total = foldl (+) 0 prices"
+    },
+    {
+      "id": "partial-di",
+      "chapterId": "ch09",
+      "term": { "en": "Partial Application DI", "vi": "Tiêm phụ thuộc bằng Hàm" },
+      "definition": { "en": "Passing helper services first so workflows become clean single-input pipeline steps.", "vi": "Truyền sẵn hàm phụ trợ ở đầu để luồng nghiệp vụ chỉ còn nhận một đầu vào." },
+      "metaphor": { "en": "Think of bolting tools onto a workbench before the assembly line starts.", "vi": "Giống gắn sẵn đồ nghề lên bàn trước khi băng chuyền chạy." },
+      "purescript": "validate = validateOrder checkCode checkAddress"
+    },
+    {
+      "id": "functor-bifunctor",
+      "chapterId": "ch10",
+      "term": { "en": "Functor & Bifunctor", "vi": "Functor & Bifunctor" },
+      "definition": { "en": "Functor maps inside the value channel; Bifunctor maps error and value channels separately.", "vi": "Functor biến đổi kênh giá trị; Bifunctor biến đổi riêng cả kênh lỗi lẫn kênh giá trị." },
+      "metaphor": { "en": "Think of painting an item inside a sealed box without opening its outer rules.", "vi": "Giống chỉnh món hàng bên trong hộp mà không làm vỡ nhãn hộp bên ngoài." },
+      "purescript": "lmap ValidationErr (map addTax result)"
+    },
+    {
+      "id": "railroad-track",
+      "chapterId": "ch11",
+      "term": { "en": "Railroad Track", "vi": "Đường ray hai làn" },
+      "definition": { "en": "Sending valid values on the top track and errors safely along the bottom track.", "vi": "Cho dữ liệu hợp lệ đi ray trên và lỗi rẽ gọn xuống ray dưới." },
+      "metaphor": { "en": "Think of parallel train rails where one switch sends faults cleanly to the depot.", "vi": "Giống hai đường ray song song, ghi ray rẽ tàu hỏng về xưởng mà không trật bánh." },
+      "purescript": "placeOrder raw = do\n  valid <- lmap ValErr (validateOrder raw)\n  lmap PriceErr (priceOrder valid)"
+    },
+    {
+      "id": "monad-transformer",
+      "chapterId": "ch12",
+      "term": { "en": "Monad Transformer", "vi": "Bộ biến đổi Monad" },
+      "definition": { "en": "Stacking config (ReaderT), errors (ExceptT), and async IO (Aff) into one flat flow.", "vi": "Xếp tầng cấu hình (ReaderT), lỗi (ExceptT) và Aff thành một luồng phẳng dễ đọc." },
+      "metaphor": { "en": "Think of stacked filter trays where one lift moves work down cleanly.", "vi": "Giống các tầng khay lọc xếp gọn thay vì lồng hàng loạt khung if/else." },
+      "purescript": "type AppM a = ReaderT Config (ExceptT Err Aff) a"
+    },
+    {
+      "id": "acl",
+      "chapterId": "ch14",
+      "term": { "en": "Anti-Corruption Layer", "vi": "Lớp Chống Ô nhiễm (ACL)" },
+      "definition": { "en": "An adapter at the service edge translating legacy shapes into clean domain types.", "vi": "Bộ chuyển đổi ở rìa dịch vụ dịch dữ liệu cũ sang kiểu miền sạch sẽ." },
+      "metaphor": { "en": "Think of a travel power adapter shielding your laptop from foreign sockets.", "vi": "Giống cục chuyển ổ cắm bảo vệ laptop khỏi nguồn điện nước ngoài." },
+      "purescript": "fromLegacyAddr :: LegacyDto -> Either Err PostalAddress"
+    },
+    {
+      "id": "pure-sandwich",
+      "chapterId": "ch15",
+      "term": { "en": "Pure Sandwich", "vi": "Bánh kẹp thuần" },
+      "definition": { "en": "Reading via Aff on top, computing purely inside, and saving via Aff below.", "vi": "Đọc dữ liệu bằng Aff ở trên, tính toán thuần ở giữa và ghi bằng Aff ở dưới." },
+      "metaphor": { "en": "Think of two slices of bread keeping the pure filling clean from outside mess.", "vi": "Giống hai lát bánh mì bảo vệ phần nhân thuần khiết ở giữa." },
+      "purescript": "catalog <- loadCatalogDb ids\nlet res = decideOrder catalog dto\nsaveOrder res"
+    },
+    {
+      "id": "cqrs-aff",
+      "chapterId": "ch16",
+      "term": { "en": "CQS, CQRS & Aff", "vi": "CQS, CQRS & Aff" },
+      "definition": { "en": "Splitting write commands from read views while running async tasks safely in Aff.", "vi": "Tách lệnh ghi sự kiện khỏi bảng đọc và chạy tác vụ bất đồng bộ an toàn bằng Aff." },
+      "metaphor": { "en": "Think of separate kitchen ticket rails and pickup display boards.", "vi": "Giống quầy nhận đơn bếp riêng và màn hình hiển thị số món riêng." },
+      "purescript": "parSequence [ loadPrice ids, loadAddress id ]"
+    },
+    {
+      "id": "fullstack-purs",
+      "chapterId": "ch17",
+      "term": { "en": "Shared Types Full-Stack", "vi": "Dùng chung Kiểu Full-Stack" },
+      "definition": { "en": "Sharing one PureScript domain module between HTTPure backend and Halogen frontend.", "vi": "Dùng chung một module kiểu miền PureScript giữa backend HTTPure và frontend Halogen." },
+      "metaphor": { "en": "Think of one blueprint used by both the factory and the assembly team.", "vi": "Giống một bản vẽ kỹ thuật dùng chung cho cả xưởng chế tạo lẫn đội lắp ráp." },
+      "purescript": "import Shared.Order (OrderPlaced)"
+    }
+  ]
+}
