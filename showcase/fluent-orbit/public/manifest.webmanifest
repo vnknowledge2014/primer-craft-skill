@@ -1,0 +1,18 @@
+{
+  "name": "Fluent Orbit — IELTS 4-Skill Workbench",
+  "short_name": "Fluent Orbit",
+  "description": "Bilingual EN/VI English workbench from Novice to IELTS Master with PARA notes, Learning How to Learn SM-2 deck, and local-first Ollama AI tutor.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f6ef",
+  "theme_color": "#0f4c81",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

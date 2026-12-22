@@ -1,0 +1,132 @@
+{
+  "notes": [
+    {
+      "id": "para-proj-ielts-sprint",
+      "folder": "projects",
+      "title": "IELTS Band 7.5 12-Week Sprint",
+      "tags": [
+        "ielts",
+        "plan",
+        "sprint",
+        "target-7.5"
+      ],
+      "cefr": "C1",
+      "skill": "all",
+      "efeRef": "Level 4 Advance (p.12-264) · Teachers (p.49-71)",
+      "bodyMd": "# IELTS Band 7.5 — 12-Week Sprint\n\nTarget exam date: **12 weeks from start**. Daily study block: **2 Pomodoro rounds (50m focused + 10m diffuse)**.\n\n## Weekly Rhythm\n- **Mon / Wed**: Listening + Speaking shadowing (`en-GB` & `en-US` alternating)\n- **Tue / Thu**: Reading TFNG timing + Writing Task 1 or Task 2 draft\n- **Fri**: Error log review + SM-2 flashcard sweep\n- **Sat**: 1 timed section mock + PARA archive update\n- **Sun**: Rest / diffuse recall walk\n\n## Milestones\n- [x] Weeks 1–3: Lock Tier 1–2 grammar gaps (`Level 1–3`)\n- [ ] Weeks 4–6: Complete Lessons 04–09 and reach **Band 6.5**\n- [ ] Weeks 7–9: Drill Task 1 charts + Task 2 discourse flow (`Level 4 Advance`)\n- [ ] Weeks 10–12: Four full timed mocks using `Teachers` guide rubrics\n\n## Weak-Point Tracker\n- Writing Task 1: Watch `by` vs `to` prepositions on percentage trends.\n- Listening: Capture speaker corrections after `However` and `Actually`.\n- Speaking Part 3: Use silent half-second pauses instead of `um`.",
+      "updatedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "id": "para-proj-cue-cards",
+      "folder": "projects",
+      "title": "Speaking Part 2 Cue-Card Bank",
+      "tags": [
+        "speaking",
+        "part-2",
+        "cue-cards",
+        "fluency"
+      ],
+      "cefr": "B2",
+      "skill": "speaking",
+      "efeRef": "Level 3 Intermediate · Unit 67 Telling a story (p.230)",
+      "bodyMd": "# Speaking Part 2 Cue-Card Bank\n\nUse the **1-minute prep grid**: `Who / When -> Turning Point -> Outcome -> Lesson Learned`.\n\n## Active Cue Cards\n1. **A skill you learned outside school**\n   - Anchor: Coding / cycling / baking\n   - Target grammar: Mixed conditional (`If I had started earlier, I would feel...`)\n   - Idiom: `iron out` small mistakes\n2. **A city you enjoyed visiting**\n   - Anchor: Da Nang / Hoi An\n   - Target grammar: Degree modifiers (`far quieter than`, `just as lively`)\n   - Key vocab: `harbor`, `commute`, `walkable`\n3. **A piece of helpful advice**\n   - Anchor: Daily active recall over passive rereading\n   - Target grammar: Reported speech (`My mentor told me that...`)\n\n## 2-Minute Pacing Checklist\n- [ ] 0:00–0:20: Set scene with one time marker\n- [ ] 0:20–1:10: Tell the core event in past simple + past continuous\n- [ ] 1:10–2:00: Reflect on present impact and end cleanly",
+      "updatedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "id": "para-area-listening",
+      "folder": "areas",
+      "title": "Listening & Connected Speech",
+      "tags": [
+        "listening",
+        "pronunciation",
+        "connected-speech",
+        "accents"
+      ],
+      "cefr": "B2",
+      "skill": "listening",
+      "efeRef": "Teachers · 58 Listening for stress or intonation (p.60)",
+      "bodyMd": "# Listening & Connected Speech\n\nOngoing habit area: train the ear on **natural linked English**, not isolated dictionary words.\n\n## Core Sound Patterns\n- **Consonant-to-vowel linking**: `set up` -> `se-tup`, `log in` -> `lo-gin`, `back it up` -> `ba-cki-tup`\n- **Weak modal forms**: `must be` loses the crisp `t`; track the long vowel in British `can't`\n- **Signpost pivots**: Always raise focus after `however`, `nevertheless`, `actually`, and `wait`\n\n## Active Recall Protocol\n1. Play audio at **0.75x** only after one failed attempt at **1.0x**.\n2. Keep the transcript locked until you answer the question.\n3. Shadow **3 target sentences** aloud immediately after checking.\n\n## Weekly Check\n- [ ] Alternate `en-GB` and `en-US` accents every session\n- [ ] Log every missed number, date, or spelling into SM-2 cards",
+      "updatedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "id": "para-area-grammar",
+      "folder": "areas",
+      "title": "Grammar & Complex Tenses",
+      "tags": [
+        "grammar",
+        "tenses",
+        "conditionals",
+        "reported-speech"
+      ],
+      "cefr": "B2",
+      "skill": "writing",
+      "efeRef": "Grammar · Units 01–48 (p.8–128) · Level 4 Advance · Unit 39 (p.154)",
+      "bodyMd": "# Grammar & Complex Tenses\n\nRecurring accuracy standard for Band 7+ Grammatical Range and Accuracy.\n\n## Error Patterns to Eliminate\n- Missing articles before singular jobs: `I'm engineer` -> `I'm an engineer`\n- Double past after `didn't`: `didn't went` -> `didn't go`\n- `would` inside `if`: `If I would have known` -> `If I had known`\n- `mustn't` for deduction: `He mustn't be home` -> `He can't be home`\n- `say` vs `tell`: `said me` -> `told me`\n\n## High-Value Upgrades\n- **Mixed conditional**: `If I had practiced earlier, I would speak faster now.`\n- **Inverted conditional**: `Had the city invested earlier, neighborhoods would stay dry.`\n- **Wh-cleft**: `What matters most is consistent recall.`\n\n## Reference Pages\n- `Grammar` p.8–20: Present overview\n- `Grammar` p.24–46: Past overview\n- `Grammar` p.78–90: Conditionals and regrets\n- `Grammar` p.114–128: Reported speech",
+      "updatedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "id": "para-area-writing-t2",
+      "folder": "areas",
+      "title": "Academic Writing Task 2",
+      "tags": [
+        "writing",
+        "task-2",
+        "essays",
+        "cohesion"
+      ],
+      "cefr": "C1",
+      "skill": "writing",
+      "efeRef": "Level 4 Advance · Unit 12 Using discourse markers (p.50)",
+      "bodyMd": "# Academic Writing Task 2\n\nMaintain clear 4-paragraph structure and **250+ words** in exam mocks (40m clock).\n\n## Paragraph Blueprint\n1. **Introduction (2 sentences)**: Paraphrase the prompt + state a scoped thesis.\n2. **Body 1 (4–5 sentences)**: Main claim -> mechanism -> concrete example -> mini link.\n3. **Body 2 (4–5 sentences)**: Counterpoint (`Admittedly,`) -> rebuttal (`Nevertheless,`) -> evidence.\n4. **Conclusion (2 sentences)**: Restate position cleanly with zero new arguments.\n\n## Discourse Marker Hygiene\n- Use `Consequently,`, `Whereas`, `Nevertheless,`, and `To that end,` with accurate commas.\n- Never pair `Although` with `but` in the same sentence.\n- Swap repetitive openers for referencing phrases like `This trend...` or `Such policies...`.\n\n## Quality Gate Before Submitting\n- [ ] Position stays consistent from intro to conclusion\n- [ ] Zero informal idioms (`raining cats and dogs`, `piece of cake`)\n- [ ] Active, precise verbs instead of vague `get`, `make`, or `thing`",
+      "updatedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "id": "para-res-efe-map",
+      "folder": "resources",
+      "title": "English for Everyone 21-Book Map",
+      "tags": [
+        "books",
+        "roadmap",
+        "dk-efe",
+        "syllabus"
+      ],
+      "cefr": "A1",
+      "skill": "all",
+      "efeRef": "All 21 Books · 5,136 Pages · 1,390 Units",
+      "bodyMd": "# English for Everyone — 21-Book Map\n\nRead-only library index mapped across **5 progressive tiers**.\n\n## Tier 0 — Foundation (Pre-A1 · 4 books)\n- `English Dictionary` (136p)\n- `Junior 5 Words A Day` (240p)\n- `Junior Beginner` (256p) + `Junior Beginners Practice Book` (226p)\n\n## Tier 1 — Novice (A1–A2 · 4 books)\n- `Level 1 Beginner` (184p) + `Practice Book Level 1` (176p)\n- `Level 2 Beginner` (184p) + `Practice Book Level 2` (176p)\n\n## Tier 2 — Intermediate (B1–B2 · 6 books)\n- `Level 3 Intermediate` (288p) + `Practice Book Level 3` (264p)\n- `Grammar` (360p) + `Grammar Practice` (320p)\n- `Illustrated English Dictionary` (402p) + `Vocabulary Builder` (362p)\n\n## Tier 3 — Advanced (C1 · 6 books)\n- `Level 4 Advance` (288p) + `Practice Book Level 4` (264p)\n- `Business 2` (192p) + `Business Practice 1` (176p)\n- `Idioms` (256p) + `Phrasal Verbs` (256p)\n\n## Tier 4 — IELTS Master (C1–C2 · 1 book)\n- `Teachers` (130p, 56 exercise-type & transcript guides)",
+      "updatedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "id": "para-res-idioms-phrasals",
+      "folder": "resources",
+      "title": "High-Band Idioms & Phrasal Verbs",
+      "tags": [
+        "idioms",
+        "phrasal-verbs",
+        "vocabulary",
+        "speaking"
+      ],
+      "cefr": "C1",
+      "skill": "speaking",
+      "efeRef": "Idioms (p.10–74) · Phrasal Verbs (p.10–80)",
+      "bodyMd": "# High-Band Idioms & Phrasal Verbs\n\nCurated reference for **natural Speaking Part 1–3** and **C1 listening decoding**. Keep idioms out of formal Task 2 essays.\n\n## Agreeing, Disagreeing & Teamwork\n- **see eye to eye**: share the same view (`Idioms`, p.42)\n- **meet halfway**: compromise so both sides accept\n- **closed for good**: permanently shut down\n\n## Work & Technology Phrasal Verbs\n- **back (something) up**: copy files safely (`back it up`, never `back up it`)\n- **iron out**: fix minor lingering problems\n- **phase out**: retire an old system step by step\n- **roll out**: launch a new product or policy gradually\n\n## Usage Rule\n- Pick **1–2 expressions** per 2-minute Speaking answer.\n- Pair each new phrase with a full sentence SM-2 flashcard.",
+      "updatedAt": "2026-12-22T00:00:00Z"
+    },
+    {
+      "id": "para-arch-a1a2",
+      "folder": "archives",
+      "title": "Completed A1-A2 Foundation Checklist",
+      "tags": [
+        "archive",
+        "a1",
+        "a2",
+        "completed"
+      ],
+      "cefr": "A2",
+      "skill": "all",
+      "efeRef": "Level 1 Beginner (p.12–168) · Level 2 Beginner (p.12–164)",
+      "bodyMd": "# Completed A1–A2 Foundation Checklist\n\nArchived milestone snapshot once you comfortably pass Tier 1 (Lessons 01–03) at **>=85% accuracy**.\n\n## Completed Objectives\n- [x] Introduce name, city, and job with correct `a`/`an` articles\n- [x] Form yes/no questions with `do`, `does`, and `to be` without mixing rules\n- [x] Narrate last weekend using regular `-ed` and 25 core irregular verbs\n- [x] Avoid double past in negatives (`didn't go`, not `didn't went`)\n- [x] Read short 4-sentence passages and locate the exact evidence line\n- [x] Write 40–60 word paragraphs using `First,`, `After that,`, and `However,`\n\n## Graduation Note\nMove straight to **Lesson 04 (Comparing Cities & Data Trends)** and open `Level 3 Intermediate` p.62.",
+      "updatedAt": "2026-12-22T00:00:00Z"
+    }
+  ]
+}

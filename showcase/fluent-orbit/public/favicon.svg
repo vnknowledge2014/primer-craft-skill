@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="fo-icon-title fo-icon-desc">
+  <title id="fo-icon-title">Fluent Orbit Icon</title>
+  <desc id="fo-icon-desc">A cobalt orbit ring around a warm parchment badge representing Orbi and four-skill English fluency.</desc>
+  <rect width="64" height="64" rx="14" fill="#f8f6ef" stroke="#0f4c81" stroke-width="3" />
+  <ellipse cx="32" cy="34" rx="22" ry="11" fill="none" stroke="#176b45" stroke-width="3.5" transform="rotate(-18 32 34)" />
+  <circle cx="32" cy="32" r="14" fill="#0f4c81" />
+  <circle cx="27" cy="29" r="2.6" fill="#f8f6ef" />
+  <circle cx="37" cy="29" r="2.6" fill="#f8f6ef" />
+  <path d="M29 36 L35 36 L32 40 Z" fill="#f5b661" />
+  <circle cx="51" cy="25" r="4" fill="#9a4700" />
+</svg>

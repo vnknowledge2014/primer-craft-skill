@@ -1,0 +1,2740 @@
+{
+  "languages": [
+    "en",
+    "vi"
+  ],
+  "defaultLang": "en",
+  "meta": {
+    "title": {
+      "en": "Fluent Orbit",
+      "vi": "Fluent Orbit"
+    },
+    "subtitle": {
+      "en": "From Novice A1 to IELTS Band 9 across 21 English for Everyone books.",
+      "vi": "Từ Sơ cấp A1 đến IELTS Band 9 qua 21 cuốn sách English for Everyone."
+    }
+  },
+  "lessons": [
+    {
+      "id": "l01-self-intro",
+      "num": "01",
+      "tier": 1,
+      "cefr": "A1",
+      "ieltsTarget": "3.5-4.0",
+      "skill": "speaking",
+      "level": {
+        "en": "Novice",
+        "vi": "Sơ cấp"
+      },
+      "title": {
+        "en": "Introduce Yourself Clearly",
+        "vi": "Tự giới thiệu bản thân rõ ràng"
+      },
+      "summary": {
+        "en": "Build clear name, origin, and job sentences with the verb 'to be'.",
+        "vi": "Xây dựng câu giới thiệu tên, quê quán và nghề nghiệp với động từ 'to be'."
+      },
+      "efeRef": {
+        "en": "Level 1 Beginner · Unit 01 Introducing yourself (p.12)",
+        "vi": "Level 1 Beginner · Bài 01 Introducing yourself (tr.12)"
+      },
+      "analogy": {
+        "en": "Think of 'to be' as a bridge. It connects you to your name, city, and role.",
+        "vi": "Hãy coi động từ 'to be' như một cây cầu nối bạn với tên, thành phố và nghề nghiệp."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "State your name",
+            "vi": "Nói tên của bạn"
+          },
+          "procedure": {
+            "en": "Say 'I am' plus your first name. Then use the short form 'I'm'.",
+            "vi": "Nói 'I am' cộng tên của bạn. Sau đó dùng dạng rút gọn 'I'm'."
+          },
+          "description": {
+            "en": "Short forms sound natural in speech. Practice saying 'I'm Linh' in one smooth breath.",
+            "vi": "Dạng rút gọn nghe tự nhiên khi nói. Hãy luyện nói 'I'm Linh' trong một hơi liền mạch."
+          },
+          "changed": [
+            "+I am + [name]",
+            "~I am -> I'm"
+          ]
+        },
+        {
+          "title": {
+            "en": "Add your country or city",
+            "vi": "Thêm quốc gia hoặc thành phố"
+          },
+          "procedure": {
+            "en": "Add 'from' after 'I'm' and name your hometown or country.",
+            "vi": "Thêm 'from' sau 'I'm' rồi nói tên quê quán hoặc quốc gia."
+          },
+          "description": {
+            "en": "Use 'in' when you name the place where you live right now.",
+            "vi": "Dùng 'in' khi bạn nói nơi mình đang sinh sống hiện tại."
+          },
+          "changed": [
+            "+from + [city/country]",
+            "+live in + [city]"
+          ]
+        },
+        {
+          "title": {
+            "en": "Name your job or study",
+            "vi": "Nói nghề nghiệp hoặc việc học"
+          },
+          "warning": {
+            "en": "Always put 'a' or 'an' before a singular job noun in English.",
+            "vi": "Luôn đặt 'a' hoặc 'an' trước danh từ chỉ nghề nghiệp số ít trong tiếng Anh."
+          },
+          "procedure": {
+            "en": "Put 'a' before consonant sounds and 'an' before vowel sounds.",
+            "vi": "Đặt 'a' trước âm phụ âm và 'an' trước âm nguyên âm."
+          },
+          "description": {
+            "en": "Say 'I'm a nurse' or 'I'm an engineer'. Dropping the article sounds incomplete.",
+            "vi": "Hãy nói 'I'm a nurse' hoặc 'I'm an engineer'. Bỏ mạo từ khiến câu thiếu tự nhiên."
+          },
+          "changed": [
+            "+a + [consonant job]",
+            "+an + [vowel job]"
+          ]
+        },
+        {
+          "title": {
+            "en": "Ask back politely",
+            "vi": "Hỏi lại lịch sự"
+          },
+          "procedure": {
+            "en": "Finish with 'Nice to meet you. Where are you from?'",
+            "vi": "Kết thúc bằng 'Nice to meet you. Where are you from?'"
+          },
+          "description": {
+            "en": "A short return question keeps the talk going in IELTS Speaking Part 1.",
+            "vi": "Một câu hỏi lại ngắn giúp giữ mạch trò chuyện tự nhiên trong IELTS Speaking Part 1."
+          },
+          "changed": [
+            "+Nice to meet you.",
+            "+Where are you from?"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "Hello, I'm David. I'm from Manchester, but now I live in Da Nang. I'm an architect and I teach design on weekends. Nice to meet you!",
+          "accent": "en-GB",
+          "question": {
+            "en": "Where does David live right now?",
+            "vi": "Hiện tại David đang sống ở đâu?"
+          },
+          "options": [
+            "Manchester",
+            "Da Nang",
+            "London",
+            "Hanoi"
+          ],
+          "answerIndex": 1,
+          "hint1": {
+            "en": "Listen for the word 'but now'.",
+            "vi": "Hãy nghe cụm từ 'but now'."
+          },
+          "hint2": {
+            "en": "Manchester is his hometown, not his current home.",
+            "vi": "Manchester là quê anh ấy, không phải nơi ở hiện tại."
+          },
+          "hint3": {
+            "en": "He says he lives in Da Nang now.",
+            "vi": "Anh ấy nói hiện giờ anh ấy sống ở Đà Nẵng."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Introduce your name, city, and job in two short sentences.",
+            "vi": "Hãy giới thiệu tên, thành phố và nghề nghiệp của bạn bằng hai câu ngắn."
+          },
+          "targetPhrase": "Hello, I'm Minh. I'm from Hanoi and I'm an engineer.",
+          "keywords": [
+            "hello",
+            "from",
+            "and",
+            "engineer"
+          ],
+          "rubricHint": {
+            "en": "Keep contractions natural and pronounce 'a' or 'an' before your job.",
+            "vi": "Giữ dạng rút gọn tự nhiên và phát âm rõ 'a' hoặc 'an' trước nghề nghiệp."
+          }
+        },
+        "reading": {
+          "passage": "Maya works at a small bakery near Central Station. She is from Cebu, so she speaks English and Tagalog. Every morning she opens the shop at six and greets regular customers by name. Maya is a baker now, but she studies graphic design every evening after work.",
+          "question": {
+            "en": "Maya only studies graphic design on weekends.",
+            "vi": "Maya chỉ học thiết kế đồ họa vào cuối tuần."
+          },
+          "type": "TFNG",
+          "options": [
+            "True",
+            "False",
+            "Not Given"
+          ],
+          "answerIndex": 1,
+          "evidenceSentence": "Maya is a baker now, but she studies graphic design every evening after work."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 40 to 60 words introducing yourself to a new study partner.",
+            "vi": "Viết 40 đến 60 từ tự giới thiệu bản thân với một bạn học mới."
+          },
+          "taskType": "Task 2",
+          "minWords": 40,
+          "modelConnectors": [
+            "First,",
+            "Currently,",
+            "In addition,",
+            "However,"
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Vietnamese speakers often say 'I am engineer' and forget 'an'.",
+          "vi": "Người học Việt thường nói 'I am engineer' và quên mạo từ 'an'."
+        },
+        "chunkTokens": [
+          "I'm",
+          "from",
+          "Hanoi",
+          "and",
+          "I'm",
+          "an engineer."
+        ],
+        "flashcards": [
+          {
+            "front": "I'm an + vowel-sound job",
+            "back": {
+              "en": "Use 'an' before vowel sounds like engineer, architect, or actor.",
+              "vi": "Dùng 'an' trước âm nguyên âm như engineer, architect hoặc actor."
+            },
+            "tag": "grammar"
+          },
+          {
+            "front": "hometown",
+            "back": {
+              "en": "The city or town where you grew up.",
+              "vi": "Thành phố hoặc thị trấn nơi bạn lớn lên."
+            },
+            "tag": "vocab"
+          },
+          {
+            "front": "Nice to meet you!",
+            "back": {
+              "en": "Say this only the first time you meet a person.",
+              "vi": "Chỉ nói câu này trong lần đầu gặp một người."
+            },
+            "tag": "strategy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l02-daily-questions",
+      "num": "02",
+      "tier": 1,
+      "cefr": "A1",
+      "ieltsTarget": "4.0-4.5",
+      "skill": "listening",
+      "level": {
+        "en": "Novice",
+        "vi": "Sơ cấp"
+      },
+      "title": {
+        "en": "Ask Simple Questions About Routines",
+        "vi": "Đặt câu hỏi đơn giản về thói quen"
+      },
+      "summary": {
+        "en": "Hear and form yes/no questions with 'do', 'does', and 'to be'.",
+        "vi": "Nghe và đặt câu hỏi có/không với 'do', 'does' và 'to be'."
+      },
+      "efeRef": {
+        "en": "Level 1 Beginner · Unit 17 Simple questions (p.62)",
+        "vi": "Level 1 Beginner · Bài 17 Simple questions (tr.62)"
+      },
+      "analogy": {
+        "en": "Treat 'do' and 'does' like doorbells. They ring at the front of an action question.",
+        "vi": "Hãy coi 'do' và 'does' như chuông cửa đặt ở đầu câu hỏi hành động."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Swap subject and 'to be'",
+            "vi": "Đảo chủ ngữ và 'to be'"
+          },
+          "procedure": {
+            "en": "Move 'am', 'is', or 'are' in front of the subject to ask a question.",
+            "vi": "Đưa 'am', 'is' hoặc 'are' lên trước chủ ngữ để tạo câu hỏi."
+          },
+          "description": {
+            "en": "'You are tired' becomes 'Are you tired?'. Never add 'do' when 'to be' appears.",
+            "vi": "'You are tired' chuyển thành 'Are you tired?'. Không thêm 'do' khi đã có 'to be'."
+          },
+          "changed": [
+            "~You are -> Are you?",
+            "~He is -> Is he?"
+          ]
+        },
+        {
+          "title": {
+            "en": "Open action questions with 'do'",
+            "vi": "Mở đầu câu hỏi hành động bằng 'do'"
+          },
+          "procedure": {
+            "en": "Place 'Do' before 'I', 'you', 'we', or 'they' and keep the base verb.",
+            "vi": "Đặt 'Do' trước 'I', 'you', 'we' hoặc 'they' và giữ nguyên động từ gốc."
+          },
+          "description": {
+            "en": "Ask 'Do you drink coffee?' and answer with 'Yes, I do' or 'No, I don't'.",
+            "vi": "Hỏi 'Do you drink coffee?' và trả lời bằng 'Yes, I do' hoặc 'No, I don't'."
+          },
+          "changed": [
+            "+Do + [you/we/they] + verb?",
+            "+Yes, I do."
+          ]
+        },
+        {
+          "title": {
+            "en": "Switch to 'does' for he, she, it",
+            "vi": "Chuyển sang 'does' cho he, she, it"
+          },
+          "warning": {
+            "en": "Drop the final '-s' from the main verb after 'does'.",
+            "vi": "Bỏ đuôi '-s' ở động từ chính khi đã có 'does'."
+          },
+          "procedure": {
+            "en": "Use 'Does she work here?' and never say 'Does she works here?'",
+            "vi": "Dùng 'Does she work here?' và đừng nói 'Does she works here?'"
+          },
+          "description": {
+            "en": "The helper verb 'does' carries the third-person '-s' for the whole question.",
+            "vi": "Trợ động từ 'does' đã mang dấu ngôi thứ ba '-s' cho cả câu hỏi."
+          },
+          "changed": [
+            "+Does + [he/she/it] + base verb?",
+            "~works -> work"
+          ]
+        },
+        {
+          "title": {
+            "en": "Listen for rising pitch",
+            "vi": "Nghe ngữ điệu đi lên ở cuối câu"
+          },
+          "procedure": {
+            "en": "Notice your voice rise on the last stressed word of a yes/no question.",
+            "vi": "Chú ý giọng bạn lên cao ở từ nhấn cuối cùng của câu hỏi có/không."
+          },
+          "description": {
+            "en": "Rising pitch signals a quick confirmation question in fast everyday speech.",
+            "vi": "Ngữ điệu đi lên báo hiệu câu hỏi xác nhận nhanh trong giao tiếp hằng ngày."
+          },
+          "changed": [
+            "+rising pitch ↗",
+            "+listen for Do/Does"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "Excuse me, does the library open at eight on Saturdays? No, it usually opens at nine during the summer. Do you have a student card? Yes, I do.",
+          "accent": "en-US",
+          "question": {
+            "en": "When does the library open on summer Saturdays?",
+            "vi": "Thư viện mở cửa lúc mấy giờ vào thứ Bảy mùa hè?"
+          },
+          "options": [
+            "At seven",
+            "At eight",
+            "At nine",
+            "At ten"
+          ],
+          "answerIndex": 2,
+          "hint1": {
+            "en": "Listen carefully to the word right after 'No'.",
+            "vi": "Nghe kỹ phần ngay sau từ 'No'."
+          },
+          "hint2": {
+            "en": "The speaker rejects eight o'clock.",
+            "vi": "Người nói bác bỏ giờ tám giờ."
+          },
+          "hint3": {
+            "en": "The library opens at nine during the summer.",
+            "vi": "Thư viện mở cửa lúc chín giờ vào mùa hè."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Ask a classmate about their morning coffee and work start time.",
+            "vi": "Hỏi một bạn học về thói quen uống cà phê sáng và giờ bắt đầu làm việc."
+          },
+          "targetPhrase": "Do you drink coffee before work? Does your office open at nine?",
+          "keywords": [
+            "do",
+            "coffee",
+            "does",
+            "open"
+          ],
+          "rubricHint": {
+            "en": "Lift your intonation at the end and keep 'open' in base form.",
+            "vi": "Nâng ngữ điệu cuối câu và giữ nguyên động từ 'open'."
+          }
+        },
+        "reading": {
+          "passage": "Tom takes the metro at seven thirty every weekday. He does not own a car because parking costs too much downtown. On rainy mornings, he leaves ten minutes early and reads a paperback book on the train. Does he work on Sundays? No, he rests and plays badminton with his brother.",
+          "question": {
+            "en": "Why does Tom avoid owning a car?",
+            "vi": "Vì sao Tom không sở hữu ô tô?"
+          },
+          "type": "MCQ",
+          "options": [
+            "He cannot drive.",
+            "Parking costs too much downtown.",
+            "His office has no road.",
+            "He dislikes early mornings."
+          ],
+          "answerIndex": 1,
+          "evidenceSentence": "He does not own a car because parking costs too much downtown."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 45 to 70 words describing your weekday morning routine.",
+            "vi": "Viết 45 đến 70 từ mô tả thói quen buổi sáng các ngày trong tuần của bạn."
+          },
+          "taskType": "Task 2",
+          "minWords": 45,
+          "modelConnectors": [
+            "Usually,",
+            "After that,",
+            "Sometimes,",
+            "Before work,"
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Saying 'Do you are busy?' mixes two question rules together.",
+          "vi": "Nói 'Do you are busy?' trộn lẫn hai quy tắc đặt câu hỏi."
+        },
+        "chunkTokens": [
+          "Does",
+          "your",
+          "office",
+          "open",
+          "at nine?"
+        ],
+        "flashcards": [
+          {
+            "front": "Does he work? (not works)",
+            "back": {
+              "en": "Keep the main verb in base form after 'does'.",
+              "vi": "Giữ động từ chính ở dạng nguyên thể sau 'does'."
+            },
+            "tag": "grammar"
+          },
+          {
+            "front": "weekday",
+            "back": {
+              "en": "Any day from Monday to Friday.",
+              "vi": "Bất kỳ ngày nào từ thứ Hai đến thứ Sáu."
+            },
+            "tag": "vocab"
+          },
+          {
+            "front": "Rising intonation",
+            "back": {
+              "en": "Lift your pitch on the last stressed word for yes/no questions.",
+              "vi": "Nâng cao độ giọng ở từ nhấn cuối cho câu hỏi có/không."
+            },
+            "tag": "strategy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l03-past-stories",
+      "num": "03",
+      "tier": 1,
+      "cefr": "A2",
+      "ieltsTarget": "4.5-5.0",
+      "skill": "reading",
+      "level": {
+        "en": "Novice",
+        "vi": "Sơ cấp"
+      },
+      "title": {
+        "en": "Describe Past Events Clearly",
+        "vi": "Kể lại sự kiện quá khứ rõ ràng"
+      },
+      "summary": {
+        "en": "Use regular '-ed' verbs and top irregular verbs to narrate last weekend.",
+        "vi": "Dùng động từ có quy tắc '-ed' và bất quy tắc thông dụng để kể về cuối tuần trước."
+      },
+      "efeRef": {
+        "en": "Level 2 Beginner · Unit 22 Talking about the past (p.74)",
+        "vi": "Level 2 Beginner · Bài 22 Talking about the past (tr.74)"
+      },
+      "analogy": {
+        "en": "Past time markers act like photo timestamps. They lock every action in yesterday.",
+        "vi": "Từ chỉ thời gian quá khứ giống như dấu ngày trên ảnh, cố định hành động ở hôm qua."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Add '-ed' to regular verbs",
+            "vi": "Thêm '-ed' vào động từ có quy tắc"
+          },
+          "procedure": {
+            "en": "Add '-ed' to finish past actions like 'walked', 'watched', and 'cleaned'.",
+            "vi": "Thêm '-ed' cho hành động đã xong như 'walked', 'watched' và 'cleaned'."
+          },
+          "description": {
+            "en": "When a verb ends in 'e', add only 'd', as in 'lived' or 'baked'.",
+            "vi": "Khi động từ kết thúc bằng 'e', chỉ thêm 'd' như 'lived' hoặc 'baked'."
+          },
+          "changed": [
+            "+verb + -ed",
+            "~walk -> walked"
+          ]
+        },
+        {
+          "title": {
+            "en": "Learn core irregular verbs as chunks",
+            "vi": "Học động từ bất quy tắc theo cụm"
+          },
+          "procedure": {
+            "en": "Say high-frequency pairs aloud: 'go/went', 'buy/bought', 'see/saw', and 'eat/ate'.",
+            "vi": "Đọc to các cặp thông dụng: 'go/went', 'buy/bought', 'see/saw' và 'eat/ate'."
+          },
+          "description": {
+            "en": "Stories reuse these same verbs often. Chunking them in sentences beats memorizing lists.",
+            "vi": "Câu chuyện lặp lại các động từ này thường xuyên. Học theo cụm tốt hơn học bảng rời."
+          },
+          "changed": [
+            "~go -> went",
+            "~buy -> bought"
+          ]
+        },
+        {
+          "title": {
+            "en": "Use 'didn't' for past negatives",
+            "vi": "Dùng 'didn't' cho câu phủ định quá khứ"
+          },
+          "warning": {
+            "en": "Never keep the past form after 'didn't'. Say 'didn't go', not 'didn't went'.",
+            "vi": "Không giữ dạng quá khứ sau 'didn't'. Hãy nói 'didn't go', không nói 'didn't went'."
+          },
+          "procedure": {
+            "en": "Put 'didn't' before the base verb to describe what did not happen.",
+            "vi": "Đặt 'didn't' trước động từ nguyên thể để nói việc đã không xảy ra."
+          },
+          "description": {
+            "en": "One rule fits every subject: 'I didn't', 'she didn't', and 'they didn't'.",
+            "vi": "Một quy tắc áp dụng cho mọi chủ ngữ: 'I didn't', 'she didn't', 'they didn't'."
+          },
+          "changed": [
+            "+didn't + base verb",
+            "~didn't went -> didn't go"
+          ]
+        },
+        {
+          "title": {
+            "en": "Anchor events with time words",
+            "vi": "Gắn mốc thời gian cho sự kiện"
+          },
+          "procedure": {
+            "en": "Start each sentence with 'yesterday', 'last night', or 'two days ago'.",
+            "vi": "Bắt đầu mỗi câu bằng 'yesterday', 'last night' hoặc 'two days ago'."
+          },
+          "description": {
+            "en": "Clear time signposts help listeners follow your IELTS Speaking Part 2 story.",
+            "vi": "Mốc thời gian rõ giúp giám khảo dễ theo dõi câu chuyện IELTS Speaking Part 2."
+          },
+          "changed": [
+            "+yesterday / last night",
+            "+two days ago"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "Last Saturday, we took the early bus to the coast. We bought fresh fruit at the market and walked along the harbor. We didn't swim because the wind felt cold, so we drank hot tea in a tiny cafe instead.",
+          "accent": "en-GB",
+          "question": {
+            "en": "Why did they skip swimming?",
+            "vi": "Vì sao họ không đi bơi?"
+          },
+          "options": [
+            "The beach closed early.",
+            "They forgot towels.",
+            "The wind felt cold.",
+            "It rained all day."
+          ],
+          "answerIndex": 2,
+          "hint1": {
+            "en": "Listen for the negative phrase 'didn't swim'.",
+            "vi": "Nghe cụm phủ định 'didn't swim'."
+          },
+          "hint2": {
+            "en": "Focus on the reason right after 'because'.",
+            "vi": "Tập trung vào lý do ngay sau 'because'."
+          },
+          "hint3": {
+            "en": "The wind felt cold, so they drank hot tea.",
+            "vi": "Gió khá lạnh nên họ uống trà nóng."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Share two things you did and one thing you skipped last weekend.",
+            "vi": "Kể hai việc bạn đã làm và một việc bạn đã bỏ qua cuối tuần trước."
+          },
+          "targetPhrase": "Last Sunday I visited my parents and bought lunch, but I didn't watch TV.",
+          "keywords": [
+            "visited",
+            "bought",
+            "didn't",
+            "watch"
+          ],
+          "rubricHint": {
+            "en": "Check that the verb after 'didn't' stays in its base form.",
+            "vi": "Kiểm tra động từ sau 'didn't' giữ ở dạng nguyên thể."
+          }
+        },
+        "reading": {
+          "passage": "Last Friday, Ken missed his usual bus because he woke up twenty minutes late. Instead of driving, he rented a city bicycle near his apartment. He reached the office five minutes before the meeting started. After that trip, he decided to cycle twice a week.",
+          "question": {
+            "en": "Ken arrived at the office late for his meeting.",
+            "vi": "Ken đến văn phòng muộn giờ họp."
+          },
+          "type": "TFNG",
+          "options": [
+            "True",
+            "False",
+            "Not Given"
+          ],
+          "answerIndex": 1,
+          "evidenceSentence": "He reached the office five minutes before the meeting started."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 50 to 75 words summarizing the class weekend activity chart.",
+            "vi": "Viết 50 đến 75 từ tóm tắt biểu đồ hoạt động cuối tuần của lớp."
+          },
+          "taskType": "Task 1",
+          "minWords": 50,
+          "modelConnectors": [
+            "Overall,",
+            "In contrast,",
+            "Next,",
+            "Finally,"
+          ],
+          "chartData": [
+            {
+              "label": "Reading",
+              "value": 34
+            },
+            {
+              "label": "Sports",
+              "value": 28
+            },
+            {
+              "label": "Movies",
+              "value": 22
+            },
+            {
+              "label": "Travel",
+              "value": 16
+            }
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Do not add '-ed' to irregular verbs like 'buyed' or 'goed'.",
+          "vi": "Không thêm '-ed' vào động từ bất quy tắc như 'buyed' hoặc 'goed'."
+        },
+        "chunkTokens": [
+          "We",
+          "bought",
+          "fruit",
+          "but",
+          "didn't",
+          "swim."
+        ],
+        "flashcards": [
+          {
+            "front": "didn't + base verb",
+            "back": {
+              "en": "Negative past simple always uses base form: didn't go, didn't see.",
+              "vi": "Phủ định quá khứ đơn luôn dùng động từ nguyên thể: didn't go, didn't see."
+            },
+            "tag": "grammar"
+          },
+          {
+            "front": "harbor",
+            "back": {
+              "en": "A sheltered coastal area where boats stay safely.",
+              "vi": "Khu vực ven biển kín gió nơi tàu thuyền neo đậu."
+            },
+            "tag": "vocab"
+          },
+          {
+            "front": "ago vs last",
+            "back": {
+              "en": "Use 'two days ago', not 'last two days', for past simple.",
+              "vi": "Dùng 'two days ago', không dùng 'last two days', cho quá khứ đơn."
+            },
+            "tag": "strategy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l04-compare-places",
+      "num": "04",
+      "tier": 2,
+      "cefr": "B1",
+      "ieltsTarget": "5.5",
+      "skill": "writing",
+      "level": {
+        "en": "Intermediate",
+        "vi": "Trung cấp"
+      },
+      "title": {
+        "en": "Compare Cities and Data Trends",
+        "vi": "So sánh thành phố và xu hướng dữ liệu"
+      },
+      "summary": {
+        "en": "Combine comparatives and superlatives to contrast places and Task 1 charts.",
+        "vi": "Kết hợp so sánh hơn và so sánh nhất để đối chiếu địa điểm và biểu đồ Task 1."
+      },
+      "efeRef": {
+        "en": "Level 3 Intermediate · Unit 17 Comparing places (p.62)",
+        "vi": "Level 3 Intermediate · Bài 17 Comparing places (tr.62)"
+      },
+      "analogy": {
+        "en": "Comparatives weigh two bowls on a scale. Superlatives crown the top bowl on a shelf.",
+        "vi": "So sánh hơn đặt hai món lên bàn cân. So sánh nhất đặt món dẫn đầu lên bục cao nhất."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Pick '-er' or 'more'",
+            "vi": "Chọn '-er' hay 'more'"
+          },
+          "procedure": {
+            "en": "Add '-er' to short adjectives. Put 'more' before adjectives with two or more syllables.",
+            "vi": "Thêm '-er' cho tính từ ngắn. Đặt 'more' trước tính từ có từ hai âm tiết trở lên."
+          },
+          "description": {
+            "en": "Two-syllable words ending in '-y' still take '-ier', such as 'busier' or 'noisier'.",
+            "vi": "Tính từ hai âm tiết kết thúc bằng '-y' vẫn dùng '-ier' như 'busier' hoặc 'noisier'."
+          },
+          "changed": [
+            "~fast -> faster",
+            "~convenient -> more convenient"
+          ]
+        },
+        {
+          "title": {
+            "en": "Add degree modifiers",
+            "vi": "Thêm từ chỉ mức độ so sánh"
+          },
+          "procedure": {
+            "en": "Put 'much', 'far', or 'slightly' in front of a comparative to show exact gap size.",
+            "vi": "Đặt 'much', 'far' hoặc 'slightly' trước tính từ so sánh để chỉ độ chênh lệch."
+          },
+          "description": {
+            "en": "Saying 'far faster than driving' earns higher IELTS Task 1 precision than 'faster'.",
+            "vi": "Nói 'far faster than driving' giúp Task 1 chính xác hơn hẳn chỉ nói 'faster'."
+          },
+          "changed": [
+            "+much / far + comparative",
+            "+slightly + comparative"
+          ]
+        },
+        {
+          "title": {
+            "en": "Balance with 'as ... as'",
+            "vi": "Cân bằng câu với 'as ... as'"
+          },
+          "warning": {
+            "en": "Put the base adjective inside 'as ... as', never the comparative form.",
+            "vi": "Đặt tính từ nguyên thể trong 'as ... as', không dùng dạng so sánh hơn."
+          },
+          "procedure": {
+            "en": "Write 'not as crowded as' to highlight a softer contrast between two towns.",
+            "vi": "Viết 'not as crowded as' để nêu sự khác biệt mềm mại hơn giữa hai thành phố."
+          },
+          "description": {
+            "en": "Mixing 'more' and 'as' creates a grammar error that lowers Band scores.",
+            "vi": "Ghép nhầm 'more' với 'as' là lỗi ngữ pháp làm giảm điểm Band."
+          },
+          "changed": [
+            "+not as + adj + as",
+            "~as faster as -> as fast as"
+          ]
+        },
+        {
+          "title": {
+            "en": "Lead Task 1 with an overview",
+            "vi": "Mở đầu Task 1 bằng câu tổng quan"
+          },
+          "procedure": {
+            "en": "Identify the highest and lowest bars before quoting specific numbers.",
+            "vi": "Xác định cột cao nhất và thấp nhất trước khi trích dẫn con số cụ thể."
+          },
+          "description": {
+            "en": "Examiners look for a clear overview sentence to award Band 6 or higher.",
+            "vi": "Giám khảo cần một câu tổng quan rõ ràng để chấm Band 6 trở lên."
+          },
+          "changed": [
+            "+Overall, [highest] vs [lowest]",
+            "+by contrast"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "Commuting in Metro City takes forty-five minutes by bus, which is much slower than the rail line at twenty-two minutes. Cycling is slightly cheaper, though it gets much harder during winter storms.",
+          "accent": "en-US",
+          "question": {
+            "en": "Which option is the fastest according to the speaker?",
+            "vi": "Theo người nói, phương tiện nào nhanh nhất?"
+          },
+          "options": [
+            "The bus",
+            "The rail line",
+            "Cycling",
+            "Walking"
+          ],
+          "answerIndex": 1,
+          "hint1": {
+            "en": "Compare the minute counts mentioned for bus and rail.",
+            "vi": "So sánh số phút được nêu cho xe buýt và tàu điện."
+          },
+          "hint2": {
+            "en": "Forty-five minutes is longer than twenty-two minutes.",
+            "vi": "Bốn mươi lăm phút dài hơn hai mươi hai phút."
+          },
+          "hint3": {
+            "en": "The rail line takes only twenty-two minutes.",
+            "vi": "Tuyến tàu điện chỉ mất hai mươi hai phút."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Compare two cities you know using one modifier and one 'as ... as' phrase.",
+            "vi": "So sánh hai thành phố bạn biết với một từ chỉ mức độ và một cụm 'as ... as'."
+          },
+          "targetPhrase": "Da Nang is far quieter than Ho Chi Minh City, yet just as lively at night.",
+          "keywords": [
+            "far",
+            "quieter",
+            "than",
+            "lively"
+          ],
+          "rubricHint": {
+            "en": "Avoid 'more quieter'. Use 'far quieter' or 'much more peaceful'.",
+            "vi": "Tránh nói 'more quieter'. Hãy dùng 'far quieter' hoặc 'much more peaceful'."
+          }
+        },
+        "reading": {
+          "passage": "Urban planners measured morning commute times across four regional towns. Riverside recorded the shortest average trip at 21 minutes because its bike lanes connect directly to the station. Oakwood took 48 minutes, slightly longer than Pinehill at 44 minutes, largely due to bridge repairs.",
+          "question": {
+            "en": "Pinehill had a longer average commute than Oakwood.",
+            "vi": "Thời gian đi làm trung bình ở Pinehill dài hơn Oakwood."
+          },
+          "type": "TFNG",
+          "options": [
+            "True",
+            "False",
+            "Not Given"
+          ],
+          "answerIndex": 1,
+          "evidenceSentence": "Oakwood took 48 minutes, slightly longer than Pinehill at 44 minutes, largely due to bridge repairs."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 80 to 120 words comparing average commute minutes in the four cities.",
+            "vi": "Viết 80 đến 120 từ so sánh thời gian đi làm trung bình ở bốn thành phố."
+          },
+          "taskType": "Task 1",
+          "minWords": 80,
+          "modelConnectors": [
+            "Overall,",
+            "By contrast,",
+            "Slightly lower,",
+            "Significantly,"
+          ],
+          "chartData": [
+            {
+              "label": "Riverside",
+              "value": 21
+            },
+            {
+              "label": "Harborview",
+              "value": 33
+            },
+            {
+              "label": "Pinehill",
+              "value": 44
+            },
+            {
+              "label": "Oakwood",
+              "value": 48
+            }
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Never double-mark a comparative like 'more faster' or 'more better'.",
+          "vi": "Không dùng kép dấu so sánh như 'more faster' hay 'more better'."
+        },
+        "chunkTokens": [
+          "The rail line",
+          "is far",
+          "faster",
+          "than the bus."
+        ],
+        "flashcards": [
+          {
+            "front": "slightly / marginally",
+            "back": {
+              "en": "Modifiers for a small numerical gap in Task 1 charts.",
+              "vi": "Từ chỉ mức chênh lệch số liệu nhỏ trong biểu đồ Task 1."
+            },
+            "tag": "vocab"
+          },
+          {
+            "front": "not as + base adj + as",
+            "back": {
+              "en": "Smooth way to state something scores lower than another.",
+              "vi": "Cách tự nhiên để nêu đối tượng này thấp hơn đối tượng kia."
+            },
+            "tag": "grammar"
+          },
+          {
+            "front": "Overview first",
+            "back": {
+              "en": "Summarize the highest, lowest, and main gap before exact digits.",
+              "vi": "Tóm tắt giá trị cao nhất, thấp nhất và chênh lệch chính trước số cụ thể."
+            },
+            "tag": "strategy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l05-making-deductions",
+      "num": "05",
+      "tier": 2,
+      "cefr": "B1",
+      "ieltsTarget": "6.0",
+      "skill": "listening",
+      "level": {
+        "en": "Intermediate",
+        "vi": "Trung cấp"
+      },
+      "title": {
+        "en": "Make Deductions With Modal Verbs",
+        "vi": "Suy luận logic với động từ khuyết thiếu"
+      },
+      "summary": {
+        "en": "Rank certainty using 'must', 'might', 'could', and 'can't' in context.",
+        "vi": "Phân biệt mức độ chắc chắn bằng 'must', 'might', 'could' và 'can't' theo ngữ cảnh."
+      },
+      "efeRef": {
+        "en": "Level 3 Intermediate · Unit 43 Making deductions (p.148)",
+        "vi": "Level 3 Intermediate · Bài 43 Making deductions (tr.148)"
+      },
+      "analogy": {
+        "en": "Modal verbs work like a dimmer switch from 0% certainty ('can't') to 99% ('must').",
+        "vi": "Động từ khuyết thiếu giống công tắc điều chỉnh độ sáng từ 0% ('can't') đến 99% ('must')."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Signal strong certainty with 'must'",
+            "vi": "Diễn đạt chắc chắn cao với 'must'"
+          },
+          "procedure": {
+            "en": "Use 'must' plus base verb when evidence clearly points to one truth.",
+            "vi": "Dùng 'must' cộng động từ gốc khi bằng chứng chỉ rõ một khả năng."
+          },
+          "description": {
+            "en": "His umbrella drips water, so he 'must be' caught in the rain outside.",
+            "vi": "Chiếc ô đang nhỏ nước, nên hẳn là anh ấy vừa gặp mưa ngoài trời."
+          },
+          "changed": [
+            "+must + base verb (95%)",
+            "+must be + -ing"
+          ]
+        },
+        {
+          "title": {
+            "en": "Show possibility with 'might' or 'could'",
+            "vi": "Diễn đạt khả năng với 'might' hoặc 'could'"
+          },
+          "procedure": {
+            "en": "Choose 'might' or 'could' when two or more explanations look plausible.",
+            "vi": "Chọn 'might' hoặc 'could' khi có hai hay nhiều lý do đều hợp lý."
+          },
+          "description": {
+            "en": "She missed the call; she 'might be' riding the noisy subway right now.",
+            "vi": "Cô ấy nhỡ cuộc gọi; có thể lúc này cô ấy đang đi tàu điện ồn ào."
+          },
+          "changed": [
+            "+might / could (40-60%)",
+            "+may not"
+          ]
+        },
+        {
+          "title": {
+            "en": "Rule out impossible ideas with 'can't'",
+            "vi": "Loại trừ điều vô lý bằng 'can't'"
+          },
+          "warning": {
+            "en": "Use 'can't', never 'mustn't', for an impossible deduction.",
+            "vi": "Dùng 'can't', không dùng 'mustn't', cho suy luận điều không thể xảy ra."
+          },
+          "procedure": {
+            "en": "Say 'That can't be true' when facts contradict a claim.",
+            "vi": "Nói 'That can't be true' khi dữ kiện mâu thuẫn với nhận định."
+          },
+          "description": {
+            "en": "'Mustn't' means forbidden. 'Can't' means the evidence proves zero chance.",
+            "vi": "'Mustn't' nghĩa là bị cấm. 'Can't' nghĩa là bằng chứng cho thấy không thể nào."
+          },
+          "changed": [
+            "+can't + base verb (0%)",
+            "~mustn't be -> can't be"
+          ]
+        },
+        {
+          "title": {
+            "en": "Hear weak modal endings",
+            "vi": "Nghe rõ âm cuối yếu của modal"
+          },
+          "procedure": {
+            "en": "Pay attention to vowel stress because speakers soften 't' in 'must be' and 'can't be'.",
+            "vi": "Chú ý trọng âm nguyên âm vì người nói thường nuốt âm 't' trong 'must be' và 'can't be'."
+          },
+          "description": {
+            "en": "In British English, 'can't' carries a long 'ah' vowel that signals negation clearly.",
+            "vi": "Trong giọng Anh-Anh, 'can't' có nguyên âm dài giúp nhận biết phủ định rõ ràng."
+          },
+          "changed": [
+            "+stress the modal vowel",
+            "+linked /must-bi:/"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "Look, the bakery lights are dark and there is a paper sign on the door. Wait, it can't be closed for good because they painted the shelves yesterday. They must be taking a short holiday.",
+          "accent": "en-GB",
+          "question": {
+            "en": "What does the speaker conclude about the bakery?",
+            "vi": "Người nói suy luận điều gì về tiệm bánh?"
+          },
+          "options": [
+            "It closed permanently.",
+            "It is on a short holiday.",
+            "It moved downtown.",
+            "It opened a new cafe."
+          ],
+          "answerIndex": 1,
+          "hint1": {
+            "en": "Notice the clue about painted shelves yesterday.",
+            "vi": "Chú ý manh mối về việc họ vừa sơn kệ hôm qua."
+          },
+          "hint2": {
+            "en": "'Can't be closed for good' rules out permanent closure.",
+            "vi": "'Can't be closed for good' loại trừ việc đóng cửa vĩnh viễn."
+          },
+          "hint3": {
+            "en": "The speaker says they must be taking a short holiday.",
+            "vi": "Người nói kết luận họ hẳn đang nghỉ ngắn ngày."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Speculate why a friend arrived ten minutes late without sending a message.",
+            "vi": "Đoán lý do một người bạn đến muộn mười phút mà không nhắn tin."
+          },
+          "targetPhrase": "She might be stuck in traffic, or her phone battery must be completely dead.",
+          "keywords": [
+            "might",
+            "traffic",
+            "must",
+            "dead"
+          ],
+          "rubricHint": {
+            "en": "Contrast one weak possibility ('might') with one strong clue ('must').",
+            "vi": "Kết hợp một khả năng nhẹ ('might') với một suy luận mạnh ('must')."
+          }
+        },
+        "reading": {
+          "passage": "When researchers checked the ancient port records, three ships vanished from the ledger during August. Historians initially blamed storms, yet weather diaries described calm seas all month. Therefore, scholars now suggest merchants might have used an inland canal to avoid extra harbor taxes.",
+          "question": {
+            "en": "What did weather diaries prove about August?",
+            "vi": "Nhật ký thời tiết chứng minh điều gì về tháng Tám?"
+          },
+          "type": "MCQ",
+          "options": [
+            "Heavy storms sank three ships.",
+            "Calm seas lasted all month.",
+            "The canal froze early.",
+            "Taxes doubled twice."
+          ],
+          "answerIndex": 1,
+          "evidenceSentence": "Historians initially blamed storms, yet weather diaries described calm seas all month."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 90 to 130 words explaining why many young workers leave big cities.",
+            "vi": "Viết 90 đến 130 từ giải thích vì sao nhiều người trẻ rời khỏi các thành phố lớn."
+          },
+          "taskType": "Task 2",
+          "minWords": 90,
+          "modelConnectors": [
+            "Clearly,",
+            "Another factor,",
+            "On the other hand,",
+            "Therefore,"
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Writing 'He mustn't be at home' sounds unnatural; use 'can't be' instead.",
+          "vi": "Viết 'He mustn't be at home' nghe sai tự nhiên; hãy thay bằng 'can't be'."
+        },
+        "chunkTokens": [
+          "It",
+          "can't be",
+          "closed",
+          "for good."
+        ],
+        "flashcards": [
+          {
+            "front": "can't be vs mustn't",
+            "back": {
+              "en": "Use 'can't be' for impossible deduction; 'mustn't' for rules.",
+              "vi": "Dùng 'can't be' cho suy luận không thể; 'mustn't' cho điều bị cấm."
+            },
+            "tag": "grammar"
+          },
+          {
+            "front": "plausible",
+            "back": {
+              "en": "Reasonable and likely to be true given the facts.",
+              "vi": "Hợp lý và có vẻ đúng dựa trên dữ kiện hiện có."
+            },
+            "tag": "vocab"
+          },
+          {
+            "front": "closed for good",
+            "back": {
+              "en": "Permanently shut down with no plan to reopen.",
+              "vi": "Đóng cửa vĩnh viễn và không mở lại nữa."
+            },
+            "tag": "idiom"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l06-reported-speech",
+      "num": "06",
+      "tier": 2,
+      "cefr": "B2",
+      "ieltsTarget": "6.5",
+      "skill": "reading",
+      "level": {
+        "en": "Intermediate",
+        "vi": "Trung cấp"
+      },
+      "title": {
+        "en": "Report Speech and News Claims",
+        "vi": "Tường thuật lời nói và tin tức chính xác"
+      },
+      "summary": {
+        "en": "Backshift tenses, swap pronouns, and choose accurate reporting verbs.",
+        "vi": "Lùi thì, đổi đại từ và chọn động từ tường thuật chính xác."
+      },
+      "efeRef": {
+        "en": "Level 3 Intermediate · Unit 69 What other people said (p.236)",
+        "vi": "Level 3 Intermediate · Bài 69 What other people said (tr.236)"
+      },
+      "analogy": {
+        "en": "Reported speech steps one tile backward on the timeline, like rewinding a quote.",
+        "vi": "Câu tường thuật lùi một nấc trên trục thời gian, giống như tua lại lời trích dẫn."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Backshift the verb tense",
+            "vi": "Lùi thì của động từ"
+          },
+          "procedure": {
+            "en": "Shift present simple to past simple and 'will' to 'would' after 'said'.",
+            "vi": "Đổi hiện tại đơn sang quá khứ đơn và 'will' sang 'would' sau 'said'."
+          },
+          "description": {
+            "en": "Also shift 'can' to 'could' and present perfect to past perfect.",
+            "vi": "Cũng cần đổi 'can' sang 'could' và hiện tại hoàn thành sang quá khứ hoàn thành."
+          },
+          "changed": [
+            "~am/is -> was",
+            "~will -> would"
+          ]
+        },
+        {
+          "title": {
+            "en": "Update pronouns and time words",
+            "vi": "Đổi đại từ và trạng từ thời gian"
+          },
+          "procedure": {
+            "en": "Change 'today' to 'that day', 'tomorrow' to 'the next day', and 'here' to 'there'.",
+            "vi": "Đổi 'today' sang 'that day', 'tomorrow' sang 'the next day' và 'here' sang 'there'."
+          },
+          "description": {
+            "en": "Keep the listener perspective clear so nobody loses track of who spoke.",
+            "vi": "Giữ rõ góc nhìn người nghe để không ai nhầm lẫn người phát biểu."
+          },
+          "changed": [
+            "~today -> that day",
+            "~tomorrow -> the next day"
+          ]
+        },
+        {
+          "title": {
+            "en": "Separate 'say' from 'tell'",
+            "vi": "Phân biệt rõ 'say' và 'tell'"
+          },
+          "warning": {
+            "en": "Always put a person object after 'tell', never directly after 'say'.",
+            "vi": "Luôn đặt tân ngữ chỉ người sau 'tell', không đặt trực tiếp sau 'say'."
+          },
+          "procedure": {
+            "en": "Write 'She told me that...' or 'She said that...' without mixing both.",
+            "vi": "Viết 'She told me that...' hoặc 'She said that...', đừng trộn hai mẫu câu."
+          },
+          "description": {
+            "en": "Stronger verbs like 'claimed', 'warned', or 'denied' lift B2 writing immediately.",
+            "vi": "Động từ mạnh như 'claimed', 'warned' hay 'denied' nâng ngay chất lượng viết B2."
+          },
+          "changed": [
+            "~said me -> told me",
+            "+claimed / warned"
+          ]
+        },
+        {
+          "title": {
+            "en": "Keep still-true facts present",
+            "vi": "Giữ nguyên thì hiện tại cho sự thật còn đúng"
+          },
+          "procedure": {
+            "en": "Leave universal facts or active plans in present tense when still true today.",
+            "vi": "Giữ sự thật phổ quát hoặc kế hoạch còn hiệu lực ở hiện tại nếu vẫn đúng."
+          },
+          "description": {
+            "en": "IELTS Reading passages often paraphrase direct quotes with reporting verbs.",
+            "vi": "Bài đọc IELTS thường diễn giải lời trích dẫn trực tiếp bằng động từ tường thuật."
+          },
+          "changed": [
+            "+still-true -> present tense",
+            "+paraphrase spotter"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "During the town hall, the director promised that the new park would open the following spring. However, several residents complained that construction trucks had damaged two narrow side streets.",
+          "accent": "en-US",
+          "question": {
+            "en": "What worried the residents at the town hall?",
+            "vi": "Người dân lo lắng về điều gì tại buổi họp thị trấn?"
+          },
+          "options": [
+            "High ticket prices",
+            "Truck damage to side streets",
+            "Lack of park trees",
+            "Evening bus noise"
+          ],
+          "answerIndex": 1,
+          "hint1": {
+            "en": "Listen after the contrast marker 'However'.",
+            "vi": "Nghe kỹ phần sau từ chuyển ý 'However'."
+          },
+          "hint2": {
+            "en": "Look for the reporting verb 'complained'.",
+            "vi": "Tìm động từ tường thuật 'complained'."
+          },
+          "hint3": {
+            "en": "Trucks had damaged two narrow side streets.",
+            "vi": "Xe tải đã làm hỏng hai con đường nhánh hẹp."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Report one piece of advice a teacher or colleague gave you recently.",
+            "vi": "Tường thuật một lời khuyên mà giáo viên hoặc đồng nghiệp vừa dành cho bạn."
+          },
+          "targetPhrase": "My mentor told me that daily recall practice would boost my speaking speed.",
+          "keywords": [
+            "told",
+            "that",
+            "would",
+            "practice"
+          ],
+          "rubricHint": {
+            "en": "Include a listener after 'told' and shift 'will' back to 'would'.",
+            "vi": "Thêm người nghe sau 'told' và lùi 'will' thành 'would'."
+          }
+        },
+        "reading": {
+          "passage": "The editor announced that the weekly paper would stop printing on Mondays after June. She explained that younger readers now read breaking updates on mobile apps before breakfast. Even so, the print weekend edition stays profitable, so the team has no plan to end it.",
+          "question": {
+            "en": "The weekly newspaper plans to cancel its print weekend edition soon.",
+            "vi": "Tờ báo tuần dự định sớm hủy bỏ ấn bản in cuối tuần."
+          },
+          "type": "TFNG",
+          "options": [
+            "True",
+            "False",
+            "Not Given"
+          ],
+          "answerIndex": 1,
+          "evidenceSentence": "Even so, the print weekend edition stays profitable, so the team has no plan to end it."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 100 to 150 words on whether local news should exist only online.",
+            "vi": "Viết 100 đến 150 từ về việc báo địa phương có nên chỉ phát hành trực tuyến không."
+          },
+          "taskType": "Task 2",
+          "minWords": 100,
+          "modelConnectors": [
+            "Proponents claim that",
+            "Nevertheless,",
+            "Furthermore,",
+            "In conclusion,"
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Writing 'He said me to wait' breaks verb pattern rules; use 'He told me'.",
+          "vi": "Viết 'He said me to wait' sai cấu trúc động từ; phải dùng 'He told me'."
+        },
+        "chunkTokens": [
+          "She",
+          "told me",
+          "it would",
+          "open",
+          "in spring."
+        ],
+        "flashcards": [
+          {
+            "front": "told + person + that",
+            "back": {
+              "en": "Use 'tell' with an object; use 'say' without a direct person object.",
+              "vi": "Dùng 'tell' kèm tân ngữ chỉ người; dùng 'say' khi không có tân ngữ trực tiếp."
+            },
+            "tag": "grammar"
+          },
+          {
+            "front": "profitable",
+            "back": {
+              "en": "Making more money than it costs to run.",
+              "vi": "Tạo ra doanh thu lớn hơn chi phí vận hành."
+            },
+            "tag": "vocab"
+          },
+          {
+            "front": "Paraphrase alert",
+            "back": {
+              "en": "Match meaning, not identical words, in IELTS Reading TFNG tasks.",
+              "vi": "Đối chiếu ý nghĩa thay vì khớp từng từ trong bài đọc IELTS TFNG."
+            },
+            "tag": "strategy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l07-discourse-markers",
+      "num": "07",
+      "tier": 3,
+      "cefr": "C1",
+      "ieltsTarget": "7.0",
+      "skill": "writing",
+      "level": {
+        "en": "Advanced",
+        "vi": "Cao cấp"
+      },
+      "title": {
+        "en": "Build Flow With Discourse Markers",
+        "vi": "Tạo mạch văn mượt mà bằng từ nối học thuật"
+      },
+      "summary": {
+        "en": "Link opposing arguments and causes clearly for Band 7+ Task 2 essays.",
+        "vi": "Liên kết lập luận trái chiều và nguyên nhân rõ nét cho bài luận Task 2 Band 7+."
+      },
+      "efeRef": {
+        "en": "Level 4 Advance · Unit 12 Using discourse markers (p.50)",
+        "vi": "Level 4 Advance · Bài 12 Using discourse markers (tr.50)"
+      },
+      "analogy": {
+        "en": "Discourse markers are road signs. They tell the reader whether you turn left, pause, or accelerate.",
+        "vi": "Từ nối giống như biển báo giao thông chỉ cho người đọc biết khi nào bạn rẽ ý hay tăng tốc."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Group markers by logical job",
+            "vi": "Nhóm từ nối theo chức năng logic"
+          },
+          "procedure": {
+            "en": "Separate contrast ('however', 'whereas'), result ('consequently'), and addition ('moreover').",
+            "vi": "Tách riêng từ đối lập ('however', 'whereas'), hệ quả ('consequently') và bổ sung ('moreover')."
+          },
+          "description": {
+            "en": "A reader should predict the next clause from the signpost word alone.",
+            "vi": "Người đọc có thể đoán hướng câu sau chỉ nhờ từ dẫn đường."
+          },
+          "changed": [
+            "+Contrast: however, whereas",
+            "+Result: consequently"
+          ]
+        },
+        {
+          "title": {
+            "en": "Punctuate transitions accurately",
+            "vi": "Đặt dấu câu chính xác cho từ nối"
+          },
+          "procedure": {
+            "en": "Follow sentence openers like 'However,' with a comma before the main clause.",
+            "vi": "Đặt dấu phẩy sau các từ mở đầu câu như 'However,' trước mệnh đề chính."
+          },
+          "description": {
+            "en": "Words like 'although' join two clauses inside one sentence without a second 'but'.",
+            "vi": "Từ như 'although' nối hai mệnh đề trong một câu và không đi kèm 'but'."
+          },
+          "changed": [
+            "+However, [clause]",
+            "~Although..., but... -> Although...,"
+          ]
+        },
+        {
+          "title": {
+            "en": "Avoid mechanical overuse",
+            "vi": "Tránh lạm dụng từ nối máy móc"
+          },
+          "warning": {
+            "en": "Do not start every sentence with a heavy linker like 'Furthermore'.",
+            "vi": "Đừng mở đầu mọi câu bằng từ nối nặng nề như 'Furthermore'."
+          },
+          "procedure": {
+            "en": "Replace half your openers with clear pronoun references like 'This shift...'",
+            "vi": "Thay nửa số từ mở đầu bằng đại từ chỉ thị rõ ràng như 'This shift...'"
+          },
+          "description": {
+            "en": "Band 7+ coherence flows through linked ideas, not memorized transition lists.",
+            "vi": "Tính mạch lạc Band 7+ đến từ sự liên kết ý chứ không phải danh sách từ nối học thuộc."
+          },
+          "changed": [
+            "+This shift reduces...",
+            "~moreover every line"
+          ]
+        },
+        {
+          "title": {
+            "en": "Signal concession before rebuttal",
+            "vi": "Nhượng bộ ngắn trước khi phản biện"
+          },
+          "procedure": {
+            "en": "Open with 'Admittedly,' to concede one valid point before presenting your stronger claim.",
+            "vi": "Mở bằng 'Admittedly,' để thừa nhận một ý đúng trước khi nêu luận điểm mạnh hơn."
+          },
+          "description": {
+            "en": "Balanced hedging shows academic maturity and guards against extreme claims.",
+            "vi": "Lối lập luận cân bằng thể hiện tư duy học thuật và tránh khẳng định cực đoan."
+          },
+          "changed": [
+            "+Admittedly, ... Yet ...",
+            "+hedged tone"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "Admittedly, remote teams save hours on commuting every week. Nevertheless, junior staff often learn faster beside experienced colleagues. Consequently, many firms now blend three office days with two remote days.",
+          "accent": "en-GB",
+          "question": {
+            "en": "Why do many firms adopt a hybrid schedule?",
+            "vi": "Vì sao nhiều công ty áp dụng lịch làm việc kết hợp?"
+          },
+          "options": [
+            "To eliminate every office desk",
+            "To pair commute savings with peer learning",
+            "To cut weekend overtime pay",
+            "To stop hiring junior staff"
+          ],
+          "answerIndex": 1,
+          "hint1": {
+            "en": "Track the three signposts: 'Admittedly', 'Nevertheless', 'Consequently'.",
+            "vi": "Theo dõi ba từ nối: 'Admittedly', 'Nevertheless', 'Consequently'."
+          },
+          "hint2": {
+            "en": "The first point mentions commute savings; the second mentions junior learning.",
+            "vi": "Ý đầu nêu tiết kiệm đi lại; ý sau nêu việc học hỏi của nhân sự trẻ."
+          },
+          "hint3": {
+            "en": "Blending office and remote days keeps both benefits.",
+            "vi": "Kết hợp ngày tại văn phòng và làm từ xa giữ lại cả hai lợi ích."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Give a balanced 2-sentence opinion on remote work using 'Admittedly' and 'Yet'.",
+            "vi": "Nêu quan điểm cân bằng gồm 2 câu về làm việc từ xa bằng 'Admittedly' và 'Yet'."
+          },
+          "targetPhrase": "Admittedly, working from home saves time. Yet face-to-face talks still spark faster teamwork.",
+          "keywords": [
+            "admittedly",
+            "saves",
+            "yet",
+            "teamwork"
+          ],
+          "rubricHint": {
+            "en": "Pause briefly after 'Admittedly' to let the concession land clearly.",
+            "vi": "Ngắt nhẹ sau 'Admittedly' để phần nhượng bộ nghe rõ ràng."
+          }
+        },
+        "reading": {
+          "passage": "Urban bike-sharing schemes cut short car trips across several European capitals. Nevertheless, ridership drops sharply during wet winter weeks unless protected lanes remain clear of ice. Consequently, cities that pair bike racks with year-round maintenance report steady commuter growth.",
+          "question": {
+            "en": "Which factor keeps winter ridership steady?",
+            "vi": "Yếu tố nào giúp duy trì lượng người đi xe đạp vào mùa đông?"
+          },
+          "type": "MCQ",
+          "options": [
+            "Higher parking fees alone",
+            "Protected lanes kept clear with maintenance",
+            "Closing downtown streets",
+            "Removing bike racks in winter"
+          ],
+          "answerIndex": 1,
+          "evidenceSentence": "Consequently, cities that pair bike racks with year-round maintenance report steady commuter growth."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 120 to 180 words on hybrid work versus full-time office work.",
+            "vi": "Viết 120 đến 180 từ về làm việc kết hợp so với làm toàn thời gian ở văn phòng."
+          },
+          "taskType": "Task 2",
+          "minWords": 120,
+          "modelConnectors": [
+            "Admittedly,",
+            "Nevertheless,",
+            "Consequently,",
+            "This balance"
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Do not join two sentences with 'Although..., but...' in the same line.",
+          "vi": "Không ghép hai mệnh đề bằng cả 'Although' lẫn 'but' trong cùng một câu."
+        },
+        "chunkTokens": [
+          "Admittedly,",
+          "it saves time;",
+          "nevertheless,",
+          "mentoring slows."
+        ],
+        "flashcards": [
+          {
+            "front": "consequently",
+            "back": {
+              "en": "Formal marker meaning 'as a direct result of this'.",
+              "vi": "Từ nối trang trọng nghĩa là 'hệ quả là'."
+            },
+            "tag": "vocab"
+          },
+          {
+            "front": "Although + clause, clause",
+            "back": {
+              "en": "Never add 'but' in the second clause after 'although'.",
+              "vi": "Không bao giờ thêm 'but' ở mệnh đề thứ hai sau 'although'."
+            },
+            "tag": "grammar"
+          },
+          {
+            "front": "Concede then rebut",
+            "back": {
+              "en": "Start with 'Admittedly' to earn trust before your main claim.",
+              "vi": "Mở bằng 'Admittedly' để tạo độ tin cậy trước luận điểm chính."
+            },
+            "tag": "strategy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l08-mixed-conditionals",
+      "num": "08",
+      "tier": 3,
+      "cefr": "C1",
+      "ieltsTarget": "7.5",
+      "skill": "speaking",
+      "level": {
+        "en": "Advanced",
+        "vi": "Cao cấp"
+      },
+      "title": {
+        "en": "Link Past Choices to Present Results",
+        "vi": "Nối quyết định quá khứ với kết quả hiện tại"
+      },
+      "summary": {
+        "en": "Control mixed conditionals to explain regrets and hypothetical futures fluently.",
+        "vi": "Làm chủ câu điều kiện hỗn hợp để diễn đạt tiếc nuối và giả định trôi chảy."
+      },
+      "efeRef": {
+        "en": "Level 4 Advance · Unit 39 Mixed conditionals (p.154)",
+        "vi": "Level 4 Advance · Bài 39 Mixed conditionals (tr.154)"
+      },
+      "analogy": {
+        "en": "A mixed conditional links a fork in yesterday's road to the view outside your window today.",
+        "vi": "Câu điều kiện hỗn hợp nối ngã rẽ ngày hôm qua với khung cảnh trước mắt hôm nay."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Spot the two time frames",
+            "vi": "Nhận diện hai mốc thời gian"
+          },
+          "procedure": {
+            "en": "Check whether the 'if' cause sits in the past and the result sits right now.",
+            "vi": "Kiểm tra xem mệnh đề 'if' nằm ở quá khứ còn kết quả ở hiện tại không."
+          },
+          "description": {
+            "en": "Unlike pure third conditionals, the outcome still shapes your life today.",
+            "vi": "Khác điều kiện loại 3 thuần túy, kết quả vẫn ảnh hưởng đến bạn hôm nay."
+          },
+          "changed": [
+            "+if-clause: past",
+            "+main clause: present"
+          ]
+        },
+        {
+          "title": {
+            "en": "Build past cause -> present result",
+            "vi": "Ghép nguyên nhân quá khứ -> kết quả hiện tại"
+          },
+          "procedure": {
+            "en": "Pair 'If + had + past participle' with 'would + base verb'.",
+            "vi": "Ghép 'If + had + V3' với 'would + động từ nguyên thể'."
+          },
+          "description": {
+            "en": "Say: 'If I had taken that course, I would speak French fluently now.'",
+            "vi": "Nói: 'If I had taken that course, I would speak French fluently now.'"
+          },
+          "changed": [
+            "+If I had studied",
+            "+I would feel ready now"
+          ]
+        },
+        {
+          "title": {
+            "en": "Never add 'would' inside 'if'",
+            "vi": "Không bao giờ đặt 'would' trong mệnh đề 'if'"
+          },
+          "warning": {
+            "en": "Keep 'would' out of the 'if' clause at all times.",
+            "vi": "Tuyệt đối không dùng 'would' bên trong mệnh đề 'if'."
+          },
+          "procedure": {
+            "en": "Replace 'If I would have left' with 'If I had left'.",
+            "vi": "Thay 'If I would have left' bằng 'If I had left'."
+          },
+          "description": {
+            "en": "Native examiners notice clean 'had done ... would be' syntax immediately in Part 3.",
+            "vi": "Giám khảo nhận ra ngay cấu trúc sạch 'had done ... would be' trong Speaking Part 3."
+          },
+          "changed": [
+            "~would have left -> had left",
+            "+clean Band 7.5+ syntax"
+          ]
+        },
+        {
+          "title": {
+            "en": "Flip to permanent state -> past result",
+            "vi": "Đảo chiều: đặc điểm hiện tại -> kết quả quá khứ"
+          },
+          "procedure": {
+            "en": "Pair 'If + past simple' with 'would have + past participle' for lasting traits.",
+            "vi": "Ghép 'If + quá khứ đơn' với 'would have + V3' cho tính cách lâu dài."
+          },
+          "description": {
+            "en": "'If she weren't so organized, the launch would have slipped last month.'",
+            "vi": "'If she weren't so organized, the launch would have slipped last month.'"
+          },
+          "changed": [
+            "+If she weren't...",
+            "+would have slipped"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "If our team had tested the audio earlier, we would be much calmer right now. And honestly, if Linh weren't so resourceful, the conference would have stopped altogether during yesterday's outage.",
+          "accent": "en-US",
+          "question": {
+            "en": "Which event prevented the conference from stopping?",
+            "vi": "Điều gì đã giúp hội nghị không bị gián đoạn hoàn toàn?"
+          },
+          "options": [
+            "Extra microphone cables",
+            "Linh's resourceful response",
+            "Early audio testing",
+            "Canceling two talks"
+          ],
+          "answerIndex": 1,
+          "hint1": {
+            "en": "Focus on the second sentence.",
+            "vi": "Tập trung vào câu thứ hai."
+          },
+          "hint2": {
+            "en": "Notice 'if Linh weren't so resourceful'.",
+            "vi": "Chú ý cụm 'if Linh weren't so resourceful'."
+          },
+          "hint3": {
+            "en": "Her quick thinking kept the conference running.",
+            "vi": "Sự tháo vát của cô ấy giúp hội nghị tiếp tục."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Describe one past study choice and how it affects your English today.",
+            "vi": "Kể một quyết định học tập trong quá khứ và tác động của nó đến tiếng Anh hôm nay."
+          },
+          "targetPhrase": "If I had practiced speaking earlier, I would feel far more confident today.",
+          "keywords": [
+            "had",
+            "earlier",
+            "would",
+            "today"
+          ],
+          "rubricHint": {
+            "en": "Stress 'had' lightly and blend 'would feel' smoothly into one rhythm.",
+            "vi": "Nhấn nhẹ 'had' và nối nhịp mượt với 'would feel'."
+          }
+        },
+        "reading": {
+          "passage": "Had the city invested in flood drains twenty years ago, coastal neighborhoods would face far less damage every monsoon. Instead, engineers must retrofit narrow pipes under busy avenues at triple the original budget. Residents now urge leaders to plan three decades ahead rather than patching drains after storms.",
+          "question": {
+            "en": "The city invested heavily in flood drains twenty years ago.",
+            "vi": "Thành phố đã đầu tư lớn cho hệ thống thoát lũ từ hai mươi năm trước."
+          },
+          "type": "TFNG",
+          "options": [
+            "True",
+            "False",
+            "Not Given"
+          ],
+          "answerIndex": 1,
+          "evidenceSentence": "Had the city invested in flood drains twenty years ago, coastal neighborhoods would face far less damage every monsoon."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 120 to 170 words on how early environmental policy shapes life today.",
+            "vi": "Viết 120 đến 170 từ về cách chính sách môi trường sớm định hình cuộc sống hôm nay."
+          },
+          "taskType": "Task 2",
+          "minWords": 120,
+          "modelConnectors": [
+            "Had governments",
+            "As a result,",
+            "Conversely,",
+            "Ultimately,"
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Saying 'If I would have studied' signals B1 habits instead of C1 control.",
+          "vi": "Nói 'If I would have studied' làm giảm điểm ngữ pháp xuống mức B1."
+        },
+        "chunkTokens": [
+          "If I",
+          "had started",
+          "earlier,",
+          "I'd speak",
+          "faster now."
+        ],
+        "flashcards": [
+          {
+            "front": "If + had + V3, would + V",
+            "back": {
+              "en": "Links an unreal past action directly to a present result.",
+              "vi": "Nối hành động không có thật trong quá khứ với kết quả hiện tại."
+            },
+            "tag": "grammar"
+          },
+          {
+            "front": "Had + subject + V3...",
+            "back": {
+              "en": "Formal inverted conditional without 'if' for Band 8+ writing.",
+              "vi": "Cấu trúc đảo ngữ điều kiện trang trọng bỏ 'if' cho viết Band 8+."
+            },
+            "tag": "strategy"
+          },
+          {
+            "front": "retrofit",
+            "back": {
+              "en": "Add new parts or technology to an older building or system.",
+              "vi": "Cải tạo, lắp thêm bộ phận mới cho công trình hoặc hệ thống cũ."
+            },
+            "tag": "vocab"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l09-idioms-phrasals",
+      "num": "09",
+      "tier": 3,
+      "cefr": "C1",
+      "ieltsTarget": "7.5-8.0",
+      "skill": "listening",
+      "level": {
+        "en": "Advanced",
+        "vi": "Cao cấp"
+      },
+      "title": {
+        "en": "Use Idioms and Phrasal Verbs Naturally",
+        "vi": "Dùng thành ngữ và cụm động từ tự nhiên"
+      },
+      "summary": {
+        "en": "Decode fast spoken idioms and tech phrasal verbs without forcing clichés.",
+        "vi": "Hiểu nhanh thành ngữ và cụm động từ công nghệ mà không nhồi nhét sáo ngữ."
+      },
+      "efeRef": {
+        "en": "Idioms · Unit 09 Agreeing and disagreeing (p.42) · Phrasal Verbs · Technology (p.60)",
+        "vi": "Idioms · Bài 09 Agreeing and disagreeing (tr.42) · Phrasal Verbs · Technology (tr.60)"
+      },
+      "analogy": {
+        "en": "Idioms are spices, not rice. One pinch warms the sentence; a whole spoon ruins the dish.",
+        "vi": "Thành ngữ là gia vị chứ không phải cơm trắng. Một nhúm vừa đủ sẽ ngon, quá nhiều sẽ hỏng."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Learn idioms by situation",
+            "vi": "Học thành ngữ theo tình huống"
+          },
+          "procedure": {
+            "en": "Group expressions by purpose, such as agreeing ('see eye to eye') or disagreeing.",
+            "vi": "Nhóm cụm từ theo mục đích như đồng tình ('see eye to eye') hoặc phản đối."
+          },
+          "description": {
+            "en": "Avoid rare textbook clichés in formal essays; save colorful idioms for Speaking.",
+            "vi": "Tránh sáo ngữ lạ trong bài luận học thuật; giữ thành ngữ sinh động cho phần Speaking."
+          },
+          "changed": [
+            "+see eye to eye",
+            "+meet halfway"
+          ]
+        },
+        {
+          "title": {
+            "en": "Check object placement in phrasal verbs",
+            "vi": "Kiểm tra vị trí tân ngữ trong cụm động từ"
+          },
+          "warning": {
+            "en": "Always put object pronouns in the middle of separable phrasal verbs.",
+            "vi": "Luôn đặt đại từ tân ngữ ở giữa cụm động từ có thể tách."
+          },
+          "procedure": {
+            "en": "Say 'back it up', never 'back up it', for files and laptops.",
+            "vi": "Nói 'back it up', không nói 'back up it', khi nói về sao lưu tệp."
+          },
+          "description": {
+            "en": "Other tech pairs include 'set up', 'log in', 'shut down', and 'phase out'.",
+            "vi": "Các cặp công nghệ khác gồm 'set up', 'log in', 'shut down' và 'phase out'."
+          },
+          "changed": [
+            "~back up it -> back it up",
+            "+phase out"
+          ]
+        },
+        {
+          "title": {
+            "en": "Listen for linked consonants",
+            "vi": "Nghe âm phụ âm nối nhau"
+          },
+          "procedure": {
+            "en": "Link the final consonant of the verb to the particle vowel: 'log-in', 'set-up'.",
+            "vi": "Nối phụ âm cuối động từ sang nguyên âm tiểu từ: 'log-in', 'set-up'."
+          },
+          "description": {
+            "en": "Linked speech explains why familiar phrasal verbs sound hidden in fast audio.",
+            "vi": "Hiện tượng nối âm lý giải vì sao cụm động từ quen thuộc nghe khó nhận ra khi nói nhanh."
+          },
+          "changed": [
+            "+set_up /sɛtʌp/",
+            "+roll_out"
+          ]
+        },
+        {
+          "title": {
+            "en": "Match register accurately",
+            "vi": "Dùng đúng sắc thái trang trọng"
+          },
+          "procedure": {
+            "en": "Use 'see eye to eye' in Speaking, yet write 'share a consensus' in Task 2.",
+            "vi": "Dùng 'see eye to eye' khi nói, nhưng viết 'share a consensus' trong Task 2."
+          },
+          "description": {
+            "en": "Register awareness separates natural C1 speakers from memorized phrase lists.",
+            "vi": "Nhạy bén về sắc thái phân biệt người nói C1 tự nhiên với học vẹt."
+          },
+          "changed": [
+            "+Speaking: phrasal/idiom",
+            "+Task 2: formal verb"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "We didn't see eye to eye on the launch date at first. Mark wanted to roll out the mobile app early, while I begged him to back up the database and iron out the login bugs first.",
+          "accent": "en-GB",
+          "question": {
+            "en": "What did the second speaker want to finish before launching?",
+            "vi": "Người nói muốn hoàn thành việc gì trước khi ra mắt ứng dụng?"
+          },
+          "options": [
+            "Hire new marketers",
+            "Back up data and fix login bugs",
+            "Change the app logo",
+            "Write a press notice"
+          ],
+          "answerIndex": 1,
+          "hint1": {
+            "en": "Catch the two phrasal verbs near the end.",
+            "vi": "Bắt lấy hai cụm động từ gần cuối đoạn nghe."
+          },
+          "hint2": {
+            "en": "Look for 'back up' and 'iron out'.",
+            "vi": "Chú ý hai cụm 'back up' và 'iron out'."
+          },
+          "hint3": {
+            "en": "She wanted to back up the database and fix login bugs.",
+            "vi": "Cô ấy muốn sao lưu dữ liệu và sửa lỗi đăng nhập."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Explain how you solved a small disagreement with a teammate using one idiom.",
+            "vi": "Kể cách bạn giải quyết bất đồng nhỏ với đồng đội bằng một thành ngữ."
+          },
+          "targetPhrase": "We didn't see eye to eye at first, so we met halfway and phased out the slow step.",
+          "keywords": [
+            "eye",
+            "halfway",
+            "phased",
+            "out"
+          ],
+          "rubricHint": {
+            "en": "Keep it to one or two natural phrases so your tone stays calm and authentic.",
+            "vi": "Chỉ dùng một hoặc hai cụm tự nhiên để giọng điệu chân thực và điềm tĩnh."
+          }
+        },
+        "reading": {
+          "passage": "During the hardware migration, the IT team chose to phase out legacy laptops across three months rather than overnight. This gradual rollout allowed staff to back up critical spreadsheets and adjust to faster security logins. Only two teams asked for an extra training session.",
+          "question": {
+            "en": "Why did the IT team retire old laptops gradually?",
+            "vi": "Vì sao đội IT thay thế máy tính cũ theo từng đợt?"
+          },
+          "type": "MCQ",
+          "options": [
+            "New screens arrived broken.",
+            "Staff needed time to back up files and adjust.",
+            "The office closed in summer.",
+            "Managers blocked the budget."
+          ],
+          "answerIndex": 1,
+          "evidenceSentence": "This gradual rollout allowed staff to back up critical spreadsheets and adjust to faster security logins."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 120 to 160 words describing the tool adoption chart over four quarters.",
+            "vi": "Viết 120 đến 160 từ mô tả biểu đồ mức độ sử dụng công cụ qua bốn quý."
+          },
+          "taskType": "Task 1",
+          "minWords": 120,
+          "modelConnectors": [
+            "Overall,",
+            "Over the period,",
+            "Meanwhile,",
+            "Notably,"
+          ],
+          "chartData": [
+            {
+              "label": "Q1",
+              "value": 28
+            },
+            {
+              "label": "Q2",
+              "value": 46
+            },
+            {
+              "label": "Q3",
+              "value": 63
+            },
+            {
+              "label": "Q4",
+              "value": 79
+            }
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Forcing idioms like 'raining cats and dogs' into Task 2 essays lowers score.",
+          "vi": "Nhồi thành ngữ khẩu ngữ vào bài luận Task 2 sẽ làm giảm điểm phong cách."
+        },
+        "chunkTokens": [
+          "We",
+          "met",
+          "halfway",
+          "and",
+          "backed it up."
+        ],
+        "flashcards": [
+          {
+            "front": "see eye to eye",
+            "back": {
+              "en": "Share the same opinion on a decision or topic.",
+              "vi": "Có cùng quan điểm về một quyết định hoặc chủ đề."
+            },
+            "tag": "idiom"
+          },
+          {
+            "front": "iron out",
+            "back": {
+              "en": "Resolve small remaining problems or glitches.",
+              "vi": "Giải quyết nốt những trục trặc hoặc vướng mắc nhỏ."
+            },
+            "tag": "idiom"
+          },
+          {
+            "front": "phase out",
+            "back": {
+              "en": "Stop using an old tool or rule step by step.",
+              "vi": "Ngừng sử dụng một công cụ hoặc quy định theo từng bước."
+            },
+            "tag": "vocab"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l10-task1-infographics",
+      "num": "10",
+      "tier": 4,
+      "cefr": "C1",
+      "ieltsTarget": "8.0",
+      "skill": "writing",
+      "level": {
+        "en": "IELTS Master",
+        "vi": "Làm chủ IELTS"
+      },
+      "title": {
+        "en": "Write Band 8 Task 1 Chart Reports",
+        "vi": "Viết báo cáo biểu đồ Task 1 chuẩn Band 8"
+      },
+      "summary": {
+        "en": "Structure an objective 4-paragraph report with trend verbs and crisp comparisons.",
+        "vi": "Xây dựng báo cáo khách quan gồm 4 đoạn với động từ xu hướng và so sánh sắc nét."
+      },
+      "efeRef": {
+        "en": "Teachers · 64 Describing an infographic (p.66) · Business 2 · Unit 07 Writing a report (p.32)",
+        "vi": "Teachers · 64 Describing an infographic (tr.66) · Business 2 · Bài 07 Writing a report (tr.32)"
+      },
+      "analogy": {
+        "en": "Treat Task 1 like a weather map. Report the highs, lows, and shifts without adding opinions.",
+        "vi": "Hãy coi Task 1 như bản đồ thời tiết: báo cáo đỉnh, đáy và xu hướng mà không nêu ý kiến riêng."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Paraphrase the chart prompt",
+            "vi": "Diễn giải lại đề bài biểu đồ"
+          },
+          "procedure": {
+            "en": "Rewrite the title with synonyms for chart type, metric, location, and time span.",
+            "vi": "Viết lại tiêu đề bằng từ đồng nghĩa cho loại biểu đồ, chỉ số, nơi chốn và thời gian."
+          },
+          "description": {
+            "en": "Keep the opening to one exact sentence so you stay on schedule.",
+            "vi": "Giữ mở bài đúng một câu súc tích để tiết kiệm thời gian làm bài."
+          },
+          "changed": [
+            "~shows -> illustrates",
+            "+over a ten-year span"
+          ]
+        },
+        {
+          "title": {
+            "en": "Write a number-free overview",
+            "vi": "Viết đoạn tổng quan không chứa số lẻ"
+          },
+          "procedure": {
+            "en": "Summarize the dominant trend and key contrast in two sentences starting with 'Overall,'.",
+            "vi": "Tóm tắt xu hướng chủ đạo và tương phản chính trong hai câu mở bằng 'Overall,'."
+          },
+          "description": {
+            "en": "Save raw percentages for the body paragraphs so the overview stays crisp.",
+            "vi": "Giữ các số phần trăm chi tiết cho hai đoạn thân bài để tổng quan thật rõ."
+          },
+          "changed": [
+            "+Overall, solar tripled...",
+            "+trend before digits"
+          ]
+        },
+        {
+          "title": {
+            "en": "Vary verb and noun trend frames",
+            "vi": "Đa dạng hóa cụm động từ và danh từ xu hướng"
+          },
+          "procedure": {
+            "en": "Alternate verb forms ('rose steadily') with noun forms ('a steady rise').",
+            "vi": "Xen kẽ dạng động từ ('rose steadily') với dạng danh từ ('a steady rise')."
+          },
+          "description": {
+            "en": "Accurate prepositions matter: 'rose by 12%' measures change; 'rose to 48%' gives the endpoint.",
+            "vi": "Giới từ chuẩn rất quan trọng: 'rose by 12%' chỉ mức tăng; 'rose to 48%' chỉ điểm đến."
+          },
+          "changed": [
+            "+rose steadily to 58%",
+            "+experienced a steady rise"
+          ]
+        },
+        {
+          "title": {
+            "en": "Cut every personal opinion",
+            "vi": "Loại bỏ hoàn toàn ý kiến cá nhân"
+          },
+          "warning": {
+            "en": "Never guess causes like 'people liked green energy' unless the chart shows them.",
+            "vi": "Không đoán nguyên nhân ngoài biểu đồ như 'người dân thích năng lượng xanh'."
+          },
+          "procedure": {
+            "en": "Report only visible data points and verify each unit label before finishing.",
+            "vi": "Chỉ tường thuật số liệu hiển thị và kiểm tra lại đơn vị trước khi nộp."
+          },
+          "description": {
+            "en": "Checking dates, units, and totals catches careless Task Achievement deductions.",
+            "vi": "Rà soát năm, đơn vị và tổng số tránh mất điểm đáng tiếc ở Task Achievement."
+          },
+          "changed": [
+            "~I think -> data indicates",
+            "+verify units (%)"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "Between 2015 and 2025, solar electricity share climbed from just 12 percent to 58 percent, nearly a fivefold gain. Growth accelerated sharpest after 2020 when grid storage entered wide service.",
+          "accent": "en-US",
+          "question": {
+            "en": "How much did solar share grow between 2015 and 2025?",
+            "vi": "Tỷ trọng điện mặt trời tăng thêm bao nhiêu từ 2015 đến 2025?"
+          },
+          "options": [
+            "12 percentage points",
+            "34 percentage points",
+            "46 percentage points",
+            "58 percentage points"
+          ],
+          "answerIndex": 2,
+          "hint1": {
+            "en": "Subtract the 2015 figure from the 2025 figure.",
+            "vi": "Lấy số liệu năm 2025 trừ số liệu năm 2015."
+          },
+          "hint2": {
+            "en": "Start at 12 percent and end at 58 percent.",
+            "vi": "Bắt đầu ở 12% và kết thúc ở 58%."
+          },
+          "hint3": {
+            "en": "58 minus 12 equals 46 percentage points.",
+            "vi": "58 trừ 12 bằng 46 điểm phần trăm."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Deliver a 2-sentence spoken overview of the solar energy chart from 2015 to 2025.",
+            "vi": "Nói đoạn tổng quan 2 câu về biểu đồ năng lượng mặt trời từ 2015 đến 2025."
+          },
+          "targetPhrase": "Overall, solar energy rose sharply across the decade, with the steepest climb occurring after 2020.",
+          "keywords": [
+            "overall",
+            "rose",
+            "steepest",
+            "2020"
+          ],
+          "rubricHint": {
+            "en": "Avoid quoting every year inside the overview; emphasize the big trajectory.",
+            "vi": "Tránh đọc từng năm trong phần tổng quan; nhấn mạnh quỹ đạo chính."
+          }
+        },
+        "reading": {
+          "passage": "A municipal report tracked solar generation share every two years from 2015 to 2025. Output edged up from 12 percent in 2015 to 19 percent in 2017, then accelerated to 31 percent by 2019. By 2025, solar accounted for 58 percent of local electricity, far overtaking coal.",
+          "question": {
+            "en": "Solar output rose more slowly between 2015 and 2017 than between 2017 and 2019.",
+            "vi": "Sản lượng điện mặt trời tăng chậm hơn trong giai đoạn 2015–2017 so với 2017–2019."
+          },
+          "type": "TFNG",
+          "options": [
+            "True",
+            "False",
+            "Not Given"
+          ],
+          "answerIndex": 0,
+          "evidenceSentence": "Output edged up from 12 percent in 2015 to 19 percent in 2017, then accelerated to 31 percent by 2019."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 140 to 180 words reporting the solar energy share chart (2015 to 2025).",
+            "vi": "Viết 140 đến 180 từ báo cáo biểu đồ tỷ trọng năng lượng mặt trời (2015 đến 2025)."
+          },
+          "taskType": "Task 1",
+          "minWords": 140,
+          "modelConnectors": [
+            "Overall,",
+            "Specifically,",
+            "Thereafter,",
+            "By the final year,"
+          ],
+          "chartData": [
+            {
+              "label": "2015",
+              "value": 12
+            },
+            {
+              "label": "2017",
+              "value": 19
+            },
+            {
+              "label": "2019",
+              "value": 31
+            },
+            {
+              "label": "2021",
+              "value": 40
+            },
+            {
+              "label": "2023",
+              "value": 49
+            },
+            {
+              "label": "2025",
+              "value": 58
+            }
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Confusing 'increased by 10%' with 'increased to 10%' flips the chart meaning.",
+          "vi": "Nhầm 'increased by 10%' với 'increased to 10%' làm sai hoàn toàn ý biểu đồ."
+        },
+        "chunkTokens": [
+          "Output",
+          "rose steadily",
+          "by 12 points",
+          "to 31%."
+        ],
+        "flashcards": [
+          {
+            "front": "rise by vs rise to",
+            "back": {
+              "en": "'By' states the gap amount; 'to' states the final level reached.",
+              "vi": "'By' nêu mức chênh lệch; 'to' nêu mốc giá trị cuối cùng đạt được."
+            },
+            "tag": "grammar"
+          },
+          {
+            "front": "fivefold",
+            "back": {
+              "en": "Five times as large as the starting amount.",
+              "vi": "Gấp năm lần mức khởi điểm."
+            },
+            "tag": "vocab"
+          },
+          {
+            "front": "20-minute split",
+            "back": {
+              "en": "Spend 2m plan, 15m write, and 3m checking units and prepositions.",
+              "vi": "Dành 2 phút lập dàn ý, 15 phút viết và 3 phút soát đơn vị, giới từ."
+            },
+            "tag": "strategy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l11-reading-tfng-mastery",
+      "num": "11",
+      "tier": 4,
+      "cefr": "C2",
+      "ieltsTarget": "8.5",
+      "skill": "reading",
+      "level": {
+        "en": "IELTS Master",
+        "vi": "Làm chủ IELTS"
+      },
+      "title": {
+        "en": "Solve TFNG and Inference Traps",
+        "vi": "Giải quyết bẫy TFNG và câu hỏi suy luận"
+      },
+      "summary": {
+        "en": "Separate exact contradiction from missing evidence under timed IELTS Reading.",
+        "vi": "Phân biệt rõ mâu thuẫn trực tiếp với thông tin không được nêu dưới áp lực thời gian."
+      },
+      "efeRef": {
+        "en": "Teachers · 51 Marking the correct summary of a text (p.53) · Level 4 Advance · Unit 42 Reporting with passives (p.164)",
+        "vi": "Teachers · 51 Marking the correct summary of a text (tr.53) · Level 4 Advance · Bài 42 Reporting with passives (tr.164)"
+      },
+      "analogy": {
+        "en": "Think like a courtroom judge. 'False' needs proof of guilt; 'Not Given' means no witness spoke.",
+        "vi": "Hãy tư duy như thẩm phán: 'False' cần bằng chứng phủ nhận; 'Not Given' nghĩa là không có nhân chứng."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Flip the statement into a yes/no check",
+            "vi": "Đổi nhận định thành câu hỏi có/không"
+          },
+          "procedure": {
+            "en": "Circle qualifiers like 'all', 'only', 'mainly', or 'always' inside each question.",
+            "vi": "Khoanh tròn từ giới hạn như 'all', 'only', 'mainly' hoặc 'always' trong đề."
+          },
+          "description": {
+            "en": "Extreme qualifiers frequently turn an otherwise accurate claim into 'False'.",
+            "vi": "Từ giới hạn cực đoan thường biến một câu nghe có vẻ đúng thành 'False'."
+          },
+          "changed": [
+            "+circle only / all / never",
+            "+verify qualifiers"
+          ]
+        },
+        {
+          "title": {
+            "en": "Locate the exact evidence sentence",
+            "vi": "Khoanh đúng câu chứa bằng chứng"
+          },
+          "procedure": {
+            "en": "Scan for dates, names, and paraphrased synonyms instead of identical surface words.",
+            "vi": "Quét năm tháng, tên riêng và từ đồng nghĩa thay vì chỉ tìm từ giống hệt."
+          },
+          "description": {
+            "en": "Passive structures like 'It is widely reported that...' often mask attribution.",
+            "vi": "Cấu trúc bị động như 'It is widely reported that...' thường ẩn nguồn khẳng định."
+          },
+          "changed": [
+            "+anchor by names/dates",
+            "+read 1 line above/below"
+          ]
+        },
+        {
+          "title": {
+            "en": "Test contradiction vs silence",
+            "vi": "Phân biệt mâu thuẫn với sự im lặng"
+          },
+          "warning": {
+            "en": "Never mark 'False' just because a detail sounds unlikely or fails to appear.",
+            "vi": "Đừng chọn 'False' chỉ vì chi tiết nghe khó tin hoặc không thấy xuất hiện."
+          },
+          "procedure": {
+            "en": "Write the direct opposite of the claim. Choose 'False' only if the text proves it.",
+            "vi": "Viết ý ngược lại của câu hỏi. Chỉ chọn 'False' khi bài đọc chứng minh ý đó."
+          },
+          "description": {
+            "en": "If the passage stays silent on the comparison or motive, mark 'Not Given'.",
+            "vi": "Nếu bài đọc không nhắc tới phép so sánh hay động cơ đó, chọn 'Not Given'."
+          },
+          "changed": [
+            "+opposite proven -> False",
+            "+silent -> Not Given"
+          ]
+        },
+        {
+          "title": {
+            "en": "Guard your 60-minute clock",
+            "vi": "Giữ kỷ luật đồng hồ 60 phút"
+          },
+          "procedure": {
+            "en": "Spend 90 seconds maximum per sticky item. Flag it and move forward.",
+            "vi": "Dành tối đa 90 giây cho câu khó. Đánh dấu lại rồi chuyển câu tiếp theo."
+          },
+          "description": {
+            "en": "Calm pacing leaves five minutes at the end to review flagged answers cleanly.",
+            "vi": "Nhịp độ bình tĩnh giữ lại năm phút cuối để soát lại các câu đã đánh dấu."
+          },
+          "changed": [
+            "+90s cap per question",
+            "+flag and return"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "It is widely claimed that sleep length alone governs memory retention. Yet laboratory trials indicate that sleep timing and undisturbed deep cycles predict recall far more reliably than total hours.",
+          "accent": "en-GB",
+          "question": {
+            "en": "According to the trials, what predicts recall best?",
+            "vi": "Theo thí nghiệm, yếu tố nào dự đoán khả năng nhớ tốt nhất?"
+          },
+          "options": [
+            "Total hours in bed only",
+            "Morning caffeine timing",
+            "Timing and undisturbed deep cycles",
+            "Reading right after waking"
+          ],
+          "answerIndex": 2,
+          "hint1": {
+            "en": "Listen for the contrast starting with 'Yet'.",
+            "vi": "Chú ý phần phản biện bắt đầu bằng 'Yet'."
+          },
+          "hint2": {
+            "en": "The first sentence states a popular claim, not the finding.",
+            "vi": "Câu đầu nêu quan niệm phổ biến chứ không phải kết quả."
+          },
+          "hint3": {
+            "en": "Deep cycles and sleep timing predict recall more reliably.",
+            "vi": "Chu kỳ ngủ sâu và thời điểm ngủ dự đoán tốt hơn."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Explain the difference between 'False' and 'Not Given' in two crisp sentences.",
+            "vi": "Giải thích sự khác biệt giữa 'False' và 'Not Given' trong hai câu ngắn gọn."
+          },
+          "targetPhrase": "False directly contradicts the passage evidence. Not Given means the author omits that specific claim.",
+          "keywords": [
+            "contradicts",
+            "evidence",
+            "omits",
+            "claim"
+          ],
+          "rubricHint": {
+            "en": "Contrast 'contradicts' with 'omits' to sound precise and examiner-ready.",
+            "vi": "Đối lập rõ 'contradicts' với 'omits' để câu trả lời chính xác."
+          }
+        },
+        "reading": {
+          "passage": "Archivists originally assumed that coastal salt air destroyed every paper map inside the lighthouse store. Surprisingly, linen-backed charts stored inside cedar chests survived intact for over a century. Researchers have not yet compared those chests against metal cabinets used in neighboring harbors.",
+          "question": {
+            "en": "Metal cabinets in neighboring harbors preserved maps better than cedar chests.",
+            "vi": "Tủ kim loại ở các cảng lân cận bảo quản bản đồ tốt hơn rương gỗ tuyết tùng."
+          },
+          "type": "TFNG",
+          "options": [
+            "True",
+            "False",
+            "Not Given"
+          ],
+          "answerIndex": 2,
+          "evidenceSentence": "Researchers have not yet compared those chests against metal cabinets used in neighboring harbors."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 150 to 200 words evaluating whether public archives should digitize all fragile texts.",
+            "vi": "Viết 150 đến 200 từ đánh giá việc kho lưu trữ công có nên số hóa toàn bộ tư liệu quý hay không."
+          },
+          "taskType": "Task 2",
+          "minWords": 150,
+          "modelConnectors": [
+            "It is often argued that",
+            "Nevertheless,",
+            "Most importantly,",
+            "In balance,"
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Over-inferring with outside world knowledge turns 'Not Given' into wrong guesses.",
+          "vi": "Suy diễn bằng kiến thức ngoài bài biến câu 'Not Given' thành đoán sai."
+        },
+        "chunkTokens": [
+          "The author",
+          "never compares",
+          "cedar chests",
+          "with metal."
+        ],
+        "flashcards": [
+          {
+            "front": "False vs Not Given",
+            "back": {
+              "en": "False contradicts stated text; Not Given lacks any direct comparison.",
+              "vi": "False mâu thuẫn với nội dung bài; Not Given thiếu hẳn so sánh trực tiếp."
+            },
+            "tag": "strategy"
+          },
+          {
+            "front": "intact",
+            "back": {
+              "en": "Complete and undamaged after time or stress.",
+              "vi": "Còn nguyên vẹn, không bị hư hại sau thời gian dài."
+            },
+            "tag": "vocab"
+          },
+          {
+            "front": "It is widely claimed that",
+            "back": {
+              "en": "Impersonal passive frame reporting a common belief before rebuttal.",
+              "vi": "Cấu trúc bị động khách quan dẫn quan niệm phổ biến trước khi phản biện."
+            },
+            "tag": "grammar"
+          }
+        ]
+      }
+    },
+    {
+      "id": "l12-speaking-stress-mastery",
+      "num": "12",
+      "tier": 4,
+      "cefr": "C2",
+      "ieltsTarget": "8.5-9.0",
+      "skill": "speaking",
+      "level": {
+        "en": "IELTS Master",
+        "vi": "Làm chủ IELTS"
+      },
+      "title": {
+        "en": "Command Emphasis and Part 3 Nuance",
+        "vi": "Làm chủ trọng âm nhấn mạnh và sắc thái Part 3"
+      },
+      "summary": {
+        "en": "Use cleft sentences, contrastive stress, and hedging for Band 8.5+ Speaking.",
+        "vi": "Dùng câu chẻ, trọng âm đối lập và rào đón lập luận cho Speaking Band 8.5+."
+      },
+      "efeRef": {
+        "en": "Teachers · 68 Emphasizing the correct word (p.70) · Level 4 Advance · Unit 44 Adding emphasis (p.172)",
+        "vi": "Teachers · 68 Emphasizing the correct word (tr.70) · Level 4 Advance · Bài 44 Adding emphasis (tr.172)"
+      },
+      "analogy": {
+        "en": "Sentence stress is a stage spotlight. Point it at the one word that changes the meaning.",
+        "vi": "Trọng âm câu giống như đèn sân khấu chiếu thẳng vào từ làm thay đổi ý nghĩa."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Spotlight key meaning with stress",
+            "vi": "Chiếu đèn vào từ khóa bằng trọng âm"
+          },
+          "procedure": {
+            "en": "Raise pitch and volume slightly on the word that contrasts your opponent's idea.",
+            "vi": "Tăng nhẹ cao độ và âm lượng ở từ đối lập với ý kiến trước đó."
+          },
+          "description": {
+            "en": "'We need BETTER feedback, not MORE homework' clarifies meaning without extra words.",
+            "vi": "'We need BETTER feedback, not MORE homework' làm rõ ý mà không tốn thêm từ."
+          },
+          "changed": [
+            "+BETTER vs MORE",
+            "+pitch + length"
+          ]
+        },
+        {
+          "title": {
+            "en": "Frame opinions with cleft sentences",
+            "vi": "Đóng khung quan điểm bằng câu chẻ"
+          },
+          "procedure": {
+            "en": "Start answers with 'What matters most is...' to buy thinking time cleanly.",
+            "vi": "Mở câu trả lời bằng 'What matters most is...' để tạo nhịp suy nghĩ tự nhiên."
+          },
+          "description": {
+            "en": "Cleft frames focus listener attention while displaying clear C2 grammar range.",
+            "vi": "Câu chẻ tập trung sự chú ý và thể hiện khả năng ngữ pháp C2 tự nhiên."
+          },
+          "changed": [
+            "+What matters most is...",
+            "+It is X that drives..."
+          ]
+        },
+        {
+          "title": {
+            "en": "Pause at thought-group edges",
+            "vi": "Ngắt hơi ở ranh giới cụm ý"
+          },
+          "warning": {
+            "en": "Do not rush fast to sound fluent; hurried speech drops final consonants.",
+            "vi": "Đừng nói quá nhanh để tỏ ra trôi chảy; nói vội sẽ rớt phụ âm cuối."
+          },
+          "procedure": {
+            "en": "Speak in 4-to-7-word chunks and take a silent half-second pause between clauses.",
+            "vi": "Nói theo cụm 4 đến 7 từ và ngắt im lặng nửa giây giữa các mệnh đề."
+          },
+          "description": {
+            "en": "Controlled pausing replaces fillers like 'um' and boosts pronunciation clarity.",
+            "vi": "Ngắt hơi chủ động thay thế từ đệm 'um' và tăng độ rõ của phát âm."
+          },
+          "changed": [
+            "+4-7 word chunks",
+            "~um/uh -> silent pause"
+          ]
+        },
+        {
+          "title": {
+            "en": "Close with a scoped takeaway",
+            "vi": "Khép lại bằng nhận định có phạm vi rõ"
+          },
+          "procedure": {
+            "en": "End Part 3 answers by naming who benefits and under what exact condition.",
+            "vi": "Kết thúc câu Part 3 bằng cách nêu rõ ai hưởng lợi và trong điều kiện nào."
+          },
+          "description": {
+            "en": "Precision beats slogans: scoped answers signal Band 9 analytical depth.",
+            "vi": "Chính xác vượt trội khẩu hiệu: câu trả lời có phạm vi thể hiện chiều sâu Band 9."
+          },
+          "changed": [
+            "+under those conditions",
+            "+analytical close"
+          ]
+        }
+      ],
+      "exercise": {
+        "listening": {
+          "script": "What actually shifts test scores is not longer study hours. It is focused feedback on recurring mistakes. Under busy schedules, even twenty deliberate minutes each evening outperform two distracted hours.",
+          "accent": "en-US",
+          "question": {
+            "en": "What does the speaker say raises test scores most?",
+            "vi": "Theo người nói, điều gì giúp cải thiện điểm thi nhất?"
+          },
+          "options": [
+            "Longer late-night sessions",
+            "Focused feedback on recurring mistakes",
+            "Memorizing full essay scripts",
+            "Skipping evening reviews"
+          ],
+          "answerIndex": 1,
+          "hint1": {
+            "en": "Listen for the cleft pattern 'It is...'",
+            "vi": "Nghe cấu trúc câu chẻ 'It is...'"
+          },
+          "hint2": {
+            "en": "She rejects longer study hours first.",
+            "vi": "Cô ấy bác bỏ việc học dài giờ trước."
+          },
+          "hint3": {
+            "en": "Focused feedback on recurring mistakes shifts scores.",
+            "vi": "Phản hồi tập trung vào lỗi lặp lại giúp tăng điểm."
+          }
+        },
+        "speaking": {
+          "prompt": {
+            "en": "Answer: Should universities remain free? Use a 'What matters most is...' cleft opening.",
+            "vi": "Trả lời: Đại học có nên miễn học phí? Mở đầu bằng câu chẻ 'What matters most is...'."
+          },
+          "targetPhrase": "What matters most is equal access, though targeted grants often outperform blanket subsidies.",
+          "keywords": [
+            "matters",
+            "access",
+            "targeted",
+            "grants"
+          ],
+          "rubricHint": {
+            "en": "Pause briefly before 'though' and stress 'targeted' against 'blanket'.",
+            "vi": "Ngắt ngắn trước 'though' và nhấn đối lập 'targeted' với 'blanket'."
+          }
+        },
+        "reading": {
+          "passage": "While tuition-free university models widen initial enrollment, economists caution that low-income students still drop out when housing remains unaffordable. Targeted living stipends close that completion gap far more directly than universal fee waivers alone.",
+          "question": {
+            "en": "According to economists, what directly helps low-income students finish degrees?",
+            "vi": "Theo các nhà kinh tế, điều gì giúp sinh viên thu nhập thấp hoàn thành bậc học?"
+          },
+          "type": "MCQ",
+          "options": [
+            "Universal fee waivers alone",
+            "Targeted living stipends",
+            "Longer summer breaks",
+            "Stricter attendance fines"
+          ],
+          "answerIndex": 1,
+          "evidenceSentence": "Targeted living stipends close that completion gap far more directly than universal fee waivers alone."
+        },
+        "writing": {
+          "prompt": {
+            "en": "Write 150 to 220 words on universal free tuition versus targeted student grants.",
+            "vi": "Viết 150 đến 220 từ về miễn học phí toàn bộ so với học bổng mục tiêu cho sinh viên."
+          },
+          "taskType": "Task 2",
+          "minWords": 150,
+          "modelConnectors": [
+            "What matters most is",
+            "By contrast,",
+            "To that end,",
+            "Ultimately,"
+          ]
+        }
+      },
+      "lhtl": {
+        "trap": {
+          "en": "Speaking fast without pausing hurts pronunciation clarity more than slow calm speech.",
+          "vi": "Nói nhanh không ngắt nghỉ làm giảm điểm phát âm hơn nhiều so với nói chậm rãi rõ ràng."
+        },
+        "chunkTokens": [
+          "What matters",
+          "most is",
+          "focused feedback",
+          "daily."
+        ],
+        "flashcards": [
+          {
+            "front": "What matters most is...",
+            "back": {
+              "en": "Wh-cleft opener that focuses attention and adds calm thinking time.",
+              "vi": "Câu chẻ wh- giúp nhấn mạnh ý chính và tạo nhịp suy nghĩ bình tĩnh."
+            },
+            "tag": "grammar"
+          },
+          {
+            "front": "stipend",
+            "back": {
+              "en": "Regular fixed allowance paid to support living costs while studying.",
+              "vi": "Khoản trợ cấp sinh hoạt định kỳ hỗ trợ người học."
+            },
+            "tag": "vocab"
+          },
+          {
+            "front": "Contrastive stress",
+            "back": {
+              "en": "Lift pitch on the single word opposing an alternative idea.",
+              "vi": "Nâng cao độ ở từ duy nhất đối lập với ý kiến còn lại."
+            },
+            "tag": "strategy"
+          }
+        ]
+      }
+    }
+  ]
+}

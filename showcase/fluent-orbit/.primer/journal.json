@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "topic": "Fluent Orbit — English Novice to IELTS Master",
+  "brief": "4-skill IELTS + PARA AI Notebook + Learning How to Learn + Duolingo mascot grounded in 21 English for Everyone books",
+  "effort": "overdrive",
+  "max_passes": 16,
+  "passes_used": 0,
+  "best_pass": 0,
+  "consecutive_discards": 0,
+  "ralph_retries": 0,
+  "phase": "done",
+  "next_step": "Delivered and verified across all 5 gates.",
+  "latest_metrics": {},
+  "recent_passes": [],
+  "signoff": {
+    "play": "All 5 views verified in Chrome (4-Skill Lab, 21-Book Roadmap, PARA Notebook, LHTL Coach, AI Tutor + /grill-me) with 0 console errors",
+    "replay": "SQLite WASM + IndexedDB deferred hydration, Undo Ctrl+Z, .md/.db export-import, live Ollama gemma4:31b-cloud + offline fallback",
+    "presentation": "DESIGN.md 2387ch 9/9 AA, 4 CSS blocks + 18 SVGs verified, Orbi mascot + 5 diagrams, mobile 390x844 0 overflow",
+    "challenge": "12 bilingual Novice->IELTS Master lessons grounded in 21 English for Everyone books (5136p, 1390 units), 36 SM-2 cards, Active Recall lock",
+    "health": "LH median-of-3: 95/100/100/100/75 (LCP 1.8s, FCP 1.5s, TBT 218ms, CLS 0.005); 9/9 unit tests; 362/362 STE 0 err; 0 leaked secrets"
+  },
+  "updated_at": "2026-12-21T18:49:44Z"
+}

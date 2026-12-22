@@ -1,0 +1,20 @@
+# Fluent Orbit
+
+> Bilingual (EN/VI) interactive English learning workbench from Pre-A1 Novice to C1-C2 IELTS Master across Listening, Speaking, Reading, and Writing, backed by 21 *English for Everyone* books, PARA Method Markdown notes, *Learning How to Learn* SM-2 tools, client-side SQLite WASM, and local-first Ollama AI tutoring (`gemma4:31b-cloud`).
+
+## App Views
+
+- [4-Skill IELTS Lab](./): Interactive Listening (TTS + active recall lock), Speaking (shadowing + word diff), Reading (TFNG/MCQ + evidence highlight), and Writing (Task 1 charts / Task 2 essays + offline Band 0-9 estimator).
+- [21-Book Roadmap](./): Complete 5-tier CEFR/IELTS roadmap across 21 *English for Everyone* books (5,136 pages, 1,390 units).
+- [PARA Markdown Notebook](./): Local SQLite-backed Markdown vault organized into `projects`, `areas`, `resources`, and `archives` with AI Auto-Sort and `.md`/`.db` export/import.
+- [Learn How to Learn Coach](./): 25/5 Focused/Diffuse Pomodoro timer, SM-2 spaced-repetition flip deck, Chunking builder, Interleaving drill, and Illusion-of-Competence meter.
+
+## Documentation
+
+- [Design System](./DESIGN.md): 9-section visual spec (light/dark tokens, WCAG AA contrast, typography, motion bounds).
+- [Architecture Decision Record](./docs/adr-001-architecture.md): Zero-cost `$0/month` survival stack and Tier 1/2 graduation triggers.
+- [Manifest](./manifest.webmanifest): PWA install metadata.
+
+## Optional
+
+- [Ollama Cloud Allowlisted Proxy](./api/ollama-cloud/): Same-origin BYOK proxy permitting only `/api/tags`, `/api/chat`, `/api/generate`, `/v1/models`, and `/v1/chat/completions` with `Cache-Control: no-store`.

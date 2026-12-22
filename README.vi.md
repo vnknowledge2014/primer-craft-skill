@@ -72,10 +72,11 @@ primer install --skills-dir skills --targets agents,claude,codex --project-dir /
 
 ---
 
-## Hai Dự Án Minh Họa Đã Xây Bằng `primer-craft`
+## Ba Dự Án Minh Họa Đã Xây Bằng `primer-craft`
 
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Lab học cơ chế đồng hồ cơ 4 Hz (Lineage C Hybrid: SVG chuỗi năng lượng + 3D cutaway lazy-load + máy đo Timegrapher + 4 bài thực hành, Undo, Hint 3 tầng, Juice, WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Sách & Lab tương tác song ngữ EN/VI **19 chương** về PureScript + Lập trình hàm + Functional DDD (76 SVG tĩnh ưu tiên, 25 thuật ngữ, 3 Boss Arenas, Lighthouse `100/100/100/100`).
+- **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Ứng dụng học tiếng Anh Novice→IELTS Master 4 kỹ năng dựa trên **21 sách *English for Everyone*** (`5,136` trang, `1,390` unit thật): Listening/Speaking/Reading/Writing, Sổ tay Markdown **PARA Method** có AI (`sql.js` WASM + IndexedDB), buồng lái ***Learning How to Learn*** (Focused/Diffuse, SM-2, Chunking, Interleaving), mascot Orbi kiểu Duolingo, kết nối Ollama local `gemma4:31b-cloud` + dự phòng offline, Lighthouse `95/100/100/100/75`, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).
 
 ---
 
@@ -89,8 +90,11 @@ primer eval --skills-dir skills
 primer check-design showcase/horology-lab/DESIGN.md
 primer check-design showcase/typerail-lab/DESIGN.md
 primer lint-ste showcase/typerail-lab/src/content/lessons.json
+primer check-design showcase/fluent-orbit/DESIGN.md
+primer lint-ste showcase/fluent-orbit/src/content/lessons.json
 primer verify-svg showcase/horology-lab/dist/index.html
 primer verify-svg showcase/typerail-lab/dist/index.html
+primer verify-svg showcase/fluent-orbit/src/styles/tokens.css
 ```
 
 ## Giấy phép
