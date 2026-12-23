@@ -14,6 +14,8 @@ Primer Craft v3.0 turns any book, PDF, technical concept, or idea into an intera
 - **Single-Command `/primer` + Smart `/grill-me`**: Non-technical users only invoke `/primer <idea>`. `primer plan` scans the workspace first, skips interviews when context is clear, and asks **1 decision-splitting question per turn** (max 3–4, recommended default first) only when architecture-changing gaps exist.
 - **BMAD v7 × OpenSpec Auto-Analysis (Invisible to Users)**: Behind `/primer <prompt>`, `primer spec` auto-detects `brownfield` vs `greenfield`, routes **Fast-Lane** (`skip_specs: true`) vs **Full-Depth** (`proposal`, delta `specs/`, `design`, `tasks`), tags TEA `P0–P3` risk tiers, runs 3-dimension verification (`PASS | CONCERNS | WAIVED | FAIL`), logs warnings to `.primer/deferred.jsonl`, and merges deltas into living specs on archive.
 - **BMAD-Inspired Discipline (No Bloat)**: Signal-based routing, `.primer/rules.md` customization without forking, **Flash-Strict** (1 skill/step max) vs **Frontier** (up to 2 skills/step) execution rails, and bounded **RALPH retry (`max 3` → `halt`)** via `primer loop retry`.
+- **Khan Academy Mastery Pedagogy**: 5-beat atomic arc (`Intuition -> Worked -> Faded -> Guided -> Interleaved Mastery`), `Attempted -> Familiar -> Proficient -> Mastered`, prerequisite DAG + "Patch the Gap" detours, Khanmigo 3-turn Socratic AI guardrail (never blurt answers on turn 1), and warm growth-mindset feedback.
+- **Friendly Treehouse Campus UI (`teamtreehouse.com` Inspired)**: Optional welcoming theme (`Quicksand` + `Work Sans`, Leaf Green `#157a3d`/`#34d399` WCAG AA `>= 5.15:1`, topic-coded Track cap cards with stage progress dots, and tactile `2px` bottom-lip buttons) alongside Archival Paper & Dark Blueprint.
 - **Local-First AI Tutor (`$0` Creator API Cost)**: Distilled from `learn-rs` and `nixus-survival`—Ollama Local (`:cloud` tags on static hosts), allowlisted 5-path BYOK `/api/ollama-cloud` edge proxy, mandatory 100% offline fallback, `<untrusted>` prompt-injection firewall, L0/L1/L2 SQLite disclosure, and runtime `/grill-me` AG-UI roadmap interviews.
 - **`$0/month` Survival Stack**: Tier 0 static hosting (Cloudflare Pages / GitHub Pages / Vercel Hobby), client-side SQLite WASM (`sql.js` + IndexedDB + `.db` export/import), chunked `<= 16 MiB` WASM sandboxes cached via Cache API, zero-egress SVG/procedural 3D/WebAudio, and explicit graduation triggers before spending `$1`.
 - **One Pure Core → Five Shells**: Web/PWA (`$0` default), Chat-Lite single-file HTML (`packs/primer-chat-pack.md`, `< 2,500` tokens), Desktop (**Tauri v2** Rust ~5 MB, no Ollama CORS), Mobile (PWA-first → Capacitor/Tauri v2), and Smart TV **10-foot UI** (D-pad spatial nav for Android TV / LG webOS / Samsung Tizen; honest **Flutter** branch for Apple TV `tvOS`).
@@ -79,7 +81,6 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Mechanical 4 Hz watch primer (Lineage C Hybrid: 2D energy chain + lazy 3D cutaway + Witschi-style Timegrapher + 4 Bench Cases, Undo, 3-tier Hints, Juice, adaptive WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Bilingual EN/VI PureScript + FP + Functional DDD **19-chapter interactive Book & Lab** (76 static-first SVGs, 25 glossary terms, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Novice→IELTS Master 4-Skill English workbench grounded in **21 *English for Everyone* books** (`5,136` pages, `1,390` TOC units): Listening/Speaking/Reading/Writing labs, PARA Method AI Markdown notebook (`sql.js` WASM + IndexedDB), *Learning How to Learn* cockpit (Focused/Diffuse, SM-2, Chunking, Interleaving), Orbi mascot, live local Ollama `gemma4:31b-cloud` + offline fallback, Lighthouse `95/100/100/100/75`, and [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).
-- **[`showcase/cutline-lab/`](showcase/cutline-lab/)** — **v2.0 Standalone Clean-Room Web NLE (MIT, 0 desktop apps)** built with `primer-craft v3.1.0`: real media import + OPFS vault, lazy **WebGL2 shader compositor** (5 LUTs, 5 transitions, chroma key), **WebAudio** voice isolation/ducking, **hardware WebCodecs H.264 MP4 export** (`mp4-muxer`, verified `930 KB · avc1.42001f`) with `MediaRecorder` WebM fallback, strictly lazy local **Whisper STT & ONNX WebGPU cutout**, and direct **`gemma4:31b-cloud` Vision (`preview_frame`) + 16-tool editing** (`1362 ms`, 1-Undo batches). Verified `7/7` unit tests, `0` console errors, `390×844` mobile `overflow: false`, Lighthouse **`A11y 100 / BP 100 / SEO 100 / Agentic 75 / LCP 0.8 s / CLS 0.051`** (`Perf 91` on Pass 2; Pass 3 idle `73` under host CPU cache-timeout warning), OpenSpec brownfield `REMOVED` (`bridge/`) + `ADDED` living specs archived cleanly, and [`SKILL_EVALUATION_REPORT.md`](showcase/cutline-lab/SKILL_EVALUATION_REPORT.md).
 
 ---
 
@@ -95,12 +96,9 @@ primer check-design showcase/typerail-lab/DESIGN.md
 primer lint-ste showcase/typerail-lab/src/content/lessons.json
 primer check-design showcase/fluent-orbit/DESIGN.md
 primer lint-ste showcase/fluent-orbit/src/content/lessons.json
-primer check-design showcase/cutline-lab/DESIGN.md
-primer lint-ste showcase/cutline-lab/src/content/lessons.json
 primer verify-svg showcase/horology-lab/dist/index.html
 primer verify-svg showcase/typerail-lab/dist/index.html
 primer verify-svg showcase/fluent-orbit/src/styles/tokens.css
-primer verify-svg showcase/cutline-lab/src/styles/tokens.css
 ```
 
 ## License

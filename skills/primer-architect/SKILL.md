@@ -1,49 +1,35 @@
 ---
 name: primer-architect
-description: Constraint-first architecture, visual lineage, and curriculum advisor for interactive visual learning primers. Decides 2D SVG vs 3D procedural vs Hybrid, compares 2-3 viable web stacks without bias, designs a single-source state model, and drafts a Proposed ADR. Use when planning a new primer app or choosing its stack and curriculum shape.
+description: Constraint-first architecture, Khan-style prerequisite DAG, visual lineage, and stack advisor for interactive primers. Decides 2D vs 3D vs Hybrid, compares 2-3 stacks without bias, isolates pure state, and drafts a Proposed ADR.
 ---
 
-# Primer Architect — Curriculum & Stack Decision Advisor
+# Primer Architect — Curriculum & Stack Advisor
 
-Choose the simplest architecture that delivers Dilum-level clarity without over-engineering or default-stack bias. Adapted from `tech-me` and empirically grounded in `dilum.dev/primers`.
+Pick the simplest architecture that delivers clarity with zero "Swiss cheese" curriculum gaps. Adapted from `tech-me`, Khan Academy mastery design, and `dilum.dev/primers`.
 
 ## Prerequisites
 
-- A clear topic or learning goal (plus optional audience, language, or offline constraints).
-- Read access to `references/lineage-decision-matrix.md` and `references/state-machine-contract.md`.
-- Optional project folder if inspecting an existing repo before recommending changes.
+- Clear topic or learning goal (plus optional audience, language, or offline constraints).
+- Read `references/lineage-decision-matrix.md` and `references/state-machine-contract.md`.
 
 ## Usage
 
-### Step 1: Orient on Constraints and Modes
+### Step 1: Orient on Constraints
 
-Pick a mode before advising:
-- **Default mode**: Ask **one** high-impact, decision-changing question per turn (include a 2-path preview like "if offline single-file -> Path A; if multi-lesson 3D -> Path B"). Stop asking once unknowns cannot flip the architecture.
-- **Quick mode**: Ask **0** questions. Adopt minimal reversible defaults, record assumptions, and label unmeasured numbers `estimate — not measured`.
+- **Default**: Ask **1** decision-changing question/turn (2-path preview). Stop when unknowns cannot flip architecture.
+- **Quick**: Ask **0** questions; pick minimal reversible defaults and tag estimates `estimate — not measured`.
 
-### Step 2: Select Visual Lineage (2D, 3D, or Hybrid)
+### Step 2: Select Visual Lineage & Prerequisite DAG
 
-Open `references/lineage-decision-matrix.md`. Match the domain:
-- Abstract logic, algorithms, protocols, crypto, finance -> **Lineage A (2D Editorial/Isometric SVG)**.
-- Physical mechanisms, circuits, hardware, anatomy -> **Lineage C (Hybrid: lazy 3D cutaway + synced 2D schematic)**.
-- Pure spatial exploration or assembly -> **Lineage B (3D procedural workbench)**.
+Match domain (`references/lineage-decision-matrix.md`): Abstract logic/protocols -> **Lineage A (2D SVG)**; Mechanisms/hardware -> **Lineage C (Hybrid 3D + 2D)**; Spatial assembly -> **Lineage B (3D)**. Organize curriculum into **4–7 min** atomic units declaring `prerequisites[]` + `trackId` so learners can patch missing gaps cleanly (Khan mastery order).
 
 ### Step 3: Compare 2–3 Viable Web Stacks
 
-Evaluate complete options (architecture + build + deploy) against hard constraints:
-- Option 1: Single-file static HTML + inline SVG (zero build, best for 1-lesson 2D explainers).
-- Option 2: Vite + Vanilla ESM + lazy `import('three')` (tiny initial JS, zero framework overhead).
-- Option 3: Vite + React/Preact + SVG/Three (worth it only for 20+ stateful lessons or shared component library).
+Compare complete options against hard constraints: (1) Single-file HTML + SVG, (2) Vite + Vanilla ESM + lazy `import('three')`, (3) Vite + React/Preact (>20 stateful lessons). Run bias check: *Would this win if familiarity were equal?*
 
-Run the bias check: *Would this stack still win if familiarity were held equal?* Never quote unmeasured KB or ms figures without marking them `estimate — not measured`.
+### Step 4: Isolate Pure Core & Draft ADR
 
-### Step 4: Design the Single-Source State Model
-
-Copy `references/state-machine-contract.md`. Keep domain math, faults, and challenge checks in `src/model/<topic>Model.js` with **zero DOM/Three.js imports**. Expose pure `applyAction(state, action)` behind `ActionIntent` (`NEXT`/`PREV`/`ADJUST_UP`/`ADJUST_DOWN`/`CONFIRM`/`UNDO`/`HINT`/`RESET`) for Undo and multi-platform shells (`primer-platforms`). Persist via versioned `localStorage` or SQLite WASM (`primer-zero-cost`).
-
-### Step 5: Draft the ADR & Init Persistent Journal
-
-Use `assets/adr-template.md` for `docs/adr-001-architecture.md` (`Status: Proposed`), add `$0` triggers (`primer-zero-cost`), and run `primer loop init . --topic "<name>" --effort arcade --brief "<goal>"`.
+Copy `references/state-machine-contract.md`. Keep domain math, mastery states, and `prerequisites[]` inside `src/model/<topic>Model.js` (0 DOM/Three imports) behind `ActionIntent` (`NEXT`/`PREV`/`ADJUST_UP`/`ADJUST_DOWN`/`CONFIRM`/`UNDO`/`HINT`/`RESET`). Draft `docs/adr-001-architecture.md` (`Status: Proposed`) with `$0` triggers, then run `primer loop init . --topic "<name>" --effort arcade --brief "<goal>"`.
 
 ## Error Handling
 

@@ -14,6 +14,8 @@ Primer Craft v3.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ t
 - **Một lệnh `/primer` + `/grill-me` thông minh**: Người dùng non-tech chỉ gõ `/primer <ý tưởng>`. `primer plan` tự quét thư mục hiện tại trước, bỏ qua phỏng vấn nếu ý tưởng đã rõ, và chỉ hỏi **1 câu mỗi lượt** (tối đa 3–4 câu, ngôn ngữ đời thường, luôn đặt phương án **(Khuyên dùng)** lên đầu) khi thực sự thiếu nhánh làm đổi kiến trúc.
 - **Phân tích tự động BMAD v7 × OpenSpec (ẩn hoàn toàn dưới `/primer <prompt>`)**: `primer spec` tự nhận diện `brownfield` vs `greenfield`, phân luồng **Fast-Lane** (`skip_specs: true`) vs **Full-Depth** (`proposal`, delta `specs/`, `design`, `tasks`), gán mức rủi ro TEA `P0–P3`, xác minh 3 chiều (`PASS | CONCERNS | WAIVED | FAIL`), lưu cảnh báo vào `.primer/deferred.jsonl`, và gộp delta vào spec sống khi archive.
 - **Kỷ luật quy trình học từ `/bmad` (không copy phần rườm rà)**: Bảng tín hiệu định tuyến, tùy biến dự án qua `.primer/rules.md` không cần fork, 2 chế độ **Flash-Strict** (tối đa 1 skill/bước) & **Frontier** (tối đa 2 skill/bước), và vòng lặp sửa lỗi có chặn trần **RALPH (`max 3` → `HALT`)** qua `primer loop retry`.
+- **Triết lý bài giảng Khan Academy Mastery**: Chu trình nguyên tử 5 nhịp (`Intuition -> Worked -> Faded -> Guided -> Interleaved Mastery`), 4 cấp độ (`Attempted -> Familiar -> Proficient -> Mastered`), đồ thị tiên quyết + lối rẽ **"Patch the Gap"**, gia sư Socratic 3 lượt kiểu Khanmigo (không lộ đáp án ở lượt 1) và văn phong growth mindset ấm áp.
+- **Giao diện gần gũi, vui nhộn kiểu Team Treehouse (`teamtreehouse.com`)**: Archetype thứ 6 (`Quicksand` + `Work Sans`, xanh lá Leaf Green `#157a3d`/`#34d399` đạt chuẩn WCAG AA `>= 5.15:1`, thẻ Track bo góc có dải màu chủ đề + chấm tiến độ từng chặng + nút bấm nổi `2px` xúc giác) song hành cùng Archival Paper & Dark Blueprint.
 - **Gia sư AI chạy cục bộ (`$0` tiền API cho chủ dự án)**: Đúc kết trực tiếp từ `learn-rs` & `nixus-survival` — Ollama Local (dùng được cả model `:cloud` trên GitHub Pages tĩnh), edge proxy BYOK `/api/ollama-cloud` allowlist đúng 5 path, **bắt buộc dự phòng offline 100%**, tường lửa chống prompt injection `<untrusted>`, truy xuất SQLite 3 tầng L0/L1/L2, và `/grill-me` runtime bằng thẻ chọn nhanh (AG-UI interrupt).
 - **Kiến trúc sống sót `$0/tháng` (Zero-Cost Survival)**: Tầng 0 chạy hoàn toàn trên Cloudflare Pages / GitHub Pages / Vercel Hobby + **SQLite WASM (`sql.js`) + IndexedDB** (kèm xuất/nhập `.db` 1-click) + chia chunk WASM `<= 16 MiB` lưu Cache API + SVG/3D thủ tục/WebAudio (0 egress) và chỉ mở rộng lên Tầng 1/2 khi đạt ngưỡng đo lường rõ ràng.
 - **Một lõi thuần (`ActionIntent`) → 5 nền tảng**: Web/PWA (`$0` mặc định), Chat-Lite 1 file HTML ([`packs/primer-chat-pack.md`](packs/primer-chat-pack.md), `< 2,500` token), Desktop (**Tauri v2** Rust ~5 MB, gọi Ollama trực tiếp không vướng CORS), Mobile (PWA trước → Capacitor/Tauri v2), và Smart TV **10-foot UI** (điều hướng D-pad cho Android TV / LG webOS / Samsung Tizen; rẽ nhánh trung thực sang **Flutter** nếu cần Apple TV `tvOS` vì tvOS không có `WKWebView`).
@@ -75,12 +77,11 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 
 ---
 
-## Bốn Dự Án Minh Họa Đã Xây Bằng `primer-craft`
+## Ba Dự Án Minh Họa Đã Xây Bằng `primer-craft`
 
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Lab học cơ chế đồng hồ cơ 4 Hz (Lineage C Hybrid: SVG chuỗi năng lượng + 3D cutaway lazy-load + máy đo Timegrapher + 4 bài thực hành, Undo, Hint 3 tầng, Juice, WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Sách & Lab tương tác song ngữ EN/VI **19 chương** về PureScript + Lập trình hàm + Functional DDD (76 SVG tĩnh ưu tiên, 25 thuật ngữ, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Ứng dụng học tiếng Anh Novice→IELTS Master 4 kỹ năng dựa trên **21 sách *English for Everyone*** (`5,136` trang, `1,390` unit thật): Listening/Speaking/Reading/Writing, Sổ tay Markdown **PARA Method** có AI (`sql.js` WASM + IndexedDB), buồng lái ***Learning How to Learn*** (Focused/Diffuse, SM-2, Chunking, Interleaving), mascot Orbi kiểu Duolingo, kết nối Ollama local `gemma4:31b-cloud` + dự phòng offline, Lighthouse `95/100/100/100/75`, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).
-- **[`showcase/cutline-lab/`](showcase/cutline-lab/)** — **v2.0 Web NLE độc lập (clean-room MIT, 0 app desktop)** xây bằng `primer-craft v3.1.0`: nhập media thật + kho **OPFS**, **WebGL2 shader** nạp lười (5 LUT, 5 transition, chroma key), **WebAudio** lọc giọng/ducking, **xuất MP4 H.264 thật qua WebCodecs** (`mp4-muxer`, đã xuất thật `930 KB · avc1.42001f`) kèm dự phòng WebM, **Whisper STT & ONNX WebGPU tách nền** nạp lười, và **`gemma4:31b-cloud` Vision (`preview_frame`) + 16 tool chỉnh sửa trực tiếp** (`1362 ms`, 1 Undo). Đã pass `7/7` unit test, `0` lỗi console, mobile `390×844` `overflow: false`, Lighthouse **`A11y 100 / BP 100 / SEO 100 / Agentic 75 / LCP 0.8 s / CLS 0.051`** (`Perf 91` ở Pass 2; Pass 3 idle `73` kèm cảnh báo nghẽn CPU host), OpenSpec `REMOVED` (`bridge/`) + `ADDED` đã archive sạch, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/cutline-lab/SKILL_EVALUATION_REPORT.md).
 
 ---
 
@@ -96,12 +97,9 @@ primer check-design showcase/typerail-lab/DESIGN.md
 primer lint-ste showcase/typerail-lab/src/content/lessons.json
 primer check-design showcase/fluent-orbit/DESIGN.md
 primer lint-ste showcase/fluent-orbit/src/content/lessons.json
-primer check-design showcase/cutline-lab/DESIGN.md
-primer lint-ste showcase/cutline-lab/src/content/lessons.json
 primer verify-svg showcase/horology-lab/dist/index.html
 primer verify-svg showcase/typerail-lab/dist/index.html
 primer verify-svg showcase/fluent-orbit/src/styles/tokens.css
-primer verify-svg showcase/cutline-lab/src/styles/tokens.css
 ```
 
 ## Giấy phép

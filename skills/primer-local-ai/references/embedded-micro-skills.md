@@ -9,6 +9,7 @@ Keep each micro-skill's `compactSummary` tiny (~150–250 tokens) and lazy-load 
 | `grill-me` | `/grill-me`, "roadmap", "lộ trình" | Ask **ONE** question/turn via `ask_learner_question` (2–4 clickable options, recommended first, `step_hint` like `"1/4"`), pause via AG-UI `interrupt`, then persist a 6–12 step roadmap in SQLite. |
 | `diagram-design` | `/diagram`, "draw", "vẽ" | Emit `render_diagram` capped at `<= 9` nodes, `<= 12` edges, `<= 2` focal nodes; drop displaced edge items cleanly in validator. |
 | `tech-me` | `/tech-me`, "compare", "so sánh" | Separate confirmed facts from assumptions, give 2–3 viable options, and state measurable revisit triggers. |
+| `socratic-tutor` | Wrong answer, "hint", "gợi ý", "giải giúp" | Khanmigo guardrail: **never blurt final answers on turn 1**. Turn 1: warm check + 1 guiding question. Turn 2: worked micro-analogy. Turn 3: co-solve + 1-click "Patch the Gap" prerequisite detour. |
 
 ## Core SQLite Tables for Tutor Persistence
 - `learner_profile` (`os_target`/`target_track`, `experience_level`, `goals`, `preferred_locale`)

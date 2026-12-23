@@ -38,7 +38,7 @@ One sentence naming domain, mood, and primary visual metaphor.
 - Don't: neon glow, blanket mono prose, toy sliders, blurred shadows.
 ```
 
-## 2. Five Ready-to-Use Primer Archetypes
+## 2. Six Ready-to-Use Primer Archetypes
 
 | Archetype (Inspired By) | Light Canvas / Ink / Accent | Dark Canvas / Ink / Accent | Best Domains |
 |---|---|---|---|
@@ -47,5 +47,6 @@ One sentence naming domain, mood, and primary visual metaphor.
 | **Watchmaker / Hardware** (custom) | `#f6f1e6` / `#1e222b` / `#b83b1d` | `#101624` / `#edf1f7` / `#f08a59` | Horology, engines, electronics, robotics |
 | **Systems & Financial Clarity** (`stripe`) | `#f6f9fc` / `#0d253d` / `#4434d4` | `#0b1220` / `#eef2f8` / `#8f88ff` | Economics, math, order books, algorithms |
 | **Playful Modular Studio** (`figma`) | `#f7f5f2` / `#1a1a1a` / `#c93b1a` | `#18191e` / `#f2f2f2` / `#ff7a59` | Music theory, food science, creative coding |
+| **Friendly Treehouse Campus** (`teamtreehouse.com`) | `#f7faf8` / `#1e293b` / `#157a3d` | `#16202a` / `#eef4f8` / `#34d399` | Beginner tracks, coding, languages, K-12, mastery hubs (`Quicksand` + `Work Sans`) |
 
 *(All accents above are darkened/lightened variants to hold >= 4.5:1 contrast against their canvas; always verify with `primer check-design`.)*

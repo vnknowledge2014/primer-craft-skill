@@ -145,3 +145,22 @@ Distilled into `primer-craft` behind **one single front door (`/primer <prompt>`
    - `bmad-method-sample-data` (★2): expanded `31`-case greenfield/brownfield/regression routing benchmark.
    - `bmad-module-game-dev-studio` (★306), `bmad-module-creative-intelligence-suite` (★214), `bmad-method-ui` (★31), `bmad-module-template` (★18), `bmad-animotion` (★14), `bmad-manticore` (★9): pedagogy/play loop, structured ideation, compact status snapshot, modular skill layout, programmatic motion, and loud-fail verification.
    - Archived/meta repos skipped cleanly: `bmad-builder` (replaced by Toolsmith), `bmad-method-wds-expansion` (merged into BMAD v7 UX), and `.github`.
+
+---
+
+## Khan Academy Mastery Pedagogy × Team Treehouse Friendly Campus UI (2026-12-23)
+
+### 1. Khan Academy Instructional Design Distillation
+- **No "Swiss Cheese" Gaps**: Fix mastery (`100%` target), let time vary. Declare `prerequisites[]` per atomic `4–7 min` unit; after 2 consecutive misses on a dependent check, offer a 1-click **"Patch the Gap"** detour straight to the missing prerequisite.
+- **4-State Mastery Ladder**: `Attempted -> Familiar -> Proficient -> Mastered` (unlocking `Mastered` strictly through **interleaved** checks mixing current + 1–2 prior skills, never by clicking `Next`).
+- **5-Beat Atomic Lesson Arc**: `Intuition First -> Worked Example -> Faded Example (~70% solved) -> Guided Practice -> Interleaved Mastery Challenge`.
+- **Khanmigo Socratic AI Guardrail (`socratic-tutor`)**: Never blurt the final answer on turn 1. Turn 1: warm check + 1 guiding question; Turn 2: worked micro-analogy; Turn 3: co-solve + prerequisite detour.
+- **Growth-Mindset Micro-Copy**: Replace `"Wrong! / Failed! / Obviously"` with encouraging, specific nudges (`"Not quite yet — check..."` / `"Gần đúng rồi — thử kiểm tra..."`).
+
+### 2. Team Treehouse (`teamtreehouse.com`) Live Design Signals (Verified 2026-12-23)
+- **Live extracted fonts**: `Quicksand` (variable `300..700`, rounded friendly display headings) + `Work Sans` (clean readable body) paired with `JetBrains Mono` strictly for code/telemetry.
+- **WCAG 2.1 AA-Adapted Color Palette** (`>= 5.15:1` verified):
+  - *Light Friendly Campus*: canvas `#f7faf8`, surface `#ffffff`, sunk `#ebf2ee`, ink `#1e293b` (`13.92:1`), ink-2 `#475569` (`7.21:1`), Leaf Green `#157a3d` (`5.15:1`; `#fff` on `#157a3d` `5.41:1`).
+  - *Dark Evening Slate*: canvas `#16202a`, surface `#1e2b38`, sunk `#0f1720`, ink `#eef4f8` (`14.86:1`), ink-2 `#b8c7d6` (`9.56:1`), Leaf Green `#34d399` (`8.57:1`).
+  - *Topic-Coded Track Caps* (1 hue/card cap): Leaf Green (`#157a3d`/`#34d399`), Ocean Blue (`#0b6699`/`#56b4e9`), Violet (`#6a42a3`/`#c09cf5`), Coral Berry (`#b42b58`/`#ff82ab`), Marigold Amber (`#8c4f00`/`#ffd247`).
+- **Component Patterns**: Rounded `12–16px` Track cards with `6–8px` solid topic top strip, stage progress dots (`● ● ◐ ○ ○`), duration pill (`5 min`), tactile `2px` darker bottom-lip primary buttons, and calm milestone celebrations tied only to real `Mastered` states.

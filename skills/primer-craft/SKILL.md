@@ -45,14 +45,14 @@ Run `check-design`, `lint-ste`, `verify-svg`, `audit`, browser QA, then `primer 
 | Intent | Load Max 1–2 Skills |
 |---|---|
 | Auto delta specs, TEA verify, deferred ledger, archive | `primer-spec` |
-| Topic, lineage, Pure Core, `ActionIntent`, ADR | `primer-architect` |
+| Topic, lineage, Khan prerequisite DAG, `ActionIntent`, ADR | `primer-architect` |
 | `$0/mo` host, SQLite WASM, `<=16 MiB` chunks | `primer-zero-cost` |
 | Ollama local, BYOK proxy, `<untrusted>`, runtime `/grill-me` | `primer-local-ai` |
 | Web/PWA, Chat-Lite, Tauri v2, Mobile, TV / tvOS Flutter | `primer-platforms` |
-| `DESIGN.md` (`<=2,400 chars`) & craft tokens | `primer-design-md` + `primer-taste` |
+| `DESIGN.md` (6 archetypes incl. Treehouse) & tokens | `primer-design-md` + `primer-taste` |
 | 2D accessible SVGs / lazy 3D cutaways | `primer-diagrams` / `primer-sim-3d` |
-| Play loop, Undo, 3-tier Hints, Juice, WebAudio | `primer-play` |
-| EN/VI STE100 copy, print book build | `primer-copy-ste` |
+| Khan 5-beat mastery arc, Undo, Socratic hints, WebAudio | `primer-play` |
+| EN/VI STE100 + growth-mindset copy, print book | `primer-copy-ste` |
 | Rust gates, Lighthouse median-of-3, playtest QA | `primer-verify` |
 
 ## Error Handling

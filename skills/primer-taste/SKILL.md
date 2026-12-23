@@ -1,37 +1,37 @@
 ---
 name: primer-taste
-description: Art direction, archival paper and dark blueprint CSS tokens, typography hierarchy, tactile flat workbench layout, 14-point visual craft rubric, and responsive 1440px/390px inspection for interactive learning primers. Use when styling, critiquing, or fixing generic AI-looking primer UIs.
+description: Art direction, Friendly Treehouse Campus (teamtreehouse.com inspired), archival paper and dark blueprint CSS tokens, typography hierarchy, tactile Track cards, 14-point visual craft rubric, and 1440px/390px inspection. Use when styling or fixing primer UIs.
 ---
 
-# Primer Taste — Visual Craft & Workbench Direction
+# Primer Taste — Visual Craft & Friendly Campus Direction
 
-Give every primer an unmistakable, calm engineering-manual aesthetic—never dark neon SaaS slop or generic card grids. Synthesized from `taste-skill` and the visual DNA of all 11 `dilum.dev/primers` apps.
+Give every primer an inviting, calm aesthetic—never dark neon SaaS slop. Supports **Archival Paper**, **Dark Blueprint**, and **Friendly Treehouse Campus** (`teamtreehouse.com` inspired).
 
 ## Prerequisites
 
-- A chosen topic and lineage (`2D`, `3D`, or `Hybrid`) from `primer-architect`.
-- Access to `references/workbench-tokens.md` and `references/craft-checklist.json`.
-- Headless browser preview available for desktop (`1440x900`) and mobile (`390x844`) inspection.
+- Topic and lineage (`2D`, `3D`, or `Hybrid`) from `primer-architect`.
+- Read `references/treehouse-playful-ui.md`, `references/workbench-tokens.md`, and `references/craft-checklist.json`.
+- Headless browser preview for desktop (`1440x900`) and mobile (`390x844`) inspection.
 
 ## Usage
 
-### Step 1: Anchor to `DESIGN.md` & Pick Focal Accent
+### Step 1: Anchor to `DESIGN.md` & Pick Theme Archetype
 
-Check for project-root `DESIGN.md` first (authored via `primer-design-md`, `<= 2,400 chars`). Otherwise read `references/workbench-tokens.md`. Match the ground to the subject:
-- **Archival Warm Paper** (`#f6f1e6`): mechanical, electronics, algorithms, systems, survival, science.
-- **Dark Blueprint** (`#101624`): network packets, wireframes, low-level telemetry, night mode toggle.
+Check `DESIGN.md` first (`<= 2,400 chars`). Otherwise match the audience:
+- **Friendly Treehouse Campus** (`#f7faf8` / `#157a3d` Leaf Green; dark `#16202a` / `#34d399`): beginner tracks, coding, languages, K-12, mastery hubs (`references/treehouse-playful-ui.md`).
+- **Archival Warm Paper** (`#f6f1e6` / `#b83b1d`): mechanical, science, reference books.
+- **Dark Blueprint** (`#101624` / `#f08a59`): packets, telemetry, shaders, night mode.
 
-Pick **one** focal accent color (`#b83b1d` terracotta/ruby, `#1d5a42` forest, or `#205295` steel blue) darkened to pass WCAG AA `4.5:1` as text. Use it on at most 1–2 active focal elements per view.
+Keep **one** focal accent darkened for WCAG AA `>= 4.5:1` (at most 1–2 active elements/view). For Treehouse **Track cards**, use 1 topic color per card top cap (`6–8px` bar).
 
 ### Step 2: Enforce Typography Hierarchy
 
-- Condensed display font (`Barlow Condensed` or `Oswald`) for titles and panel headers.
-- Clean geometric sans (`Barlow` or `Inter`) for prose, buttons, and lesson labels.
-- Monospace (`JetBrains Mono`) **strictly** for telemetry numbers (`tabular-nums`), gear ratios, ms timings, code, hex dumps, and keycaps.
+- Friendly rounded (`Quicksand 600–700`) + readable body (`Work Sans`) for Treehouse Campus; OR condensed (`Barlow Condensed`) + `Barlow`/`Inter` for Archival/Blueprint.
+- Monospace (`JetBrains Mono`) **strictly** for telemetry (`tabular-nums`), code, timings, and keycaps.
 
-### Step 3: Build Flat Tactile Workbench Chrome
+### Step 3: Build Flat Tactile Workbench or Track Cards
 
-Use tonal surface steps (`--paper`, `--paper-raised`, `--paper-sunk`) and crisp `1–1.5px` ink borders (`6–12px` radius). Skip blurred drop shadows, glassmorphism overload, and neon glow. Domain-texture the stage subtly (isometric dots, faint PCB traces, topo contours, or cutting-mat grid).
+Use tonal surface steps (`--paper`, `--paper-raised`, `--paper-sunk`) and `1px` borders. In Campus mode, give Track cards `12–16px` radius, `6–8px` topic top strip, stage progress dots (`● ◐ ○`), duration pill (`5 min`), and `2px` tactile bottom-lip primary buttons. Skip heavy blurred shadows and neon glow.
 
 ### Step 4: Audit With the 14-Point Craft Checklist
 

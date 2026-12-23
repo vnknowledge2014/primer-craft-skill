@@ -26,9 +26,9 @@ Ask **ONE question per turn** (max 3–4 total), plain everyday language, recomm
 - If the platform is Apple TV (`tvOS`), output honest Flutter guidance instead of fake WebView code.
 
 ## Step 3 — SOTA Design, Diagram & Play Rules
-- **Palette & Typography**: Calm archival light (`#f8f7f3` canvas, `#161b26` ink, `#0f4c81` accent) + dark toggle (`#0d1320` canvas, `#eef2f8` ink, `#6db3f8` accent). Every text token `>= 4.5:1` WCAG AA contrast. `1px` hairline borders, flat tonal steps, zero neon glows. Mono font ONLY for code/numbers/keycaps.
+- **Palette & Typography**: Choose Archival Light (`#f8f7f3` / `#161b26` / `#0f4c81`), Dark Toggle (`#0d1320` / `#eef2f8` / `#6db3f8`), OR **Friendly Treehouse Campus** (`#f7faf8` / `#1e293b` / `#157a3d` Leaf Green light; `#16202a` / `#eef4f8` / `#34d399` dark; `Quicksand` + `Work Sans`, rounded Track cap cards with stage progress dots & `2px` bottom-lip buttons). Every text token `>= 4.5:1` WCAG AA contrast. Mono font ONLY for code/numbers/keycaps.
 - **Accessible SVG**: `role="img"`, `<title id="...">` FIRST child before `<defs>`, `<desc id="...">`, `aria-labelledby="t d"`. Orthogonal `<path>` elbows (no diagonal connector `<line>`). Zero overlapping nodes.
-- **Playful Pedagogy ("học mà chơi")**: 4-step teaching curve (Safe -> Break/Fault -> Diagnose -> Solve). Include Undo, 3-tier Hints, optional muted WebAudio feedback, and motion gated behind `prefers-reduced-motion: no-preference`.
+- **Khan Mastery & Playful Pedagogy**: 5-beat atomic arc (`Intuition -> Worked Example -> Faded Example -> Guided Practice -> Interleaved Mastery`), 4 states (`Attempted -> Familiar -> Proficient -> Mastered`), prerequisite "Patch the Gap" links, Undo, 3-tier Socratic hints (never blurt answers on turn 1), growth-mindset tone, optional muted WebAudio, and `prefers-reduced-motion` gating.
 - **80% ASD-STE100 Copy**: Active voice, present tense. Procedures `<= 20 words/sentence`, explanations `<= 25 words/sentence`. Zero AI slop (`delve`, `seamless`, `leverage`, `powerful`, `cutting-edge`, `paradigm`, `unlock` except literal mechanical/lock terms).
 
 ## Step 4 — Chat-Lite Single-File HTML Output Contract

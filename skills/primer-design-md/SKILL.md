@@ -11,13 +11,14 @@ Drop one tight `DESIGN.md` at the root of every primer project so any coding age
 
 - Rust CLI `primer` on `PATH` (`primer check-design DESIGN.md`).
 - Topic and tone selected via `primer-architect`.
-- Read `references/design-md-schema.md` for the 9-section template and 5 primer archetypes.
+- Read `references/design-md-schema.md` for the 9-section template and 6 primer archetypes.
 
 ## Usage
 
 ### Step 1: Pick One Archetype From `references/design-md-schema.md`
 
 Choose the closest match instead of inventing random colors:
+- **Friendly Treehouse Campus** (`teamtreehouse.com` inspired: soft `#f7faf8` canvas, Leaf Green `#157a3d`, `Quicksand` + `Work Sans`, topic-coded Track cap cards)
 - **Archival Research Lab** (warm ivory paper, quiet editorial ink, ruby/oat pills)
 - **Precision Dark Telemetry** (deep navy canvas, `1px` hairlines, one sharp accent)
 - **Watchmaker / Hardware Instrument** (cream drafting mat, brass + ruby, tabular mono)

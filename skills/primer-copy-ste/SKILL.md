@@ -29,10 +29,11 @@ Pick one approved term per part and never swap synonyms (`mainspring`, not alter
 
 In Fault Labs or electrical/mechanical steps, write **Warning** / **Caution** lines *before* the step that triggers risk, naming the hazard and the safe recovery move.
 
-### Step 4: Write Action-First Buttons & Diff Pills
+### Step 4: Growth-Mindset Tone, Action Buttons & Diff Pills
 
-- Buttons: `2–4` words, verb + object (`Wind spring`, `Reset view`, `Run check`). Every label must make sense alone.
-- `What changed` pills: short literal diffs (`+Escape wheel`, `~Torque: 840 uN.m`, `-Lock`).
+- **Khan-style coaching**: Warm, specific feedback (*"Not quite yet — check arrow 2"*, never *"Wrong!"*, *"Obviously"*, or *"Trivial"*).
+- Buttons: `2–4` words, verb + object (`Wind spring`, `Reset view`, `Run check`).
+- `What changed` pills: literal diffs (`+Escape wheel`, `~Torque: 840 uN.m`, `-Lock`).
 
 ### Step 5: Lint Automatically
 

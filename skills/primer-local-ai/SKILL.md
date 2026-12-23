@@ -33,13 +33,14 @@ Never put a creator-paid API key in client bundles or proxy env vars by default:
   - `get_lesson_detail{lesson_id, budget_tokens}` (L2 lesson steps)
 - Wrap untrusted tool payloads (shell output, search hits, profile text) in `<untrusted source="...">...</untrusted>` with closing-tag escaping and `trimToTokenBudget()`.
 
-### Step 3: Embed 5 Core Micro-Skills + Runtime `/grill-me`
+### Step 3: Embed 6 Micro-Skills + Socratic Guardrail
 
-Load compact micro-skill summaries on demand (see `references/embedded-micro-skills.md`):
-- `site-curriculum`: never fabricate IDs/URLs; verify via `get_sitemap` / `search_knowledge`.
+Load compact summaries on demand (`references/embedded-micro-skills.md`):
+- `site-curriculum`: verify IDs via `get_sitemap`/`search_knowledge`; never fabricate.
 - `ste100-clarity`: 80% ASD-STE100 (`<=20w` proc, `<=25w` desc, 1 analogy, 0 filler).
-- `grill-me`: AG-UI `interrupt` (`ask_learner_question`, 1 question/turn) saving a SQLite roadmap.
-- `diagram-design`: `render_diagram` SVG capped at 9 nodes, 12 edges, 2 focal nodes.
+- `socratic-tutor`: Khanmigo 3-turn rule—never blurt answers on turn 1; ask 1 guiding question, then micro-analogy, then co-solve + prerequisite detour.
+- `grill-me`: AG-UI `interrupt` (`ask_learner_question`, 1 Q/turn) saving SQLite roadmap.
+- `diagram-design`: `render_diagram` SVG (`<=9` nodes, `<=12` edges, `<=2` focal).
 - `tech-me`: explicit options, trade-offs, and revisit triggers.
 
 ### Step 4: Optional Loopback System-1 Router (`GapClient`)
