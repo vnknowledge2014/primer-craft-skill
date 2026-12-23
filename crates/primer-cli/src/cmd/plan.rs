@@ -85,6 +85,10 @@ fn detect_intent(lower: &str) -> &'static str {
         &[
             "tạo mới",
             "tạo web",
+            "tạo ứng dụng",
+            "xây dựng ứng dụng",
+            "xây dựng web",
+            "ứng dụng mới",
             "tạo desktop",
             "tạo mobile",
             "tạo app",
@@ -98,7 +102,9 @@ fn detect_intent(lower: &str) -> &'static str {
             "dạy ",
             "make a ",
             "build a ",
+            "build an app",
             "create a ",
+            "create an app",
             "to learn",
         ],
     ) {
@@ -122,6 +128,10 @@ fn detect_intent(lower: &str) -> &'static str {
         &[
             "tạo mới",
             "tạo web",
+            "tạo ứng dụng",
+            "xây dựng ứng dụng",
+            "xây dựng web",
+            "ứng dụng mới",
             "tạo desktop",
             "tạo mobile",
             "tạo app",
@@ -134,7 +144,9 @@ fn detect_intent(lower: &str) -> &'static str {
             "dạy ",
             "make a ",
             "build a ",
+            "build an app",
             "create a ",
+            "create an app",
             "to learn",
         ],
     ) {

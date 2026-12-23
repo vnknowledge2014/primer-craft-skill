@@ -1,0 +1,16 @@
+{
+  "name": "Cutline Lab — Concat & Gemma4 Video Editing Primer",
+  "short_name": "Cutline Lab",
+  "description": "Bilingual EN/VI interactive Concat video-editing primer with MCP JSON-RPC simulator and Ollama gemma4:31b-cloud AI Director.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e6",
+  "theme_color": "#b83b1d",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

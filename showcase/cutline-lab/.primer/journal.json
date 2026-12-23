@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "topic": "Cutline Lab — Concat + Gemma4 Video Editing",
+  "brief": "Bilingual EN/VI interactive Concat video-editing primer with real MCP/JSON-RPC timeline sim, Gemma4 31B AI Director, SQLite WASM persistence, and zero-dep Rust local bridge",
+  "effort": "arcade",
+  "max_passes": 8,
+  "passes_used": 0,
+  "best_pass": 0,
+  "consecutive_discards": 0,
+  "ralph_retries": 0,
+  "phase": "done",
+  "next_step": "Delivered and verified across all 5 gates.",
+  "latest_metrics": {},
+  "recent_passes": [],
+  "signoff": {
+    "play": "PASS: Split B, Trim Dead Air Q, J-Cut, Keyframe curve, 16:9/9:16 safe zone, Cmd+K, live Ollama gemma4:31b-cloud (930ms)",
+    "replay": "PASS: 2-level Undo verified, 4 Cut Bench cases with 1-3 star SQLite WASM persistence (28 KB saved)",
+    "presentation": "PASS: Light Desk & Dark Suite (WCAG AA >=5.69:1), 4/4 orthogonal SVGs, zero overlap at 1440px and 390px CDP",
+    "challenge": "PASS: Case 1 solved (Cut Passed! 2/3 stars after 1 hint), Cases 1-4 unit-tested in core.test.mjs (5/5)",
+    "health": "PASS: LH Perf 91 final / 93 peak, A11y 100, BP 100, SEO 100, Agentic 75, LCP 1.4s, CLS 0, 0 console errors"
+  },
+  "updated_at": "2026-12-23T13:39:05Z"
+}

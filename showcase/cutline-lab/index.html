@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-juice="on">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cutline Lab — Concat Video Editing &amp; Gemma4 31B AI Director</title>
+    <meta
+      name="description"
+      content="Bilingual EN/VI interactive video-editing primer built on Concat's real timeline model, MCP/JSON-RPC 2.0 API, SQLite WASM notes, and local-first Ollama gemma4:31b-cloud AI direction at $0/month."
+    />
+    <meta name="theme-color" content="#b83b1d" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">Cutline Lab</h1>
+          <p class="brand-sub" id="brand-sub">Concat Video Editing · MCP · Gemma4 31B</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="db-pill" id="db-pill" aria-live="polite">SQLite: init</span>
+        <button class="btn-chip" id="btn-lang" type="button" title="Toggle language EN / VI">VI</button>
+        <button class="btn-chip" id="btn-theme" type="button" title="Toggle light or dark color theme">Dark</button>
+        <button class="btn-chip" id="btn-audio" type="button" aria-pressed="false" title="Toggle WebAudio sound">Audio: Off</button>
+        <button class="btn-chip" id="btn-juice" type="button" aria-pressed="true" title="Toggle motion juice">Juice: On</button>
+        <button class="btn-chip" id="btn-cmd" type="button" title="Open quick jump palette">⌘K</button>
+      </div>
+    </header>
+
+    <nav class="lesson-strip" id="lesson-strip" aria-label="Lessons"></nav>
+
+    <main id="app" class="workbench">
+      <section class="stage-col" aria-label="Interactive editing workbench">
+        <div class="panel monitor-panel" id="monitor-panel">
+          <div class="panel-head">
+            <h2 class="panel-title" id="monitor-heading">Frame Monitor</h2>
+            <div class="telemetry-strip" id="telemetry-strip"></div>
+          </div>
+          <div class="monitor-wrap" id="monitor-wrap">
+            <div class="boot-preview" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:20px;text-align:center;">
+              <strong>1920 × 1080 · 60 fps</strong> — Interactive multi-track timeline loading…
+            </div>
+          </div>
+          <div class="transport-bar" id="transport-bar"></div>
+        </div>
+
+        <div class="panel timeline-panel" id="timeline-panel">
+          <div class="panel-head">
+            <h2 class="panel-title" id="timeline-heading">Multi-Track Timeline (V2 · V1 · A1 · A2)</h2>
+            <span class="mono-pill" id="tc-readout">00:01.20</span>
+          </div>
+          <div class="timeline-wrap" id="timeline-wrap"></div>
+          <div class="shortcut-row" id="shortcut-row" aria-label="Concat keyboard shortcuts"></div>
+        </div>
+
+        <div class="panel contextual-visual" id="contextual-visual"></div>
+      </section>
+
+      <aside class="inspector-col" aria-label="Lesson guide, controls, and AI Director">
+        <section class="panel lesson-panel" id="lesson-panel"></section>
+        <section class="panel controls-panel" id="controls-panel"></section>
+        <section class="panel ai-panel" id="ai-panel"></section>
+        <section class="panel export-panel" id="export-panel"></section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Cutline Lab · Built with <strong>primer-craft v3.1.0</strong> (OpenSpec × BMAD v7) · $0/mo static survival stack</span>
+      <span class="mono-muted">No accounts · No watermarks · Zero hardcoded keys</span>
+    </footer>
+
+    <dialog class="cmd-dialog" id="cmd-dialog" aria-labelledby="cmd-dialog-title">
+      <div class="cmd-head">
+        <h2 id="cmd-dialog-title">Quick Jump (⌘K)</h2>
+        <button class="btn-chip" id="cmd-close" type="button">Esc</button>
+      </div>
+      <div class="cmd-list" id="cmd-list"></div>
+    </dialog>
+
+    <noscript>
+      <section style="padding:24px;max-width:780px;margin:0 auto;font-family:system-ui,sans-serif;line-height:1.6;">
+        <h2>Cutline Lab Syllabus</h2>
+        <p>Enable JavaScript for the interactive Concat timeline simulator, SQLite WASM notes, and Ollama gemma4:31b-cloud AI Director.</p>
+        <ol>
+          <li>Timeline &amp; Non-Destructive Cuts (Split B, Trim Q/W, Ripple Delete, Magnetic Snap N)</li>
+          <li>Multi-Track J-Cut &amp; L-Cut (V2 B-roll, V1 Main, A1 Voice, A2 Music Ducking)</li>
+          <li>Normalized Keyframes &amp; Speed (0.0–1.0 clip fraction, easing, preservePitch)</li>
+          <li>Word-Timed Captions &amp; 16:9 / 9:16 Safe Zones</li>
+          <li>Concat MCP, TCP JSON-RPC &amp; Gemma4 31B AI Director</li>
+          <li>Cut Bench — 4 Escalating Editing Challenges</li>
+        </ol>
+      </section>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="icon-title">
+  <title id="icon-title">Cutline Lab icon</title>
+  <rect width="64" height="64" rx="14" fill="#101624"/>
+  <rect x="10" y="18" width="44" height="10" rx="4" fill="#1f4f8a"/>
+  <rect x="10" y="34" width="24" height="12" rx="4" fill="#5cd6a0"/>
+  <rect x="38" y="34" width="16" height="12" rx="4" fill="#f2be5c"/>
+  <rect x="31" y="10" width="4" height="44" rx="2" fill="#f08a59"/>
+</svg>

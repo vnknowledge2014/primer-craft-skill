@@ -50,7 +50,7 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 | `primer audit` | Chạy Google Lighthouse N lần trên Chrome headless và lấy median Performance bằng Rust thuần |
 | `primer book` | Biên dịch JSON song ngữ `en`/`vi` thành `BOOK.<lang>.md` + bản in `book-<lang>.html` |
 | `primer pack-chat` | Đóng gói Chat-Ready Pack `< 2,500 token` (`packs/primer-chat-pack.md`) |
-| `primer eval` | Kiểm định 13 skill (**0 script ngoài Rust**, **0 link chết**), **31 test định tuyến**, và **11 bài thử đột biến (mutation probes)** |
+| `primer eval` | Kiểm định 13 skill (**0 script ngoài Rust**, **0 link chết**), **32 test định tuyến**, và **11 bài thử đột biến (mutation probes)** |
 | `primer install` | Cài/đồng bộ sạch 13 skill sang `omni`, `agents`, `claude`, `codex`, `cursor`, `copilot`, `qwen` |
 
 ---
@@ -75,11 +75,12 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 
 ---
 
-## Ba Dự Án Minh Họa Đã Xây Bằng `primer-craft`
+## Bốn Dự Án Minh Họa Đã Xây Bằng `primer-craft`
 
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Lab học cơ chế đồng hồ cơ 4 Hz (Lineage C Hybrid: SVG chuỗi năng lượng + 3D cutaway lazy-load + máy đo Timegrapher + 4 bài thực hành, Undo, Hint 3 tầng, Juice, WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Sách & Lab tương tác song ngữ EN/VI **19 chương** về PureScript + Lập trình hàm + Functional DDD (76 SVG tĩnh ưu tiên, 25 thuật ngữ, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Ứng dụng học tiếng Anh Novice→IELTS Master 4 kỹ năng dựa trên **21 sách *English for Everyone*** (`5,136` trang, `1,390` unit thật): Listening/Speaking/Reading/Writing, Sổ tay Markdown **PARA Method** có AI (`sql.js` WASM + IndexedDB), buồng lái ***Learning How to Learn*** (Focused/Diffuse, SM-2, Chunking, Interleaving), mascot Orbi kiểu Duolingo, kết nối Ollama local `gemma4:31b-cloud` + dự phòng offline, Lighthouse `95/100/100/100/75`, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).
+- **[`showcase/cutline-lab/`](showcase/cutline-lab/)** — Lab tương tác song ngữ EN/VI học dựng video **Concat** (`jub0t/Concat` `project.json v1` + nhật ký JSON-RPC 2.0 + timeline SVG 4 rãnh + màn hình safe-zone 16:9/9:16 + đường cong keyframe + 4 bài Bàn Dựng): Đạo diễn AI Ollama **`gemma4:31b-cloud`** chạy trực tiếp (`930 ms`, `think: false`, tường lửa `<untrusted>`, dự phòng offline), cầu nối TCP Rust thuần `std` tùy chọn (`bridge/`, `127.0.0.1:7421` → `:7420`), lưu `sql.js` WASM, Lighthouse **`91/100/100/100/75`** (`LCP 1.4 s`, `CLS 0`, Pass 3 đạt Perf `93`), OpenSpec đã archive sạch, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/cutline-lab/SKILL_EVALUATION_REPORT.md).
 
 ---
 
@@ -95,9 +96,12 @@ primer check-design showcase/typerail-lab/DESIGN.md
 primer lint-ste showcase/typerail-lab/src/content/lessons.json
 primer check-design showcase/fluent-orbit/DESIGN.md
 primer lint-ste showcase/fluent-orbit/src/content/lessons.json
+primer check-design showcase/cutline-lab/DESIGN.md
+primer lint-ste showcase/cutline-lab/src/content/lessons.json
 primer verify-svg showcase/horology-lab/dist/index.html
 primer verify-svg showcase/typerail-lab/dist/index.html
 primer verify-svg showcase/fluent-orbit/src/styles/tokens.css
+primer verify-svg showcase/cutline-lab/src/styles/tokens.css
 ```
 
 ## Giấy phép

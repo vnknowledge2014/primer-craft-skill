@@ -49,7 +49,7 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 | `primer audit` | Headless Chrome Lighthouse N-run median aggregator in pure Rust (zero Bash/`jq`/Node helper) |
 | `primer book` | Compiles bilingual JSON (`en`/`vi`) into `BOOK.<lang>.md` + print-ready `book-<lang>.html` |
 | `primer pack-chat` | Compiles `< 2,500t` Chat-Ready Pack (`packs/primer-chat-pack.md`) |
-| `primer eval` | Audits all 13 skills (**0 non-Rust scripts**, **0 broken file refs**), **31 routing tests**, and **11 planted-defect mutation probes** |
+| `primer eval` | Audits all 13 skills (**0 non-Rust scripts**, **0 broken file refs**), **32 routing tests**, and **11 planted-defect mutation probes** |
 | `primer install` | Syncs `skills/primer-*` cleanly to `omni`, `agents`, `claude`, `codex`, `cursor`, `copilot`, `qwen` |
 
 ---
@@ -79,6 +79,7 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Mechanical 4 Hz watch primer (Lineage C Hybrid: 2D energy chain + lazy 3D cutaway + Witschi-style Timegrapher + 4 Bench Cases, Undo, 3-tier Hints, Juice, adaptive WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Bilingual EN/VI PureScript + FP + Functional DDD **19-chapter interactive Book & Lab** (76 static-first SVGs, 25 glossary terms, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Novice→IELTS Master 4-Skill English workbench grounded in **21 *English for Everyone* books** (`5,136` pages, `1,390` TOC units): Listening/Speaking/Reading/Writing labs, PARA Method AI Markdown notebook (`sql.js` WASM + IndexedDB), *Learning How to Learn* cockpit (Focused/Diffuse, SM-2, Chunking, Interleaving), Orbi mascot, live local Ollama `gemma4:31b-cloud` + offline fallback, Lighthouse `95/100/100/100/75`, and [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).
+- **[`showcase/cutline-lab/`](showcase/cutline-lab/)** — Bilingual EN/VI interactive **Concat** video-editing primer (`jub0t/Concat` `version: 1` project JSON + JSON-RPC 2.0 command log + 4-lane SVG timeline + 16:9/9:16 safe-zone frame monitor + keyframe easing + 4 Cut Bench cases): live local Ollama **`gemma4:31b-cloud`** AI Director (`930 ms`, `think: false`, `<untrusted>` firewall, offline fallback), optional pure-`std` Rust local TCP bridge (`bridge/`, `127.0.0.1:7421` → `:7420`), `sql.js` WASM persistence, Lighthouse **`91/100/100/100/75`** (`LCP 1.4 s`, `CLS 0`, Peak Pass 3 Perf `93`), OpenSpec living specs archived cleanly, and [`SKILL_EVALUATION_REPORT.md`](showcase/cutline-lab/SKILL_EVALUATION_REPORT.md).
 
 ---
 
@@ -94,9 +95,12 @@ primer check-design showcase/typerail-lab/DESIGN.md
 primer lint-ste showcase/typerail-lab/src/content/lessons.json
 primer check-design showcase/fluent-orbit/DESIGN.md
 primer lint-ste showcase/fluent-orbit/src/content/lessons.json
+primer check-design showcase/cutline-lab/DESIGN.md
+primer lint-ste showcase/cutline-lab/src/content/lessons.json
 primer verify-svg showcase/horology-lab/dist/index.html
 primer verify-svg showcase/typerail-lab/dist/index.html
 primer verify-svg showcase/fluent-orbit/src/styles/tokens.css
+primer verify-svg showcase/cutline-lab/src/styles/tokens.css
 ```
 
 ## License

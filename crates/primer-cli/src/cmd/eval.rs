@@ -448,6 +448,19 @@ fn routing_cases() -> Vec<RouteCase> {
             expect_track: Some("full-depth"),
             expect_risk: Some("P2"),
         },
+        RouteCase {
+            prompt: "tạo ứng dụng web học tập tương tác trực quan về dựng video bằng Concat app nối với gemma4:31b-cloud trên Ollama local/cloud song ngữ",
+            tier: "frontier",
+            mode: "agent",
+            quick: true,
+            expect_intent: "new_project",
+            expect_grill: false,
+            expect_skill: "primer-spec",
+            expect_tvos_warn: false,
+            expect_lang: Some("bilingual"),
+            expect_track: Some("full-depth"),
+            expect_risk: None,
+        },
     ]
 }
 
