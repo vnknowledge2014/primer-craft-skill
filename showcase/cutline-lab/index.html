@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cutline Lab — Concat Video Editing &amp; Gemma4 31B AI Director</title>
+    <title>Cutline Lab v2.0 — Standalone Web Video Editor &amp; Gemma4 31B Vision</title>
     <meta
       name="description"
-      content="Bilingual EN/VI interactive video-editing primer built on Concat's real timeline model, MCP/JSON-RPC 2.0 API, SQLite WASM notes, and local-first Ollama gemma4:31b-cloud AI direction at $0/month."
+      content="Standalone $0/month in-browser video editor with WebCodecs MP4 export, WebGL2 color shaders and transitions, OPFS media storage, lazy local Whisper STT & ONNX cutout, and direct Gemma4 31B Vision editing."
     />
-    <meta name="theme-color" content="#b83b1d" />
+    <meta name="theme-color" content="#9e2f14" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,8 +31,8 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
-          <h1 class="brand-title">Cutline Lab</h1>
-          <p class="brand-sub" id="brand-sub">Concat Video Editing · MCP · Gemma4 31B</p>
+          <h1 class="brand-title">Cutline Lab v2.0</h1>
+          <p class="brand-sub" id="brand-sub">Standalone Web NLE · WebCodecs MP4 · Gemma4 31B Vision</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -48,16 +48,18 @@
     <nav class="lesson-strip" id="lesson-strip" aria-label="Lessons"></nav>
 
     <main id="app" class="workbench">
-      <section class="stage-col" aria-label="Interactive editing workbench">
+      <section class="stage-col" aria-label="Interactive WebGL2 video editing studio">
         <div class="panel monitor-panel" id="monitor-panel">
           <div class="panel-head">
-            <h2 class="panel-title" id="monitor-heading">Frame Monitor</h2>
+            <h2 class="panel-title" id="monitor-heading">Live Video Monitor</h2>
             <div class="telemetry-strip" id="telemetry-strip"></div>
           </div>
+          <div class="monitor-meta-row" id="monitor-meta-row">
+            <span class="mono-muted" id="renderer-badge">WebGL2 / Canvas</span>
+            <span class="mono-muted" id="res-badge">1920×1080 · 30fps</span>
+          </div>
           <div class="monitor-wrap" id="monitor-wrap">
-            <div class="boot-preview" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:20px;text-align:center;">
-              <strong>1920 × 1080 · 60 fps</strong> — Interactive multi-track timeline loading…
-            </div>
+            <canvas id="stage-canvas" width="640" height="360" aria-label="Live composited video frame preview"></canvas>
           </div>
           <div class="transport-bar" id="transport-bar"></div>
         </div>
@@ -68,13 +70,15 @@
             <span class="mono-pill" id="tc-readout">00:01.20</span>
           </div>
           <div class="timeline-wrap" id="timeline-wrap"></div>
-          <div class="shortcut-row" id="shortcut-row" aria-label="Concat keyboard shortcuts"></div>
+          <div class="shortcut-row" id="shortcut-row" aria-label="Video editor keyboard shortcuts"></div>
         </div>
 
-        <div class="panel contextual-visual" id="contextual-visual"></div>
+        <section class="panel studio-panel" id="studio-panel" aria-label="Media bin, color, audio, captions, and export"></section>
+
+        <div id="contextual-visual"></div>
       </section>
 
-      <aside class="inspector-col" aria-label="Lesson guide, controls, and AI Director">
+      <aside class="inspector-col" aria-label="Guide, Cut Bench, AI Director, and project tools">
         <section class="panel lesson-panel" id="lesson-panel"></section>
         <section class="panel controls-panel" id="controls-panel"></section>
         <section class="panel ai-panel" id="ai-panel"></section>
@@ -83,8 +87,8 @@
     </main>
 
     <footer class="footer">
-      <span>Cutline Lab · Built with <strong>primer-craft v3.1.0</strong> (OpenSpec × BMAD v7) · $0/mo static survival stack</span>
-      <span class="mono-muted">No accounts · No watermarks · Zero hardcoded keys</span>
+      <span>Cutline Lab v2.0 · Clean-room MIT Web NLE built with <strong>primer-craft v3.1.0</strong> · $0/mo static survival stack</span>
+      <span class="mono-muted">0 desktop apps · 0 uploads · 0 hardcoded keys</span>
     </footer>
 
     <dialog class="cmd-dialog" id="cmd-dialog" aria-labelledby="cmd-dialog-title">
@@ -97,16 +101,8 @@
 
     <noscript>
       <section style="padding:24px;max-width:780px;margin:0 auto;font-family:system-ui,sans-serif;line-height:1.6;">
-        <h2>Cutline Lab Syllabus</h2>
-        <p>Enable JavaScript for the interactive Concat timeline simulator, SQLite WASM notes, and Ollama gemma4:31b-cloud AI Director.</p>
-        <ol>
-          <li>Timeline &amp; Non-Destructive Cuts (Split B, Trim Q/W, Ripple Delete, Magnetic Snap N)</li>
-          <li>Multi-Track J-Cut &amp; L-Cut (V2 B-roll, V1 Main, A1 Voice, A2 Music Ducking)</li>
-          <li>Normalized Keyframes &amp; Speed (0.0–1.0 clip fraction, easing, preservePitch)</li>
-          <li>Word-Timed Captions &amp; 16:9 / 9:16 Safe Zones</li>
-          <li>Concat MCP, TCP JSON-RPC &amp; Gemma4 31B AI Director</li>
-          <li>Cut Bench — 4 Escalating Editing Challenges</li>
-        </ol>
+        <h2>Cutline Lab v2.0 — Standalone Web NLE</h2>
+        <p>Enable JavaScript for real-time WebGL2 grading, OPFS media import, WebCodecs MP4 export, lazy Whisper/ONNX cutout, and direct Gemma4 31B Vision editing.</p>
       </section>
     </noscript>
 

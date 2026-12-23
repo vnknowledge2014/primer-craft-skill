@@ -1,22 +1,21 @@
-# Cutline Lab
+# Cutline Lab v2.0 — Standalone Web NLE
 
-> Bilingual (EN/VI) interactive video-editing primer built around the real **Concat** (`jub0t/Concat`) timeline model, MCP/JSON-RPC 2.0 API, SQLite WASM persistence, and local-first **Ollama `gemma4:31b-cloud`** AI direction at `$0/month`.
+> Clean-room, `$0/month` in-browser multi-track video editor & bilingual (EN/VI) learning studio powered by **WebCodecs MP4 export**, **WebGL2 color/transitions/chroma key**, **OPFS media storage**, lazy **Whisper STT & ONNX WebGPU cutout**, and direct **Ollama `gemma4:31b-cloud` Vision + 16-tool editing**.
 
-## Interactive Modules
+## Studio Capabilities
 
-- [Timeline & Non-Destructive Cuts](./): Interactive V2/V1/A1/A2 SVG timeline with Split (`B`), Trim Left (`Q`), Trim Right (`W`), Ripple Delete, Magnetic Snap (`N`), and exact Undo (`Ctrl+Z`).
-- [J-Cut, L-Cut & Audio Ducking](./): Multi-track audio lead controls with real-time bracket visualization and music fade-out ducking.
-- [Normalized Keyframes & Speed](./): `0.0 -> 1.0` clip-fraction keyframe easing curve SVG (`Linear` vs `Ease-Out`) and `preservePitch` speed controls.
-- [Word-Timed Captions & Safe Zones](./): Switch between `16:9` landscape and `9:16` vertical frame monitors with active-word caption highlighting.
-- [Concat MCP & Gemma4 31B AI Director](./): 4-mode zero-API AI harness (Local Ollama `gemma4:31b-cloud`, BYOK Edge Proxy, OpenAI-compat, 100% offline deterministic fallback) with `<untrusted>` prompt firewall.
-- [Cut Bench Challenges](./): 4 Nintendo-paced rough-cut cases with live telemetry, 3-tier Hints, and 1-3 star SQLite persistence.
+- [Live WebGL2 Video Monitor & Timeline](./): 4-lane V2/V1/A1/A2 non-destructive editor with `Split (B)`, `Trim L (Q)`, `Trim R (W)`, `Ripple Delete`, `Snap (N)`, `Undo (⌘Z)`, 5 LUTs, 5 transitions, chroma key, and `16:9` / `9:16` / `1:1` safe zones.
+- [OPFS Media Vault & Procedural Footage](./): Drag-and-drop local `.mp4`/`.webm`/`.mp3`/`.wav`/`.png`/`.srt` files straight into browser OPFS with zero server uploads, plus instant animated procedural demo footage.
+- [WebAudio Voice Isolation & Captions](./): Real-time voice-isolation EQ/compressor, sidechain music ducking, SRT import/export, instant offline speech-energy aligner, and lazy local Whisper STT (`WebGPU`/`WASM`).
+- [Direct Vision AI Editor (`gemma4:31b-cloud`)](./): 4-mode zero-API harness attaching live `preview_frame` PNGs so Vision + 16 tools edit the timeline directly inside 1 atomic Undo step.
+- [Client-Side MP4 / WebM Export](./): Hardware WebCodecs H.264 MP4 via `mp4-muxer` with automatic `MediaRecorder` WebM fallback.
 
 ## Documentation
 
-- [Design System](./DESIGN.md): 9-section compact visual spec (light/dark tokens, WCAG AA contrast, typography, motion bounds).
-- [Architecture Decision Record](./docs/adr-001-architecture.md): Tier 0 `$0/mo` survival architecture and optional pure-`std` Rust local bridge.
+- [Design System](./DESIGN.md): 9-section visual spec (light/dark tokens, WCAG AA contrast, typography, motion bounds).
+- [Architecture Decision Record](./docs/adr-001-architecture.md): Clean-room MIT Web NLE decision & `$0/mo` Tier 0 survival stack.
 - [Manifest](./manifest.webmanifest): PWA installation metadata.
 
-## Optional Edge & Bridge
+## Optional Edge Route
 
-- [Ollama Cloud Allowlisted Proxy](./api/ollama-cloud/): Same-origin BYOK route allowing only `/api/tags`, `/api/chat`, `/api/generate`, `/v1/models`, and `/v1/chat/completions` with `Cache-Control: no-store`.
+- [Ollama Cloud Allowlisted Proxy](./api/ollama-cloud/): Same-origin BYOK proxy permitting only `/api/tags`, `/api/chat`, `/api/generate`, `/v1/models`, and `/v1/chat/completions` with `Cache-Control: no-store`.

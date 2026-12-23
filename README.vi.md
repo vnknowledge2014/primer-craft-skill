@@ -50,7 +50,7 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 | `primer audit` | Chạy Google Lighthouse N lần trên Chrome headless và lấy median Performance bằng Rust thuần |
 | `primer book` | Biên dịch JSON song ngữ `en`/`vi` thành `BOOK.<lang>.md` + bản in `book-<lang>.html` |
 | `primer pack-chat` | Đóng gói Chat-Ready Pack `< 2,500 token` (`packs/primer-chat-pack.md`) |
-| `primer eval` | Kiểm định 13 skill (**0 script ngoài Rust**, **0 link chết**), **32 test định tuyến**, và **11 bài thử đột biến (mutation probes)** |
+| `primer eval` | Kiểm định 13 skill (**0 script ngoài Rust**, **0 link chết**), **33 test định tuyến**, và **11 bài thử đột biến (mutation probes)** |
 | `primer install` | Cài/đồng bộ sạch 13 skill sang `omni`, `agents`, `claude`, `codex`, `cursor`, `copilot`, `qwen` |
 
 ---
@@ -80,7 +80,7 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Lab học cơ chế đồng hồ cơ 4 Hz (Lineage C Hybrid: SVG chuỗi năng lượng + 3D cutaway lazy-load + máy đo Timegrapher + 4 bài thực hành, Undo, Hint 3 tầng, Juice, WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Sách & Lab tương tác song ngữ EN/VI **19 chương** về PureScript + Lập trình hàm + Functional DDD (76 SVG tĩnh ưu tiên, 25 thuật ngữ, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Ứng dụng học tiếng Anh Novice→IELTS Master 4 kỹ năng dựa trên **21 sách *English for Everyone*** (`5,136` trang, `1,390` unit thật): Listening/Speaking/Reading/Writing, Sổ tay Markdown **PARA Method** có AI (`sql.js` WASM + IndexedDB), buồng lái ***Learning How to Learn*** (Focused/Diffuse, SM-2, Chunking, Interleaving), mascot Orbi kiểu Duolingo, kết nối Ollama local `gemma4:31b-cloud` + dự phòng offline, Lighthouse `95/100/100/100/75`, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).
-- **[`showcase/cutline-lab/`](showcase/cutline-lab/)** — Lab tương tác song ngữ EN/VI học dựng video **Concat** (`jub0t/Concat` `project.json v1` + nhật ký JSON-RPC 2.0 + timeline SVG 4 rãnh + màn hình safe-zone 16:9/9:16 + đường cong keyframe + 4 bài Bàn Dựng): Đạo diễn AI Ollama **`gemma4:31b-cloud`** chạy trực tiếp (`930 ms`, `think: false`, tường lửa `<untrusted>`, dự phòng offline), cầu nối TCP Rust thuần `std` tùy chọn (`bridge/`, `127.0.0.1:7421` → `:7420`), lưu `sql.js` WASM, Lighthouse **`91/100/100/100/75`** (`LCP 1.4 s`, `CLS 0`, Pass 3 đạt Perf `93`), OpenSpec đã archive sạch, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/cutline-lab/SKILL_EVALUATION_REPORT.md).
+- **[`showcase/cutline-lab/`](showcase/cutline-lab/)** — **v2.0 Web NLE độc lập (clean-room MIT, 0 app desktop)** xây bằng `primer-craft v3.1.0`: nhập media thật + kho **OPFS**, **WebGL2 shader** nạp lười (5 LUT, 5 transition, chroma key), **WebAudio** lọc giọng/ducking, **xuất MP4 H.264 thật qua WebCodecs** (`mp4-muxer`, đã xuất thật `930 KB · avc1.42001f`) kèm dự phòng WebM, **Whisper STT & ONNX WebGPU tách nền** nạp lười, và **`gemma4:31b-cloud` Vision (`preview_frame`) + 16 tool chỉnh sửa trực tiếp** (`1362 ms`, 1 Undo). Đã pass `7/7` unit test, `0` lỗi console, mobile `390×844` `overflow: false`, Lighthouse **`A11y 100 / BP 100 / SEO 100 / Agentic 75 / LCP 0.8 s / CLS 0.051`** (`Perf 91` ở Pass 2; Pass 3 idle `73` kèm cảnh báo nghẽn CPU host), OpenSpec `REMOVED` (`bridge/`) + `ADDED` đã archive sạch, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/cutline-lab/SKILL_EVALUATION_REPORT.md).
 
 ---
 

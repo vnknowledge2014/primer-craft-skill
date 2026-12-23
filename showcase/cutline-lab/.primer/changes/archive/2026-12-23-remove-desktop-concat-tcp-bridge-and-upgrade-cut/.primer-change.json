@@ -1,0 +1,25 @@
+{
+  "schema": "primer-spec-v1",
+  "slug": "remove-desktop-concat-tcp-bridge-and-upgrade-cut",
+  "prompt": "Remove desktop Concat TCP bridge and upgrade Cutline Lab into a full standalone Web NLE with WebCodecs MP4 export, WebGL2 color/transitions, OPFS media vault, lazy Whisper STT & ONNX background cutout, and direct Gemma4 31B Vision + 16-tool video editing",
+  "repo_mode": "brownfield",
+  "track": "full-depth",
+  "risk_tier": "P1",
+  "skip_specs": false,
+  "retire_capabilities": false,
+  "capabilities": [
+    {
+      "path": "concat-ai-director",
+      "operation": "MODIFIED"
+    },
+    {
+      "path": "webcodecs-nle-engine",
+      "operation": "ADDED"
+    },
+    {
+      "path": "local-ai-media",
+      "operation": "ADDED"
+    }
+  ],
+  "created_at": "2026-12-23T13:45:00Z"
+}

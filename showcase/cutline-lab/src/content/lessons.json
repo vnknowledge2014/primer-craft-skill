@@ -6,12 +6,12 @@
   "defaultLang": "en",
   "meta": {
     "title": {
-      "en": "Cutline Lab",
-      "vi": "Cutline Lab"
+      "en": "Cutline Lab v2.0",
+      "vi": "Cutline Lab v2.0"
     },
     "subtitle": {
-      "en": "Learn non-destructive video editing with Concat, MCP JSON-RPC, and Gemma4 31B.",
-      "vi": "Học dựng video không phá hủy với Concat, MCP JSON-RPC và gia sư AI Gemma4 31B."
+      "en": "Standalone in-browser Web NLE with WebCodecs MP4 export, WebGL2 shaders, local Whisper/Cutout, and Gemma4 31B Vision.",
+      "vi": "Trình dựng video độc lập trên trình duyệt: xuất MP4 WebCodecs, shader WebGL2, Whisper/tách nền cục bộ và AI Gemma4 31B Vision."
     }
   },
   "lessons": [
@@ -28,31 +28,31 @@
         "vi": "Timeline & Cắt không phá hủy"
       },
       "summary": {
-        "en": "Trim, split, and ripple clips while keeping source video files intact on disk.",
-        "vi": "Cắt, tách và dồn clip mà không bao giờ làm thay đổi file video gốc trên ổ cứng."
+        "en": "Import real clips or use procedural footage. Trim, split, and ripple without changing original files.",
+        "vi": "Nạp clip thật hoặc dùng video mẫu tự sinh. Cắt, tách và dồn clip mà không làm hỏng file gốc."
       },
       "analogy": {
-        "en": "Think of a clip as a paper window placed over a long roll of film. Moving the edge hides frames instead of cutting the film.",
-        "vi": "Hãy coi mỗi clip như một khung cửa sổ giấy đặt lên cuộn phim dài. Kéo mép clip chỉ che bớt hình chứ không cắt đứt cuộn phim."
+        "en": "Think of a clip as a paper window over a long roll of film. Moving an edge hides frames instead of cutting the film.",
+        "vi": "Hãy coi mỗi clip như khung cửa sổ giấy đặt trên cuộn phim dài. Kéo mép chỉ che hình chứ không cắt đứt cuộn phim gốc."
       },
-      "concatApi": "clips_split · clip_trim · clips_remove",
+      "concatApi": "media_probe · clips_split · clip_trim · clips_remove",
       "steps": [
         {
           "title": {
-            "en": "Move the playhead",
-            "vi": "Di chuyển đầu đọc playhead"
+            "en": "Import or preview footage",
+            "vi": "Nạp clip hoặc xem ngay video mẫu"
           },
           "procedure": {
-            "en": "Click any time on the timeline ruler or press the arrow keys to step one frame.",
-            "vi": "Nhấn vào thước thời gian trên timeline hoặc dùng phím mũi tên để nhích từng khung hình."
+            "en": "Drop local video files into the Media Bin or press Play to preview procedural footage.",
+            "vi": "Thả file video vào kho Media hoặc nhấn Phát để xem ngay video mẫu tự sinh."
           },
           "description": {
-            "en": "The playhead sets the exact second where splits and trims happen. The frame monitor renders the active video layer at that moment.",
-            "vi": "Playhead định vị đúng giây sẽ thực hiện lệnh tách hoặc cắt. Màn hình xem trước luôn dựng đúng khung hình tại thời điểm đó."
+            "en": "Files stay inside browser OPFS storage with zero server uploads. The timeline always keeps original media metadata intact.",
+            "vi": "File gốc nằm gọn trong OPFS của trình duyệt và không tải lên máy chủ nào. Timeline luôn giữ nguyên dữ liệu gốc."
           },
           "changed": [
-            "~playhead",
-            "~frame_monitor"
+            "+opfs_vault",
+            "~media_probe"
           ]
         },
         {
@@ -62,11 +62,11 @@
           },
           "procedure": {
             "en": "Press B or click Split to divide the clip under the playhead into two clips.",
-            "vi": "Nhấn B hoặc bấm Tách để chia đôi clip tại vị trí playhead thành hai đoạn."
+            "vi": "Nhấn B hoặc bấm Tách để chia đôi clip ngay tại đầu đọc playhead."
           },
           "description": {
-            "en": "Concat stores start, duration, and sourceStart on each clip. The original media file stays untouched while both halves share the cut point.",
-            "vi": "Concat lưu start, duration và sourceStart trên từng clip. File gốc giữ nguyên trong khi hai mảnh mới nối khít tại điểm cắt."
+            "en": "Each clip stores start, duration, and sourceStart. Both halves share the cut boundary cleanly while Undo restores everything.",
+            "vi": "Mỗi clip lưu start, duration và sourceStart. Hai mảnh nối khít điểm cắt và Undo khôi phục nguyên trạng."
           },
           "changed": [
             "+clips_split",
@@ -75,16 +75,16 @@
         },
         {
           "title": {
-            "en": "Trim left and right",
-            "vi": "Cắt gọn đầu và đuôi clip"
+            "en": "Trim dead air",
+            "vi": "Cắt gọn khoảng lặng đầu"
           },
           "procedure": {
-            "en": "Press Q to cut the left waste. Press W to cut the right tail.",
-            "vi": "Nhấn Q để bỏ phần thừa bên trái. Nhấn W để bỏ phần thừa bên phải."
+            "en": "Press Q to cut left waste. Press W to trim the right tail.",
+            "vi": "Nhấn Q để cắt phần thừa trái. Nhấn W để cắt phần đuôi phải."
           },
           "description": {
-            "en": "Fast editors remove dead air before the speaker talks. Magnetic snap closes gaps automatically when you enable N.",
-            "vi": "Người dựng chuyên nghiệp luôn bỏ khoảng lặng trước khi nhân vật cất tiếng. Bật hút nam châm (N) sẽ tự động khép kín khe hở."
+            "en": "Removing opening silence keeps viewer attention past second one. Magnetic snap closes gaps automatically when N stays active.",
+            "vi": "Bỏ khoảng lặng đầu giúp giữ chân người xem qua giây đầu tiên. Hút nam châm (N) tự khép khe hở."
           },
           "changed": [
             "~clip_trim",
@@ -94,71 +94,53 @@
       ],
       "hints": [
         {
-          "en": "Move the playhead right past the opening silence before you press Q.",
-          "vi": "Di chuyển playhead qua khỏi khoảng lặng đầu tiên trước khi nhấn Q."
+          "en": "Scrub the playhead past the opening red dead-air zone before pressing Q.",
+          "vi": "Kéo playhead qua khỏi vùng khoảng lặng màu đỏ rồi hãy nhấn Q."
         },
         {
-          "en": "Look at the dead-air bar on V1 and A1. You can undo any bad cut with Ctrl+Z.",
-          "vi": "Quan sát vùng khoảng lặng trên V1 và A1. Bạn luôn có thể hoàn tác bằng Ctrl+Z."
+          "en": "You can press Ctrl+Z or Undo after any split or trim mistake.",
+          "vi": "Bạn luôn có thể nhấn Ctrl+Z hoặc Hoàn tác nếu cắt nhầm."
         },
         {
-          "en": "Click Trim Left (Q) at 0.8s to remove the intro silence and snap clips forward.",
-          "vi": "Bấm Cắt trái (Q) tại mốc 0.8s để xóa khoảng lặng đầu và dồn clip lên."
+          "en": "Click Trim Dead Air to clear intro silence and snap clips forward.",
+          "vi": "Bấm Xóa khoảng lặng để dọn gọn đầu video và dồn clip lên."
         }
       ]
     },
     {
-      "id": "l02-jcut-lcut",
+      "id": "l02-jcut-audio",
       "num": "02",
       "skill": "audio",
       "level": {
-        "en": "Pacing",
-        "vi": "Nhịp dựng"
+        "en": "Audio & Pacing",
+        "vi": "Âm thanh & Nhịp"
       },
       "title": {
-        "en": "Multi-Track J-Cut & L-Cut",
-        "vi": "Đa rãnh hình tiếng: J-Cut & L-Cut"
+        "en": "J-Cut, Voice Isolation & Ducking",
+        "vi": "J-Cut, Lọc giọng & Hạ nhạc nền"
       },
       "summary": {
-        "en": "Offset audio and video lanes to create natural transitions across B-roll cuts.",
-        "vi": "Đặt lệch mép âm thanh và hình ảnh giữa các rãnh để chuyển cảnh mượt mà và tự nhiên."
+        "en": "Lead dialogue ahead of B-roll cuts, isolate speech frequencies, and duck background music live.",
+        "vi": "Đẩy giọng nói đi trước cảnh B-roll, lọc tần số thoại và tự hạ nhạc nền theo thời gian thực."
       },
       "analogy": {
-        "en": "A J-cut works like hearing someone knock before you open the door. Your ears prepare your eyes for the next shot.",
-        "vi": "J-cut giống như bạn nghe tiếng gõ cửa trước khi mở cửa. Đôi tai dẫn đường cho đôi mắt trước khi cảnh mới xuất hiện."
+        "en": "A J-cut works like hearing someone knock before opening the door. Your ears prepare your eyes for the next shot.",
+        "vi": "J-cut giống như nghe tiếng gõ cửa trước khi mở cửa. Đôi tai chuẩn bị tâm lý cho mắt trước khi cảnh mới hiện ra."
       },
-      "concatApi": "clips_move · timeline_linkage · clip_update",
+      "concatApi": "clips_move · audio_mix · voice_isolation",
       "steps": [
         {
           "title": {
-            "en": "Separate video and voice",
-            "vi": "Tách riêng rãnh hình và tiếng"
+            "en": "Pull voice before picture",
+            "vi": "Kéo tiếng đi trước hình"
           },
           "procedure": {
-            "en": "Inspect V2 B-roll above V1 main footage, A1 voiceover, and A2 music bed.",
-            "vi": "Quan sát rãnh B-roll V2 nằm trên V1, lời thoại A1 và nhạc nền A2."
+            "en": "Slide J-Cut Lead to 0.6s or higher so A1 voice enters before V2 B-roll.",
+            "vi": "Kéo thanh J-Cut Lead từ 0.6s trở lên để thoại A1 vào trước B-roll V2."
           },
           "description": {
-            "en": "Stacked lanes keep timing independent. You can trim voice pauses without hiding the B-roll picture above it.",
-            "vi": "Các rãnh xếp tầng giúp kiểm soát thời gian độc lập. Bạn có thể tỉa khoảng nghỉ của giọng nói mà không làm hỏng cảnh B-roll phía trên."
-          },
-          "changed": [
-            "+V2_broll",
-            "+A1_voice"
-          ]
-        },
-        {
-          "title": {
-            "en": "Pull audio before video",
-            "vi": "Kéo tiếng đi trước hình (J-Cut)"
-          },
-          "procedure": {
-            "en": "Drag the J-cut slider so A1 voice starts 0.6s before the V2 cut.",
-            "vi": "Kéo thanh trượt J-cut để giọng nói A1 vào sớm hơn điểm cắt V2 ít nhất 0.6s."
-          },
-          "description": {
-            "en": "An audio lead of 0.5s to 1.0s hides abrupt picture jumps. Viewers stay focused on the story instead of the edit.",
-            "vi": "Âm thanh đi trước 0.5s đến 1.0s giúp che giấu cú nhảy hình đột ngột. Người xem tập trung vào câu chuyện thay vì để ý vết cắt."
+            "en": "Audio leads hide sudden picture jumps across edits. Viewers follow ideas smoothly instead of noticing cuts.",
+            "vi": "Âm thanh đi trước giúp che cú nhảy hình đột ngột. Người xem theo dõi mạch ý mượt mà hơn."
           },
           "changed": [
             "~jCutLead",
@@ -167,163 +149,182 @@
         },
         {
           "title": {
-            "en": "Duck the music bed",
-            "vi": "Hạ nhỏ nhạc nền (Audio Ducking)"
+            "en": "Isolate spoken voice",
+            "vi": "Lọc tạp âm giọng thoại"
           },
           "procedure": {
-            "en": "Toggle music ducking to lower A2 volume whenever A1 voice plays.",
-            "vi": "Bật hạ nhạc nền để tự động giảm âm lượng A2 khi có giọng đọc A1."
+            "en": "Toggle Voice Isolation to engage the WebAudio high-pass, presence, and compressor chain.",
+            "vi": "Bật Lọc giọng để kích hoạt chuỗi EQ lọc trầm, nâng rõ thoại và nén âm lượng."
           },
           "description": {
-            "en": "Clear speech needs room above background music. Set fadeIn and fadeOut so level changes sound smooth.",
-            "vi": "Giọng thoại rõ ràng cần không gian nổi bật trên nền nhạc. Dùng fadeIn và fadeOut để âm lượng chuyển mượt."
+            "en": "Filtering rumble below 85 Hz cuts AC hum instantly. Gentle compression keeps soft and loud words balanced.",
+            "vi": "Cắt tần số dưới 85 Hz loại bỏ tiếng ù nền. Bộ nén nhẹ giúp tiếng nhỏ và tiếng lớn cân bằng hơn."
           },
           "changed": [
-            "~A2_volume",
-            "~fadeOut"
+            "+voice_isolation",
+            "~audio_mix"
+          ]
+        },
+        {
+          "title": {
+            "en": "Duck the music bed",
+            "vi": "Tự hạ nhỏ nhạc nền"
+          },
+          "procedure": {
+            "en": "Enable Duck A2 so background music drops beneath spoken dialogue.",
+            "vi": "Bật Hạ nhạc A2 để nhạc nền tự giảm âm khi có lời thoại."
+          },
+          "description": {
+            "en": "Clear speech needs headroom above music. Smooth ramps avoid distracting volume jumps between sentences.",
+            "vi": "Lời thoại rõ ràng cần không gian nổi trên nền nhạc. Chuyển âm lượng êm tránh cảm giác hụt tiếng."
+          },
+          "changed": [
+            "~duckMusic",
+            "~musicGain"
           ]
         }
       ],
       "hints": [
         {
-          "en": "Notice how A1 starts at the same second as V2 right now. That feels robotic.",
-          "vi": "Chú ý A1 hiện đang bắt đầu đúng cùng giây với V2 nên chuyển cảnh khá cứng."
+          "en": "A J-cut lead of 0.6s to 0.9s sounds natural for tutorials and shorts.",
+          "vi": "Độ dẫn J-cut từ 0.6s đến 0.9s nghe rất tự nhiên cho video ngắn và hướng dẫn."
         },
         {
-          "en": "Slide J-cut lead negative or higher in the inspector so audio enters first.",
-          "vi": "Tăng thanh trượt J-cut lead trong bảng điều khiển để âm thanh vào trước hình."
+          "en": "Click Audio: On in the top bar before pressing Play to hear real filtering.",
+          "vi": "Nhấn Audio: Off trên thanh đầu để bật âm thanh trước khi nghe lọc giọng thật."
         },
         {
-          "en": "Set J-cut lead to 0.8s and turn on Duck A2 music for clean dialogue.",
-          "vi": "Đặt J-cut lead ở mức 0.8s và bật hạ nhạc nền A2 để giọng đọc sạch rõ."
+          "en": "Turn on Duck A2 and slide J-Cut Lead to 0.75s for crisp dialogue.",
+          "vi": "Bật Hạ nhạc A2 và đặt J-Cut Lead ở 0.75s để tiếng sạch rõ."
         }
       ]
     },
     {
-      "id": "l03-keyframes-speed",
+      "id": "l03-color-keyframes",
       "num": "03",
-      "skill": "motion",
+      "skill": "color",
       "level": {
-        "en": "Motion",
-        "vi": "Chuyển động"
+        "en": "Look & Motion",
+        "vi": "Màu & Chuyển động"
       },
       "title": {
-        "en": "Normalized Keyframes & Speed",
-        "vi": "Keyframe chuẩn hóa & Tốc độ"
+        "en": "WebGL2 LUTs, Transitions & Keyframes",
+        "vi": "Màu WebGL2, Chuyển cảnh & Keyframe"
       },
       "summary": {
-        "en": "Animate smooth zoom push-ins using Concat fractions from 0.0 to 1.0.",
-        "vi": "Tạo chuyển động phóng to mượt mà bằng mốc thời gian chuẩn hóa từ 0.0 đến 1.0 của Concat."
+        "en": "Grade video in real time with WebGL2 shaders, cut transitions, chroma key, and normalized push-in zoom.",
+        "vi": "Chỉnh màu thời gian thực bằng WebGL2, thêm chuyển cảnh, tách phông xanh và zoom mượt theo keyframe."
       },
       "analogy": {
-        "en": "Think of a keyframe as a highway pin. You mark the start and end positions, and the computer drives smoothly between them.",
-        "vi": "Keyframe giống như cắm ghim trên bản đồ. Bạn chỉ đặt điểm đầu và điểm cuối, phần mềm sẽ tự lái mượt giữa hai điểm đó."
+        "en": "Think of a LUT as tinted darkroom glass laid over every frame at once. Keyframes act like highway pins guiding the camera smoothly.",
+        "vi": "LUT giống như tấm kính lọc màu đặt trước mọi khung hình. Keyframe giống các cột mốc dẫn máy quay di chuyển mượt."
       },
-      "concatApi": "keyframe_set · keyframe_clear · clip_speed",
+      "concatApi": "effect_apply · keyframe_set · clip_transform",
       "steps": [
         {
           "title": {
-            "en": "Use normalized clip time",
-            "vi": "Dùng trục thời gian chuẩn hóa"
+            "en": "Pick a WebGL2 color look",
+            "vi": "Chọn bộ màu LUT WebGL2"
           },
           "procedure": {
-            "en": "Adjust the End Scale slider to set the zoom target at fraction 1.0.",
-            "vi": "Chỉnh thanh trượt End Scale để đặt mức phóng to tại mốc 1.0 cuối clip."
+            "en": "Switch the LUT selector between Studio, Archival, Teal-Orange, Noir, and Portra.",
+            "vi": "Đổi bộ lọc màu giữa Studio, Archival, Teal-Orange, Noir và Portra."
           },
           "description": {
-            "en": "Concat stores keyframes as fractions between 0 and 1 instead of fixed seconds. When you trim a clip, its animation scales with it.",
-            "vi": "Concat lưu keyframe theo tỷ lệ 0 đến 1 thay vì giây cứng. Khi bạn thay đổi độ dài clip, chuyển động tự động co giãn theo."
+            "en": "The shader grades every pixel on your GPU without waiting for server renders. Clean-feed exports keep identical colors.",
+            "vi": "Shader chỉnh màu trực tiếp trên GPU không cần chờ server. File xuất giữ nguyên đúng màu xem trước."
+          },
+          "changed": [
+            "~lut",
+            "~effect_apply"
+          ]
+        },
+        {
+          "title": {
+            "en": "Add a transition and cutout",
+            "vi": "Thêm chuyển cảnh và tách nền"
+          },
+          "procedure": {
+            "en": "Pick Dissolve, Wipe, Zoom, or Dip-Black. Enable Chroma Key or run local AI cutout.",
+            "vi": "Chọn Dissolve, Wipe, Zoom hoặc Dip-Black. Bật Chroma Key hoặc chạy AI tách nền cục bộ."
+          },
+          "description": {
+            "en": "Chroma key runs instantaneously with zero downloads. Optional ONNX WebGPU cutout downloads only when clicked.",
+            "vi": "Chroma key chạy tức thì không cần tải model. ONNX WebGPU tách nền chỉ tải khi bạn bấm nút."
+          },
+          "changed": [
+            "~transition",
+            "~cutoutMode"
+          ]
+        },
+        {
+          "title": {
+            "en": "Animate normalized keyframes",
+            "vi": "Tạo chuyển động keyframe chuẩn hóa"
+          },
+          "procedure": {
+            "en": "Raise End Scale to 1.12x and select Ease-Out on the curve preview.",
+            "vi": "Kéo End Scale lên 1.12x và chọn Ease-Out để xem đường cong chuyển động."
+          },
+          "description": {
+            "en": "Normalized fractions from 0.0 to 1.0 scale automatically whenever you trim clip length.",
+            "vi": "Tỷ lệ 0.0 đến 1.0 tự co giãn theo độ dài clip mỗi khi bạn cắt sửa."
           },
           "changed": [
             "+keyframe_set",
-            "~scale"
-          ]
-        },
-        {
-          "title": {
-            "en": "Compare linear and ease-out",
-            "vi": "So sánh tuyến tính và ease-out"
-          },
-          "procedure": {
-            "en": "Switch the easing button from Linear to Ease-Out and inspect the curve.",
-            "vi": "Chuyển đường cong từ Linear sang Ease-Out rồi quan sát đồ thị."
-          },
-          "description": {
-            "en": "Linear motion starts and stops harshly. Ease-out slows gently at the end, matching how a real camera operator rests on a subject.",
-            "vi": "Chuyển động tuyến tính dừng rất gắt. Ease-out giảm tốc dịu dàng ở cuối, giống cách quay phim thật hạ máy lên chủ thể."
-          },
-          "changed": [
-            "~easing_curve"
-          ]
-        },
-        {
-          "title": {
-            "en": "Preserve pitch on speed edits",
-            "vi": "Giữ tông giọng khi chỉnh tốc độ"
-          },
-          "procedure": {
-            "en": "Set clip speed to 1.25x and verify the preservePitch option stays on.",
-            "vi": "Chỉnh tốc độ clip lên 1.25x và đảm bảo tùy chọn preservePitch đang bật."
-          },
-          "description": {
-            "en": "Higher playback speed tightens slow tutorials. Keeping pitch preserved stops voices from sounding sharp or cartoon-like.",
-            "vi": "Tăng tốc độ giúp bài hướng dẫn gọn gàng hơn. Giữ nguyên cao độ tránh làm giọng nói bị thé hoặc biến dạng."
-          },
-          "changed": [
-            "~clip_speed",
-            "~preservePitch"
+            "~easing"
           ]
         }
       ],
       "hints": [
         {
-          "en": "A subtle 1.00 to 1.12 zoom keeps talking-head clips lively without dizzy motion.",
-          "vi": "Mức phóng nhẹ từ 1.00 lên 1.12 giữ cảnh nói chuyện sinh động mà không gây chóng mặt."
+          "en": "Drag the playhead onto the V1-to-V2 cut boundary to inspect transitions live.",
+          "vi": "Kéo playhead ngay ranh giới V1 sang V2 để xem trực tiếp hiệu ứng chuyển cảnh."
         },
         {
-          "en": "Watch the SVG easing curve turn curved when Ease-Out becomes active.",
-          "vi": "Quan sát đường cong SVG uốn mềm khi bạn chọn chế độ Ease-Out."
+          "en": "A subtle 1.00x to 1.12x ease-out push-in adds motion without dizziness.",
+          "vi": "Mức phóng nhẹ 1.00x lên 1.12x kiểu ease-out tạo nhịp sống động mà không gây chóng mặt."
         },
         {
-          "en": "Click Push-In 1.12x and select Ease-Out to write both Concat keyframes.",
-          "vi": "Bấm Phóng vào 1.12x và chọn Ease-Out để ghi đủ hai mốc keyframe Concat."
+          "en": "Try Noir LUT plus Dissolve and Ease-Out to see GPU compositing update instantly.",
+          "vi": "Thử chọn Noir, Dissolve và Ease-Out để thấy WebGL2 cập nhật tức thì."
         }
       ]
     },
     {
-      "id": "l04-captions-safe",
+      "id": "l04-captions-whisper",
       "num": "04",
       "skill": "captions",
       "level": {
-        "en": "Publishing",
-        "vi": "Xuất bản"
+        "en": "Subtitles & Safe Frame",
+        "vi": "Phụ đề & Vùng an toàn"
       },
       "title": {
-        "en": "Word-Timed Captions & Safe Zones",
-        "vi": "Phụ đề từng từ & Vùng an toàn"
+        "en": "Word-Timed Captions, SRT & Whisper",
+        "vi": "Phụ đề từng từ, SRT & Whisper cục bộ"
       },
       "summary": {
-        "en": "Place word-timed captions inside 16:9 and 9:16 guides so mobile buttons never block text.",
-        "vi": "Đặt phụ đề chạy theo từng từ trong vùng an toàn 16:9 và 9:16 để nút ứng dụng không che chữ."
+        "en": "Align word-timed subtitles offline, import SRT files, or run lazy local Whisper STT inside safe zones.",
+        "vi": "Căn phụ đề từng từ ngoại tuyến, nhập/xuất SRT hoặc chạy Whisper STT cục bộ trong vùng an toàn."
       },
       "analogy": {
-        "en": "Think of safe zones like margins on a printed page. Printing inside the margin stops bindings and phone thumbs from covering words.",
-        "vi": "Vùng an toàn giống như lề trang sách in. Đặt chữ trong lề giúp gáy sách hay nút bấm trên điện thoại không bao giờ che mất nội dung."
+        "en": "Safe zones work like margins on a printed book page. Staying inside margins stops phone buttons from covering words.",
+        "vi": "Vùng an toàn giống lề trang sách in. Giữ chữ trong lề giúp nút bấm điện thoại không che khuất phụ đề."
       },
-      "concatApi": "captions_add · title_style_words · clips_bounds",
+      "concatApi": "captions_add · project_set_video · whisper_stt",
       "steps": [
         {
           "title": {
-            "en": "Switch frame format",
-            "vi": "Chuyển đổi khung hình"
+            "en": "Switch aspect ratio",
+            "vi": "Đổi tỷ lệ khung hình"
           },
           "procedure": {
-            "en": "Toggle the aspect switch between 16:9 landscape and 9:16 vertical.",
-            "vi": "Chuyển nút tỷ lệ khung hình giữa ngang 16:9 và dọc 9:16."
+            "en": "Toggle Aspect between 16:9 landscape, 9:16 vertical, and 1:1 square.",
+            "vi": "Đổi tỷ lệ khung giữa ngang 16:9, dọc 9:16 và vuông 1:1."
           },
           "description": {
-            "en": "Shorts, Reels, and TikTok overlay buttons along the right edge and bottom bar. Vertical captions need extra bottom clearance.",
-            "vi": "Shorts, Reels và TikTok phủ các nút bấm ở mép phải và đáy màn hình. Phụ đề dọc cần chừa khoảng trống phía dưới lớn hơn."
+            "en": "Vertical apps cover the bottom and right screen edges with UI controls. Keep text centered above that strip.",
+            "vi": "Ứng dụng video dọc phủ nút ở đáy và mép phải. Hãy giữ phụ đề cao hơn vùng đó."
           },
           "changed": [
             "~project_set_video",
@@ -332,145 +333,145 @@
         },
         {
           "title": {
-            "en": "Keep captions inside bounds",
-            "vi": "Đưa phụ đề vào vùng an toàn"
+            "en": "Generate or import captions",
+            "vi": "Tạo tự động hoặc nhập phụ đề"
           },
           "procedure": {
-            "en": "Click Move Caption to Safe Zone whenever the monitor shows a warning badge.",
-            "vi": "Bấm Đưa vào vùng an toàn bất cứ khi nào màn hình báo cảnh báo tràn viền."
+            "en": "Click Fast Offline Auto-Captions, import an SRT file, or launch Local Whisper STT.",
+            "vi": "Bấm Auto-Captions ngoại tuyến, nhập file SRT hoặc chạy Whisper STT cục bộ."
           },
           "description": {
-            "en": "Concat measures title and shape boxes with clips_bounds. Centered lower-middle captions stay readable on phones and desktops.",
-            "vi": "Concat đo khung bao của chữ bằng clips_bounds. Đặt phụ đề ở khoảng giữa thấp đảm bảo đọc rõ trên cả điện thoại và máy tính."
+            "en": "The offline aligner detects audio energy in milliseconds. Whisper loads WebGPU weights strictly after you click.",
+            "vi": "Bộ căn ngoại tuyến dò năng lượng âm trong tích tắc. Whisper WebGPU chỉ tải khi bạn bấm."
           },
           "changed": [
-            "~captionY",
-            "~clips_bounds"
+            "+captions_add",
+            "+srt_io"
           ]
         },
         {
           "title": {
-            "en": "Highlight the active word",
-            "vi": "Nhấn màu đúng từ đang đọc"
+            "en": "Keep text inside safe bounds",
+            "vi": "Giữ phụ đề trong vùng an toàn"
           },
           "procedure": {
-            "en": "Scrub the playhead across the timeline to watch the active caption word highlight.",
-            "vi": "Kéo playhead dọc timeline để xem từng từ trong phụ đề sáng màu theo giọng nói."
+            "en": "Click Move to Safe Zone whenever the SAFE badge turns red.",
+            "vi": "Bấm Đưa vào vùng an toàn bất cứ khi nào nhãn SAFE báo đỏ."
           },
           "description": {
-            "en": "Concat 0.2.14 times every spoken word so captions track speech accurately. Active-word contrast helps viewers scan ideas without sound.",
-            "vi": "Concat 0.2.14 lưu mốc thời gian từng từ nên phụ đề bám sát giọng đọc. Tương phản rõ giúp người xem nắm ý ngay cả khi tắt tiếng."
+            "en": "Clean-feed exports burn crisp word-timed karaoke captions straight into the rendered video without UI guides.",
+            "vi": "Bản xuất clean-feed ghi phụ đề từng từ sắc nét trực tiếp vào video mà không dính khung lưới hướng dẫn."
           },
           "changed": [
-            "+captions_add",
-            "~title_style_words"
+            "~captionY",
+            "~captionSafe"
           ]
         }
       ],
       "hints": [
         {
-          "en": "Check the dashed guide box in the Frame Monitor when 9:16 mode is active.",
-          "vi": "Kiểm tra khung nét đứt trong Màn hình xem trước khi đang bật chế độ 9:16."
+          "en": "Switch to 9:16 and check whether the dashed border frames your subtitle bar.",
+          "vi": "Chuyển sang 9:16 và xem khung nét đứt có bao trọn dòng phụ đề không."
         },
         {
-          "en": "If caption Y sits too low, the mobile UI covers your subtitles.",
-          "vi": "Nếu tọa độ Y của phụ đề quá thấp, thanh công cụ di động sẽ che khuất chữ."
+          "en": "Use Export SRT to back up or share timed captions with any player.",
+          "vi": "Dùng nút Xuất SRT để lưu hoặc dùng lại phụ đề ở trình phát khác."
         },
         {
-          "en": "Click Move to Safe Zone so the caption badge switches to green OK.",
-          "vi": "Bấm Đưa vào vùng an toàn để huy hiệu phụ đề chuyển sang xanh OK."
+          "en": "Click Move to Safe Zone so SAFE switches from CLIP to green OK.",
+          "vi": "Bấm Đưa vào vùng an toàn để nhãn SAFE chuyển xanh OK."
         }
       ]
     },
     {
-      "id": "l05-mcp-ai-director",
+      "id": "l05-vision-ai-export",
       "num": "05",
-      "skill": "automation",
+      "skill": "ai-export",
       "level": {
-        "en": "AI & MCP",
-        "vi": "AI & MCP"
+        "en": "AI Vision & Export",
+        "vi": "AI Vision & Xuất video"
       },
       "title": {
-        "en": "Concat MCP & Gemma4 31B Director",
-        "vi": "Concat MCP & Đạo diễn AI Gemma4 31B"
+        "en": "Direct Gemma4 31B Vision & MP4 Export",
+        "vi": "AI Gemma4 31B Vision & Xuất MP4 thật"
       },
       "summary": {
-        "en": "Connect natural-language prompts to Concat JSON-RPC commands using Ollama gemma4:31b-cloud safely.",
-        "vi": "Kết nối câu lệnh tự nhiên với JSON-RPC của Concat thông qua Ollama gemma4:31b-cloud một cách an toàn."
+        "en": "Send the live canvas frame to gemma4:31b-cloud for direct 16-tool editing, then export MP4 or WebM locally.",
+        "vi": "Gửi trực tiếp khung hình cho gemma4:31b-cloud chỉnh qua 16 tool, rồi xuất thẳng MP4/WebM ngay trên máy."
       },
       "analogy": {
-        "en": "Think of MCP as a universal waiter between your AI brain and Concat's kitchen. The AI orders clean dishes instead of bumping the stove.",
-        "vi": "MCP giống như người phục vụ chuẩn mực giữa bộ não AI và căn bếp Concat. AI gửi yêu cầu rõ ràng thay vì tự ý chạm vào chảo nóng."
+        "en": "Think of Vision plus tools like a colorist sitting beside your monitor. The AI sees the exact frame and turns real knobs safely.",
+        "vi": "Vision kèm bộ tool giống như chuyên viên dựng ngồi cạnh màn hình. AI nhìn đúng khung hình thật và xoay đúng nút chỉnh."
       },
-      "concatApi": "concat --mcp · 127.0.0.1:7420 · edit_apply",
+      "concatApi": "preview_frame · edit_apply (16 tools) · export_start",
       "steps": [
         {
           "title": {
-            "en": "Inspect the safe command path",
-            "vi": "Xem luồng lệnh an toàn"
+            "en": "Inspect the standalone architecture",
+            "vi": "Xem kiến trúc web độc lập 100%"
           },
           "procedure": {
-            "en": "Review the architecture SVG to trace how prompts pass through the untrusted firewall.",
-            "vi": "Xem sơ đồ kiến trúc SVG để hiểu cách câu lệnh đi qua tường lửa untrusted."
+            "en": "Trace the architecture SVG from OPFS media through WebGL2, Gemma4 Vision, and WebCodecs MP4.",
+            "vi": "Theo dõi sơ đồ SVG từ kho OPFS qua WebGL2, Gemma4 Vision đến xuất MP4 WebCodecs."
           },
           "description": {
-            "en": "Every AI response passes strict validation before touching your timeline. Batch edits run inside edit_apply so one Undo reverts everything.",
-            "vi": "Mọi phản hồi từ AI đều qua kiểm tra chặt chẽ trước khi tác động lên timeline. Lệnh gom trong edit_apply giúp hoàn tác tất cả chỉ bằng một cú nhấn."
+            "en": "Zero desktop bridges or cloud render servers remain. Every frame stays local unless you choose an external endpoint.",
+            "vi": "Không còn cầu nối desktop hay server render trả phí. Mọi khung hình xử lý ngay trên máy bạn."
           },
           "changed": [
-            "+<untrusted>",
-            "+edit_apply"
+            "-desktop_bridge",
+            "+webcodecs_mp4"
           ]
         },
         {
           "title": {
-            "en": "Choose your AI provider",
-            "vi": "Chọn nguồn AI cục bộ hoặc ngoại tuyến"
+            "en": "Enable Vision frame review",
+            "vi": "Bật Vision nhìn khung hình thật"
           },
           "procedure": {
-            "en": "Select Ollama Local for gemma4:31b-cloud or keep Offline Director active with zero setup.",
-            "vi": "Chọn Ollama Local để chạy gemma4:31b-cloud hoặc dùng Chế độ ngoại tuyến mà không cần cài đặt."
+            "en": "Keep Include preview_frame checked, test Ollama, and send an editing goal.",
+            "vi": "Giữ bật Include preview_frame, kiểm tra kết nối Ollama rồi gửi yêu cầu dựng."
           },
           "description": {
-            "en": "Setting thinking to false keeps replies fast for short editing plans. The offline director still parses English and Vietnamese edit goals deterministically.",
-            "vi": "Đặt thinking false giúp tốc độ phản hồi nhanh cho lệnh dựng ngắn. Chế độ ngoại tuyến vẫn hiểu đúng ý định tiếng Việt và tiếng Anh."
+            "en": "Gemma4 31B inspects lighting, framing, and safe zones before returning atomic tool calls under one Undo step.",
+            "vi": "Gemma4 31B soi ánh sáng, bố cục và vùng an toàn rồi trả lô lệnh gom trong 1 bước Undo."
           },
           "changed": [
-            "~provider_mode",
-            "~gemma4:31b-cloud"
+            "+preview_frame",
+            "+16_tools"
           ]
         },
         {
           "title": {
-            "en": "Apply and verify an AI batch",
-            "vi": "Áp dụng và kiểm tra lô lệnh AI"
+            "en": "Render a real MP4 or WebM",
+            "vi": "Xuất file MP4 hoặc WebM thật"
           },
           "procedure": {
-            "en": "Send an edit prompt, preview the returned JSON-RPC lines, and click Apply Batch.",
-            "vi": "Gửi yêu cầu dựng video, xem trước các dòng JSON-RPC rồi bấm Áp dụng lô lệnh."
+            "en": "Choose resolution and click Export Video to download your finished clip.",
+            "vi": "Chọn độ phân giải rồi bấm Export Video để tải thẳng video thành phẩm về máy."
           },
           "description": {
-            "en": "You stay the editor in charge. Inspect every change in the RPC log or export the project JSON into Concat Desktop.",
-            "vi": "Bạn luôn nắm quyền quyết định cuối cùng. Kiểm tra mọi thay đổi trong nhật ký RPC hoặc xuất file project JSON mở thẳng bằng Concat Desktop."
+            "en": "Hardware WebCodecs encodes H.264 MP4 via mp4-muxer on supported browsers. MediaRecorder WebM takes over automatically elsewhere.",
+            "vi": "WebCodecs phần cứng xuất MP4 H.264 qua mp4-muxer trên trình duyệt hỗ trợ. MediaRecorder WebM tự dự phòng ở nơi khác."
           },
           "changed": [
-            "+rpc_batch",
-            "~undo_stack"
+            "+mp4_muxer",
+            "+export_start"
           ]
         }
       ],
       "hints": [
         {
-          "en": "Start Ollama with OLLAMA_ORIGINS=\"*\" if your browser blocks localhost requests.",
-          "vi": "Chạy Ollama kèm OLLAMA_ORIGINS=\"*\" nếu trình duyệt chặn CORS về localhost."
+          "en": "Set OLLAMA_ORIGINS=\"*\" if your browser blocks requests to localhost:11434.",
+          "vi": "Đặt OLLAMA_ORIGINS=\"*\" nếu trình duyệt chặn CORS tới localhost:11434."
         },
         {
-          "en": "Never paste API keys into source files. BYOK keys stay in session memory only.",
-          "vi": "Không bao giờ dán API key vào mã nguồn. Khóa BYOK chỉ lưu tạm trong phiên trình duyệt."
+          "en": "Offline Deterministic Director still plans trims, LUTs, transitions, and cutouts with zero network.",
+          "vi": "Chế độ ngoại tuyến vẫn hiểu lệnh cắt, chỉnh màu, chuyển cảnh và tách nền không cần mạng."
         },
         {
-          "en": "Try typing: 'Trim dead air, switch to 9:16, add safe captions, and push in.'",
-          "vi": "Thử nhập: 'Cắt khoảng lặng, chuyển 9:16, đưa phụ đề vào vùng an toàn và zoom nhẹ.'"
+          "en": "Try: 'Noir look, dissolve transition, 9:16, trim dead air, and safe captions.'",
+          "vi": "Thử nhập: 'Màu phim noir, chuyển cảnh dissolve, 9:16, xóa khoảng lặng và phụ đề an toàn.'"
         }
       ]
     },
@@ -487,27 +488,27 @@
         "vi": "Bàn Dựng — 4 Thử thách Thực hành"
       },
       "summary": {
-        "en": "Solve four escalating rough-cut cases manually or with the AI Director to earn up to 3 stars.",
-        "vi": "Giải quyết 4 bài tập sửa bản dựng thô tăng dần độ khó bằng tay hoặc qua AI Director để đạt 3 sao."
+        "en": "Solve four escalating rough-cut cases manually or with Gemma4 Vision to earn up to 3 stars.",
+        "vi": "Giải quyết 4 bài sửa bản dựng thô tăng dần độ khó bằng tay hoặc qua Gemma4 Vision để đạt 3 sao."
       },
       "analogy": {
-        "en": "Treat each rough cut like a flight simulator drill. You practice fixing pacing faults safely before publishing a real video.",
-        "vi": "Hãy coi mỗi bản dựng thô như bài tập buồng lái giả lập. Bạn luyện xử lý lỗi nhịp hình an toàn trước khi xuất bản video thật."
+        "en": "Treat each rough cut like a flight simulator drill. Practice fixing real pacing faults before exporting a finished video.",
+        "vi": "Hãy coi mỗi bản dựng thô như bài tập buồng lái giả lập. Luyện sửa lỗi nhịp hình an toàn trước khi xuất bản."
       },
-      "concatApi": "export_start · project_save · edit_undo",
+      "concatApi": "edit_apply · edit_undo · export_start",
       "steps": [
         {
           "title": {
             "en": "Pick a Cut Bench case",
-            "vi": "Chọn thử thách Bàn Dựng"
+            "vi": "Chọn bài tập Bàn Dựng"
           },
           "procedure": {
             "en": "Select Case 1 through Case 4 in order from Introduce to Mastery.",
-            "vi": "Chọn lần lượt từ Bài 1 đến Bài 4 theo đường cong từ dễ đến khó."
+            "vi": "Chọn lần lượt từ Bài 1 đến Bài 4 từ dễ đến khó."
           },
           "description": {
-            "en": "Each case loads a broken timeline with measurable telemetry targets. Start with Case 1 to learn trimming without risk.",
-            "vi": "Mỗi bài nạp sẵn một timeline có lỗi kèm chỉ số đo cụ thể. Bắt đầu từ Bài 1 để quen tay cắt gọn không sợ hỏng."
+            "en": "Each case loads measurable telemetry targets onto the real WebGL2 stage and timeline.",
+            "vi": "Mỗi bài nạp sẵn chỉ số lỗi thực tế lên màn hình WebGL2 và timeline."
           },
           "changed": [
             "~case_id",
@@ -516,16 +517,16 @@
         },
         {
           "title": {
-            "en": "Fix faults and run check",
-            "vi": "Sửa lỗi và chấm điểm"
+            "en": "Fix faults and score stars",
+            "vi": "Sửa lỗi và nhận sao"
           },
           "procedure": {
-            "en": "Fix the active faults on the timeline, then click Check Cut.",
-            "vi": "Sửa hết các lỗi trên timeline rồi bấm Chấm bài."
+            "en": "Fix every red telemetry pill, then click Check Cut to save stars.",
+            "vi": "Sửa sạch mọi thẻ chỉ số màu đỏ rồi bấm Chấm bài để lưu sao."
           },
           "description": {
-            "en": "Fewer hints used and fewer wasted trims raise your score from 1 to 3 stars. Progress saves directly inside SQLite WASM.",
-            "vi": "Dùng ít gợi ý và thao tác gọn giúp bạn đạt tối đa 3 sao. Tiến độ được lưu trực tiếp trong SQLite WASM trên máy."
+            "en": "Fewer hints earn up to 3 stars stored locally inside SQLite WASM.",
+            "vi": "Dùng ít gợi ý giúp đạt tối đa 3 sao lưu cục bộ trong SQLite WASM."
           },
           "changed": [
             "~stars",
@@ -535,16 +536,16 @@
       ],
       "hints": [
         {
-          "en": "Check the red telemetry pills above the timeline to see which metric fails.",
-          "vi": "Nhìn các thẻ chỉ số màu đỏ phía trên timeline để biết tiêu chí nào chưa đạt."
+          "en": "Inspect the red pills above the monitor to see which metrics fail.",
+          "vi": "Xem các thẻ màu đỏ phía trên màn hình để biết chỉ số nào chưa đạt."
         },
         {
-          "en": "Case 4 combines three faults: dead air, J-cut lead, and safe-zone caption.",
-          "vi": "Bài 4 kết hợp 3 lỗi: khoảng lặng đầu, J-cut âm thanh và vị trí phụ đề."
+          "en": "Case 4 mixes dead air, J-cut lead, and safe-zone caption bounds.",
+          "vi": "Bài 4 kết hợp cả khoảng lặng đầu, J-cut và vùng an toàn phụ đề."
         },
         {
-          "en": "Use the AI Director to propose a batch edit, or press the targeted fix controls one by one.",
-          "vi": "Bạn có thể nhờ AI Director gợi ý lô lệnh sửa lỗi, hoặc tự nhấn từng nút chỉnh để hiểu sâu."
+          "en": "Let the AI Director propose an atomic fix batch, then click Check Cut.",
+          "vi": "Nhờ AI Director đề xuất lô lệnh sửa lỗi rồi bấm Chấm bài."
         }
       ]
     }
@@ -571,12 +572,12 @@
           "vi": "Khoảng lặng nằm trước câu nói đầu tiên trên V1 và A1."
         },
         {
-          "en": "Look at the striped dead-air block starting at 00:00.00.",
-          "vi": "Quan sát vùng gạch sọc báo khoảng lặng từ 00:00.00."
+          "en": "Look at the striped dead-air zone starting at 00:00.00.",
+          "vi": "Quan sát vùng báo khoảng lặng từ 00:00.00."
         },
         {
-          "en": "Click Trim Dead Air (or scrub to 1.0s and press Q) to clear it.",
-          "vi": "Bấm Cắt khoảng lặng (hoặc kéo playhead tới 1.0s rồi nhấn Q)."
+          "en": "Click Trim Dead Air to clear intro silence and pass.",
+          "vi": "Bấm Xóa khoảng lặng để dọn gọn đầu video và đạt bài."
         }
       ]
     },
@@ -598,15 +599,15 @@
       "hints": [
         {
           "en": "Audio and picture currently start on the exact same frame.",
-          "vi": "Âm thanh và hình ảnh hiện đang bắt đầu trùng khít một khung hình."
+          "vi": "Âm thanh và hình ảnh hiện bắt đầu trùng khít một khung hình."
         },
         {
-          "en": "Adjust the J-cut lead control until the green audio bracket widens.",
-          "vi": "Kéo thanh J-cut lead cho tới khi ngoặc xanh báo độ trễ hình mở rộng."
+          "en": "Move the J-Cut Lead slider until the green bracket widens.",
+          "vi": "Kéo thanh J-Cut Lead đến khi ngoặc xanh mở rộng."
         },
         {
-          "en": "Set J-cut lead to 0.7s or higher, then click Check Cut.",
-          "vi": "Đặt J-cut lead từ 0.7s trở lên rồi bấm Chấm bài."
+          "en": "Set J-Cut Lead to 0.7s or higher, then click Check Cut.",
+          "vi": "Đặt J-Cut Lead từ 0.7s trở lên rồi bấm Chấm bài."
         }
       ]
     },
@@ -623,20 +624,20 @@
       },
       "goal": {
         "en": "Switch to 9:16, place the caption inside the safe zone, and add a push-in zoom (>= 1.10x).",
-        "vi": "Chuyển sang 9:16, đưa phụ đề vào vùng an toàn và đặt phóng vào (>= 1.10x)."
+        "vi": "Chuyển sang 9:16, đưa phụ đề vào vùng an toàn và đặt zoom (>= 1.10x)."
       },
       "hints": [
         {
           "en": "Three checks run together: aspect ratio, caption safety, and end keyframe scale.",
-          "vi": "Bài này kiểm tra đồng thời tỷ lệ khung hình, vị trí phụ đề và keyframe phóng to."
+          "vi": "Bài này chấm đồng thời tỷ lệ, vùng an toàn và keyframe scale."
         },
         {
-          "en": "Vertical 9:16 cuts bottom clearance, so move the caption upward.",
-          "vi": "Khung dọc 9:16 bị nút bấm che đáy nên cần nâng phụ đề lên cao hơn."
+          "en": "Vertical 9:16 cuts bottom clearance, so raise the caption bar.",
+          "vi": "Khung dọc 9:16 bị nút bấm che đáy nên cần nâng phụ đề lên."
         },
         {
           "en": "Set 9:16, click Move to Safe Zone, and raise End Scale to 1.12x.",
-          "vi": "Chọn 9:16, bấm Đưa vào vùng an toàn và kéo End Scale lên 1.12x."
+          "vi": "Chọn 9:16, bấm Đưa vào vùng an toàn và đặt End Scale 1.12x."
         }
       ]
     },
@@ -658,11 +659,11 @@
       "hints": [
         {
           "en": "Check all three red telemetry pills before running Check Cut.",
-          "vi": "Kiểm tra đủ ba thẻ đỏ phía trên timeline trước khi bấm Chấm bài."
+          "vi": "Kiểm tra đủ ba thẻ đỏ phía trên màn hình trước khi bấm Chấm bài."
         },
         {
           "en": "Fix dead air first, then pull A1 voice forward, then fix caption bounds.",
-          "vi": "Cắt khoảng lặng trước, kéo giọng A1 vào sớm hơn, rồi chỉnh vùng an toàn phụ đề."
+          "vi": "Xóa khoảng lặng trước, kéo J-cut A1, rồi chỉnh phụ đề vào vùng an toàn."
         },
         {
           "en": "Or ask the AI Director: 'Clean rough cut for 9:16 shorts with J-cut and safe captions.'",

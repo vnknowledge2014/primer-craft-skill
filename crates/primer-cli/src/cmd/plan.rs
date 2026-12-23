@@ -348,6 +348,15 @@ pub fn build_plan(
         } else if has_any(
             &lower,
             &["tauri", "desktop app", "desktop", "mac app", "windows app"],
+        ) && !has_any(
+            &lower_utf8,
+            &[
+                "không cần cài desktop",
+                "không cần desktop",
+                "bỏ desktop",
+                "no desktop",
+                "without desktop",
+            ],
         ) {
             Some("desktop-tauri".to_string())
         } else if has_any(
@@ -381,6 +390,8 @@ pub fn build_plan(
                 "webllm",
                 "chatbot",
                 "trợ lý ai",
+                "gemma4",
+                "31b-cloud",
             ],
         ) {
             Some("ollama-local-plus-offline".to_string())

@@ -3,28 +3,24 @@ import './styles/main.css';
 
 import lessonsData from './content/lessons.json';
 import {
+  LUT_PRESETS,
+  TRANSITION_PRESETS,
   applyAction,
   computeTelemetry,
   createInitialState,
-  exportConcatJsonRpcBatch,
-  exportConcatProjectJson,
+  exportCuesToSrt,
+  exportProjectJson,
+  exportToolLogJsonl,
   formatTimecode,
   getTimelineDuration,
+  parseSrtToWordCues,
 } from './model/cutlineModel.js';
-import {
-  renderArchitectureSvg,
-  renderEasingSvg,
-  renderFrameMonitorSvg,
-  renderTimelineSvg,
-} from './components/svgDiagrams.js';
-import {
-  DEFAULT_MODEL,
-  DEFAULT_OLLAMA_URL,
-  askAiDirector,
-  pingConcatBridge,
-  probeProvider,
-  sendRpcViaBridge,
-} from './ai/directorAgent.js';
+import { renderArchitectureSvg, renderEasingSvg, renderTimelineSvg } from './components/svgDiagrams.js';
+import { DEFAULT_MODEL, DEFAULT_OLLAMA_URL, askAiDirector, probeProvider } from './ai/directorAgent.js';
+import { StudioCompositor, capturePreviewPngBase64 } from './engine/compositor.js';
+import { StudioAudioMixer, alignWordsOffline } from './engine/audioMixer.js';
+import { exportTimelineVideo } from './engine/exporter.js';
+import { importMediaFile, isOpfsAvailable, listOpfsFiles } from './engine/opfsVault.js';
 import {
   exportDbBytes,
   getRecipeCount,
@@ -46,21 +42,31 @@ import {
 let state = createInitialState('case-1');
 let playTimer = null;
 
-// Ephemeral UI / session-only state (never persists secrets)
+const compositor = new StudioCompositor();
+const audioMixer = new StudioAudioMixer();
+
 const ui = {
   provider: 'ollama',
   baseUrl: DEFAULT_OLLAMA_URL,
   model: DEFAULT_MODEL,
   apiKey: '',
+  attachVision: true,
   providerStatus: '',
   aiPrompt: '',
   aiBusy: false,
   aiPlan: null,
-  bridgeToken: '',
-  bridgeStatus: '',
   grillStep: 0,
   brief: {},
   recipeCount: 0,
+  opfsCount: 0,
+  opfsStatus: 'checking…',
+  mediaStatus: '',
+  localAiStatus: '',
+  exportRes: '720p',
+  exportBusy: false,
+  exportPct: 0,
+  exportStatus: '',
+  lastExportMeta: null,
 };
 
 function esc(s) {
@@ -83,8 +89,13 @@ function dispatch(action, juiceTarget = null) {
   state = next;
 
   const newStars = state.completedCases[state.activeCaseId] || 0;
-  if (newStars > prevStars) {
-    saveCaseProgress(state.activeCaseId, newStars);
+  if (newStars > prevStars) saveCaseProgress(state.activeCaseId, newStars);
+
+  if (state.pendingSideEffect === 'export') {
+    state = applyAction(state, { type: 'CLEAR_SIDE_EFFECT' }).state;
+    runExportFlow();
+  } else if (state.pendingSideEffect === 'preview') {
+    state = applyAction(state, { type: 'CLEAR_SIDE_EFFECT' }).state;
   }
 
   for (const ev of events) {
@@ -94,60 +105,66 @@ function dispatch(action, juiceTarget = null) {
     }
   }
 
+  if (action.type === 'SET_EFFECT' || action.type === 'APPLY_EDIT_BATCH' || action.type === 'SET_TRANSFORM') {
+    compositor.ensureWebGL2();
+  }
+  audioMixer.applyMix(state);
   document.documentElement.setAttribute('data-theme', state.theme);
   document.documentElement.lang = state.lang;
   render();
 }
 
-function downloadText(filename, text, mime = 'application/json') {
-  const blob = new Blob([text], { type: mime });
+function downloadBlob(filename, blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 500);
-}
-
-function downloadBytes(filename, bytes) {
-  const blob = new Blob([bytes], { type: 'application/octet-stream' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 500);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function togglePlay() {
   if (playTimer) {
     clearInterval(playTimer);
     playTimer = null;
+    audioMixer.stopPreview();
     renderTransport();
     return;
   }
+  audioMixer.startPreview(state);
   playTimer = setInterval(() => {
     const dur = getTimelineDuration(state);
-    const nextT = state.playhead + 0.08 >= dur ? 0 : state.playhead + 0.08;
+    const nextT = state.playhead + 0.06 >= dur ? 0 : state.playhead + 0.06;
     state = applyAction(state, { type: 'SEEK', time: nextT }).state;
+    audioMixer.applyMix(state);
     updateMonitorAndTimeline();
-  }, 80);
+  }, 60);
   renderTransport();
 }
 
 function updateMonitorAndTimeline() {
   const tel = computeTelemetry(state);
-  const monWrap = document.getElementById('monitor-wrap');
-  const tlWrap = document.getElementById('timeline-wrap');
-  const tc = document.getElementById('tc-readout');
-  const telStrip = document.getElementById('telemetry-strip');
+  const canvas = document.getElementById('stage-canvas');
+  if (canvas) {
+    compositor.renderToCanvas(canvas, state, { cleanFeed: false });
+  }
+  const rBadge = document.getElementById('renderer-badge');
+  const resBadge = document.getElementById('res-badge');
+  if (rBadge) rBadge.textContent = `${compositor.mode.toUpperCase()} · ${state.effects.lut} · ${state.effects.transition}`;
+  if (resBadge) {
+    const dims = state.aspect === '9:16' ? '1080×1920' : state.aspect === '1:1' ? '1080×1080' : '1920×1080';
+    resBadge.textContent = `${dims} · ${state.fps}fps`;
+  }
 
-  if (monWrap) monWrap.innerHTML = renderFrameMonitorSvg(state);
+  const tlWrap = document.getElementById('timeline-wrap');
   if (tlWrap) {
     tlWrap.innerHTML = renderTimelineSvg(state);
     bindTimelineClick();
   }
+  const tc = document.getElementById('tc-readout');
   if (tc) tc.textContent = formatTimecode(state.playhead);
+
+  const telStrip = document.getElementById('telemetry-strip');
   if (telStrip) {
     telStrip.innerHTML = [
       `<span class="tel-pill">${esc(state.aspect)}</span>`,
@@ -166,9 +183,46 @@ function bindTimelineClick() {
     const rect = svg.getBoundingClientRect();
     const relX = ((e.clientX - rect.left) / rect.width) * 760;
     const ratio = Math.max(0, Math.min(1, (relX - 60) / (760 - 80)));
-    const targetTime = ratio * getTimelineDuration(state);
-    dispatch({ type: 'SEEK', time: targetTime });
+    dispatch({ type: 'SEEK', time: ratio * getTimelineDuration(state) });
   });
+}
+
+async function runExportFlow() {
+  if (ui.exportBusy) return;
+  compositor.ensureWebGL2();
+  ui.exportBusy = true;
+  ui.exportPct = 2;
+  ui.exportStatus = 'Probing WebCodecs H.264 / WebM…';
+  renderStudioPanel();
+  try {
+    const result = await exportTimelineVideo({
+      compositor,
+      state,
+      resolution: ui.exportRes,
+      maxSeconds: 5,
+      onProgress: (pct, status) => {
+        ui.exportPct = pct;
+        ui.exportStatus = status;
+        const bar = document.getElementById('export-fill');
+        const txt = document.getElementById('export-status');
+        if (bar) bar.style.width = `${pct}%`;
+        if (txt) txt.textContent = status;
+      },
+    });
+    ui.lastExportMeta = {
+      filename: result.filename,
+      format: result.format,
+      codec: result.codec,
+      sizeKb: Math.round(result.sizeBytes / 1024),
+    };
+    downloadBlob(result.filename, result.blob);
+    ui.exportStatus = `Exported ${result.filename} (${ui.lastExportMeta.sizeKb} KB · ${result.codec})`;
+  } catch (err) {
+    ui.exportStatus = `Export failed: ${err.message}`;
+  } finally {
+    ui.exportBusy = false;
+    renderStudioPanel();
+  }
 }
 
 function renderHeaderControls() {
@@ -251,6 +305,183 @@ function renderTransport() {
   }
 }
 
+function renderStudioPanel() {
+  const el = document.getElementById('studio-panel');
+  if (!el) return;
+  const vi = state.lang === 'vi';
+
+  el.innerHTML = `
+    <div class="panel-head">
+      <h2 class="panel-title">${vi ? 'Phòng dựng Web NLE (0 app desktop)' : 'Standalone Web NLE Studio'}</h2>
+      <span class="mono-pill" id="opfs-pill">OPFS: ${ui.opfsCount} files</span>
+    </div>
+    <div class="studio-grid">
+      <div class="studio-card">
+        <h3>${vi ? '1. Kho Media (OPFS)' : '1. Media Bin (OPFS)'}</h3>
+        <div class="btn-row" style="margin-top:0;">
+          <label class="btn-chip" style="display:inline-flex;align-items:center;cursor:pointer;">
+            ${vi ? '+ Nhập Video/Audio' : '+ Import Media'}
+            <input id="inp-media" type="file" accept="video/*,audio/*,image/*" multiple style="display:none;" />
+          </label>
+        </div>
+        <div class="asset-list">
+          ${state.mediaAssets
+            .map(
+              (a) => `<div class="asset-item">
+                <span>${esc(a.name)} <span class="mono-muted">(${esc(a.source)})</span></span>
+                <button class="btn-chip" style="min-height:28px;padding:2px 8px;font-size:0.74rem;" type="button" data-add-asset="${esc(a.id)}">+ Add</button>
+              </div>`
+            )
+            .join('')}
+        </div>
+        ${ui.mediaStatus ? `<p class="status-line">${esc(ui.mediaStatus)}</p>` : ''}
+      </div>
+
+      <div class="studio-card">
+        <h3>${vi ? '2. Màu WebGL2, Chuyển cảnh & Tách nền' : '2. Color, Transitions & Cutout'}</h3>
+        <div class="field-row" style="margin-top:0;">
+          <label for="sel-lut">LUT</label>
+          <select id="sel-lut">${LUT_PRESETS.map((l) => `<option value="${l}" ${state.effects.lut === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        </div>
+        <div class="field-row">
+          <label for="sel-trans">${vi ? 'Chuyển cảnh' : 'Transition'}</label>
+          <select id="sel-trans">${TRANSITION_PRESETS.map((tr) => `<option value="${tr}" ${state.effects.transition === tr ? 'selected' : ''}>${tr}</option>`).join('')}</select>
+        </div>
+        <div class="btn-row">
+          <button class="btn-chip" type="button" id="btn-chroma">${vi ? 'Chroma Key' : 'Chroma Key'}: ${state.effects.cutoutMode === 'chroma' ? 'ON' : 'OFF'}</button>
+          <button class="btn-chip" type="button" id="btn-ai-cutout">${vi ? 'AI Tách nền (ONNX)' : 'AI Cutout (ONNX)'}</button>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <h3>${vi ? '3. Âm thanh & Phụ đề (Whisper / SRT)' : '3. Audio & Captions (Whisper / SRT)'}</h3>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn-chip" type="button" id="btn-voice-iso">${vi ? 'Lọc giọng' : 'Voice Iso'}: ${state.audioMix.voiceIsolation ? 'ON' : 'OFF'}</button>
+          <button class="btn-chip" type="button" id="btn-offline-cap">${vi ? 'Auto-Cap Offline' : 'Fast Offline Cap'}</button>
+          <button class="btn-chip" type="button" id="btn-whisper-cap">Whisper STT</button>
+          <label class="btn-chip" style="display:inline-flex;align-items:center;cursor:pointer;">
+            Import SRT
+            <input id="inp-srt" type="file" accept=".srt,.txt" style="display:none;" />
+          </label>
+          <button class="btn-chip" type="button" id="btn-exp-srt">Export SRT</button>
+        </div>
+        <p class="status-line" id="local-ai-status" aria-live="polite">${esc(ui.localAiStatus || `${state.captions.length} word cues · lazy ML not loaded`)}</p>
+      </div>
+
+      <div class="studio-card">
+        <h3>${vi ? '4. Xuất Video thật (WebCodecs / WebM)' : '4. Export Real Video (Local)'}</h3>
+        <div class="btn-row" style="margin-top:0;">
+          <select id="sel-exp-res" style="width:auto;" aria-label="Export resolution">
+            <option value="720p" ${ui.exportRes === '720p' ? 'selected' : ''}>720p</option>
+            <option value="1080p" ${ui.exportRes === '1080p' ? 'selected' : ''}>1080p</option>
+          </select>
+          <button class="btn-primary" type="button" id="btn-export-video" ${ui.exportBusy ? 'disabled' : ''}>
+            ${ui.exportBusy ? (vi ? 'Đang xuất…' : 'Exporting…') : (vi ? 'Xuất Video (.mp4)' : 'Export Video')}
+          </button>
+        </div>
+        <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="export-fill" style="width:${ui.exportPct}%;"></div></div>
+        <p class="status-line" id="export-status" aria-live="polite">${esc(ui.exportStatus || 'Hardware WebCodecs H.264 MP4 with automatic WebM fallback')}</p>
+      </div>
+    </div>
+  `;
+
+  el.querySelector('#inp-media')?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    for (const f of files) {
+      try {
+        const asset = await importMediaFile(f);
+        dispatch({ type: 'REGISTER_MEDIA', asset });
+        ui.mediaStatus = `Imported ${asset.name} (${asset.source})`;
+      } catch (err) {
+        ui.mediaStatus = err.message;
+      }
+    }
+    const opfsList = await listOpfsFiles();
+    ui.opfsCount = opfsList.length;
+    renderStudioPanel();
+  });
+
+  el.querySelectorAll('[data-add-asset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const asset = state.mediaAssets.find((m) => m.id === btn.dataset.addAsset);
+      if (asset) dispatch({ type: 'ADD_CLIP', asset });
+    });
+  });
+
+  el.querySelector('#sel-lut')?.addEventListener('change', (e) => dispatch({ type: 'SET_EFFECT', lut: e.target.value }));
+  el.querySelector('#sel-trans')?.addEventListener('change', (e) => dispatch({ type: 'SET_EFFECT', transition: e.target.value }));
+  el.querySelector('#btn-chroma')?.addEventListener('click', () =>
+    dispatch({ type: 'SET_EFFECT', cutoutMode: state.effects.cutoutMode === 'chroma' ? 'off' : 'chroma' })
+  );
+  el.querySelector('#btn-ai-cutout')?.addEventListener('click', async () => {
+    ui.localAiStatus = 'Loading ONNX cutout module…';
+    renderStudioPanel();
+    try {
+      const { runLocalBackgroundCutout } = await import('./ai/localMediaAi.js');
+      const canvas = document.getElementById('stage-canvas');
+      const mask = await runLocalBackgroundCutout({
+        sourceCanvas: canvas,
+        onProgress: (msg) => {
+          ui.localAiStatus = msg;
+          const st = document.getElementById('local-ai-status');
+          if (st) st.textContent = msg;
+        },
+      });
+      compositor.setAiMask(mask);
+      dispatch({ type: 'SET_EFFECT', cutoutMode: 'ai-matte' });
+    } catch (err) {
+      ui.localAiStatus = `AI Cutout unavailable (${err.message}). Chroma Key stays instant offline.`;
+      renderStudioPanel();
+    }
+  });
+
+  el.querySelector('#btn-voice-iso')?.addEventListener('click', () =>
+    dispatch({ type: 'SET_AUDIO_MIX', voiceIsolation: !state.audioMix.voiceIsolation })
+  );
+  el.querySelector('#btn-offline-cap')?.addEventListener('click', () => {
+    const script = state.captions.map((c) => c.word).join(' ');
+    const cues = alignWordsOffline(script, getTimelineDuration(state), state.deadAirStart);
+    ui.localAiStatus = `Offline aligned ${cues.length} words in < 5 ms`;
+    dispatch({ type: 'SET_CAPTIONS', cues, safe: state.captionSafe });
+  });
+  el.querySelector('#btn-whisper-cap')?.addEventListener('click', async () => {
+    ui.localAiStatus = 'Loading Whisper WebGPU/WASM…';
+    renderStudioPanel();
+    try {
+      const { runLocalWhisperCaptions } = await import('./ai/localMediaAi.js');
+      const cues = await runLocalWhisperCaptions({
+        audioBuffer: null,
+        onProgress: (msg) => {
+          ui.localAiStatus = msg;
+          const st = document.getElementById('local-ai-status');
+          if (st) st.textContent = msg;
+        },
+      });
+      if (cues.length) dispatch({ type: 'SET_CAPTIONS', cues, safe: true });
+      ui.localAiStatus = `Whisper generated ${cues.length} cues`;
+    } catch (err) {
+      ui.localAiStatus = `Whisper unavailable (${err.message}). Use Fast Offline Cap or Import SRT.`;
+      renderStudioPanel();
+    }
+  });
+  el.querySelector('#inp-srt')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const cues = parseSrtToWordCues(await file.text());
+    if (cues.length) {
+      ui.localAiStatus = `Imported ${cues.length} SRT words`;
+      dispatch({ type: 'SET_CAPTIONS', cues, safe: state.captionSafe });
+    }
+  });
+  el.querySelector('#btn-exp-srt')?.addEventListener('click', () => {
+    downloadBlob('cutline-captions.srt', new Blob([exportCuesToSrt(state.captions)], { type: 'text/plain' }));
+  });
+  el.querySelector('#sel-exp-res')?.addEventListener('change', (e) => {
+    ui.exportRes = e.target.value;
+  });
+  el.querySelector('#btn-export-video')?.addEventListener('click', runExportFlow);
+}
+
 function renderContextualVisual() {
   const host = document.getElementById('contextual-visual');
   if (!host) return;
@@ -267,12 +498,12 @@ function renderContextualVisual() {
   host.className = 'panel';
   const tel = computeTelemetry(state);
   const vi = state.lang === 'vi';
-  const rpcLines = state.rpcLog.slice(-6).map((l) => JSON.stringify(l)).join('\n');
+  const lines = state.rpcLog.slice(-6).map((l) => JSON.stringify(l)).join('\n');
   host.innerHTML = `<div class="panel-head">
-      <h2 class="panel-title">${vi ? 'Nhật ký JSON-RPC 2.0 (Concat API)' : 'Live JSON-RPC 2.0 Log (Concat API)'}</h2>
+      <h2 class="panel-title">${vi ? 'Nhật ký 16-Tool nội bộ (1 Undo)' : 'Live 16-Tool Command Log'}</h2>
       <span class="mono-pill">${tel.clipCount} clips · ${tel.totalDuration.toFixed(1)}s</span>
     </div>
-    <pre class="code-box" aria-live="polite">${esc(rpcLines)}</pre>`;
+    <pre class="code-box" aria-live="polite">${esc(lines)}</pre>`;
 }
 
 function renderLessonPanel() {
@@ -290,7 +521,7 @@ function renderLessonPanel() {
       <span class="mono-pill">${esc(t(lsn.level))}</span>
     </div>
     <p style="margin:0 0 6px;">${esc(t(lsn.summary))}</p>
-    <p class="mono-muted" style="margin:0;">API: ${esc(lsn.concatApi)}</p>
+    <p class="mono-muted" style="margin:0;">Tools: ${esc(lsn.concatApi)}</p>
     <div class="analogy-box">${esc(t(lsn.analogy))}</div>
     ${lsn.steps
       .map(
@@ -343,7 +574,7 @@ function renderControlsPanel() {
       <button class="btn-chip" type="button" id="btn-clear-dead">${vi ? 'Xóa khoảng lặng' : 'Trim Dead Air'}</button>
       <button class="btn-chip" type="button" id="btn-aspect">${vi ? 'Tỷ lệ' : 'Aspect'}: ${esc(state.aspect)}</button>
       <button class="btn-chip" type="button" id="btn-safe">${state.captionSafe ? (vi ? 'Phụ đề: An toàn' : 'Caption: Safe') : (vi ? 'Đưa vào vùng an toàn' : 'Move to Safe Zone')}</button>
-      <button class="btn-chip" type="button" id="btn-duck">${vi ? 'Hạ nhạc A2' : 'Duck A2'}: ${state.duckMusic ? 'ON' : 'OFF'}</button>
+      <button class="btn-chip" type="button" id="btn-duck">${vi ? 'Hạ nhạc A2' : 'Duck A2'}: ${state.audioMix.duckMusic ? 'ON' : 'OFF'}</button>
     </div>
     <div class="field-row">
       <label for="rng-jcut"><span>${vi ? 'Độ dẫn J-Cut (A1 sớm hơn V2)' : 'J-Cut Lead (A1 ahead of V2)'}</span><span class="mono-pill">${state.jCutLead.toFixed(2)}s</span></label>
@@ -354,7 +585,7 @@ function renderControlsPanel() {
       <input id="rng-scale" type="range" min="1" max="1.3" step="0.02" value="${state.endScale}" />
     </div>
     <div class="btn-row">
-      <button class="btn-chip" type="button" id="btn-ease">${vi ? 'Easing' : 'Easing'}: ${esc(state.easing)}</button>
+      <button class="btn-chip" type="button" id="btn-ease">Easing: ${esc(state.easing)}</button>
       <button class="btn-chip" type="button" id="btn-speed">${vi ? 'Tốc độ' : 'Speed'}: ${state.speed.toFixed(2)}x</button>
       <button class="btn-chip" type="button" id="btn-pitch">Pitch: ${state.preservePitch ? 'LOCK' : 'RAW'}</button>
     </div>
@@ -369,8 +600,8 @@ function renderControlsPanel() {
               state.lastCaseResult.passed
                 ? `${vi ? 'Đạt yêu cầu!' : 'Cut Passed!'} ${'★'.repeat(state.lastCaseResult.stars)}${'☆'.repeat(3 - state.lastCaseResult.stars)}`
                 : vi
-                  ? 'Chưa đạt hết tiêu chí đỏ phía trên. Thử sửa tiếp hoặc bấm Gợi ý.'
-                  : 'Some red telemetry checks still fail. Fix them or open a Hint.'
+                  ? 'Chưa đạt hết tiêu chí đỏ phía trên.'
+                  : 'Some red telemetry checks still fail.'
             }
           </div>`
         : ''
@@ -379,9 +610,10 @@ function renderControlsPanel() {
 
   el.querySelector('#btn-check')?.addEventListener('click', (e) => dispatch({ type: 'CHECK_CASE' }, e.currentTarget));
   el.querySelector('#btn-clear-dead')?.addEventListener('click', (e) => dispatch({ type: 'CLEAR_DEAD_AIR' }, e.currentTarget));
-  el.querySelector('#btn-aspect')?.addEventListener('click', () =>
-    dispatch({ type: 'SET_ASPECT', value: state.aspect === '9:16' ? '16:9' : '9:16' })
-  );
+  el.querySelector('#btn-aspect')?.addEventListener('click', () => {
+    const next = state.aspect === '16:9' ? '9:16' : state.aspect === '9:16' ? '1:1' : '16:9';
+    dispatch({ type: 'SET_ASPECT', value: next });
+  });
   el.querySelector('#btn-safe')?.addEventListener('click', () => dispatch({ type: 'SET_CAPTION_SAFE', value: true }));
   el.querySelector('#btn-duck')?.addEventListener('click', () => dispatch({ type: 'TOGGLE_DUCK' }));
   el.querySelector('#btn-ease')?.addEventListener('click', () =>
@@ -391,18 +623,17 @@ function renderControlsPanel() {
     dispatch({ type: 'SET_SPEED', value: state.speed >= 1.25 ? 1.0 : 1.25 })
   );
   el.querySelector('#btn-pitch')?.addEventListener('click', () => dispatch({ type: 'TOGGLE_PITCH' }));
-
   el.querySelector('#rng-jcut')?.addEventListener('input', (e) => {
     state = applyAction(state, { type: 'SET_JCUT', value: Number(e.target.value) }).state;
     updateMonitorAndTimeline();
-    const labelSpan = el.querySelector('label[for="rng-jcut"] .mono-pill');
-    if (labelSpan) labelSpan.textContent = `${state.jCutLead.toFixed(2)}s`;
+    const s = el.querySelector('label[for="rng-jcut"] .mono-pill');
+    if (s) s.textContent = `${state.jCutLead.toFixed(2)}s`;
   });
   el.querySelector('#rng-scale')?.addEventListener('input', (e) => {
     state = applyAction(state, { type: 'SET_KEYFRAME', value: Number(e.target.value) }).state;
     updateMonitorAndTimeline();
-    const labelSpan = el.querySelector('label[for="rng-scale"] .mono-pill');
-    if (labelSpan) labelSpan.textContent = `${state.endScale.toFixed(2)}x`;
+    const s = el.querySelector('label[for="rng-scale"] .mono-pill');
+    if (s) s.textContent = `${state.endScale.toFixed(2)}x`;
   });
   el.querySelectorAll('[data-case]').forEach((btn) => {
     btn.addEventListener('click', () => dispatch({ type: 'LOAD_CASE', caseId: btn.dataset.case }, btn));
@@ -417,44 +648,21 @@ function renderGrillCard(vi) {
         ui.brief.format
           ? `${vi ? 'Đã lưu:' : 'Saved:'} ${esc(ui.brief.format)} · ${esc(ui.brief.pacing || 'snappy')} · ${esc(ui.brief.captions || 'word-timed')}`
           : vi
-            ? '3 câu hỏi ngắn giúp cấu hình khung hình & nhịp dựng lưu vào SQLite.'
-            : '3 quick single-turn questions to save your Concat edit profile in SQLite.'
+            ? '3 câu hỏi nhanh lưu cấu hình dựng vào SQLite.'
+            : '3 quick single-turn questions saved to SQLite WASM.'
       }</p>
       <button class="btn-chip" type="button" id="btn-grill-start">${vi ? 'Bắt đầu' : 'Start Brief'}</button>
     </div>`;
   }
   const steps = [
-    {
-      key: 'format',
-      q: vi ? '1/3 · Video đăng ở đâu?' : '1/3 · Where will you publish?',
-      opts: [
-        { val: '9:16', label: 'Shorts / Reels / TikTok (9:16)' },
-        { val: '16:9', label: 'YouTube / Tutorial (16:9)' },
-      ],
-    },
-    {
-      key: 'pacing',
-      q: vi ? '2/3 · Nhịp dựng mong muốn?' : '2/3 · Target edit pacing?',
-      opts: [
-        { val: 'snappy', label: vi ? 'Nhanh & gọn (J-cut + 1.25x)' : 'Snappy (J-cut + 1.25x)' },
-        { val: 'calm', label: vi ? 'Từ tốn (1.0x, ease-out)' : 'Calm (1.0x, ease-out)' },
-      ],
-    },
-    {
-      key: 'captions',
-      q: vi ? '3/3 · Kiểu phụ đề?' : '3/3 · Caption style?',
-      opts: [
-        { val: 'word-timed', label: vi ? 'Chạy từng từ trong vùng an toàn' : 'Word-timed in safe zone' },
-        { val: 'minimal', label: vi ? 'Tối giản' : 'Minimal' },
-      ],
-    },
+    { key: 'format', q: vi ? '1/3 · Video đăng ở đâu?' : '1/3 · Publish format?', opts: [{ val: '9:16', label: 'Shorts / Reels (9:16)' }, { val: '16:9', label: 'YouTube (16:9)' }, { val: '1:1', label: 'Square (1:1)' }] },
+    { key: 'pacing', q: vi ? '2/3 · Nhịp dựng?' : '2/3 · Edit pacing?', opts: [{ val: 'snappy', label: 'Snappy (J-cut + 1.25x)' }, { val: 'calm', label: 'Calm (1.0x, ease-out)' }] },
+    { key: 'captions', q: vi ? '3/3 · Kiểu phụ đề?' : '3/3 · Caption style?', opts: [{ val: 'word-timed', label: 'Word-timed safe zone' }, { val: 'minimal', label: 'Minimal' }] },
   ];
   const cur = steps[ui.grillStep - 1];
   return `<div class="grill-card">
     <strong>${esc(cur.q)}</strong>
-    <div class="btn-row">${cur.opts
-      .map((o) => `<button class="btn-chip" type="button" data-grill-val="${esc(o.val)}" data-grill-key="${esc(cur.key)}">${esc(o.label)}</button>`)
-      .join('')}</div>
+    <div class="btn-row">${cur.opts.map((o) => `<button class="btn-chip" type="button" data-grill-val="${esc(o.val)}" data-grill-key="${esc(cur.key)}">${esc(o.label)}</button>`).join('')}</div>
   </div>`;
 }
 
@@ -464,7 +672,7 @@ function renderAiPanel() {
   const vi = state.lang === 'vi';
   el.innerHTML = `
     <div class="panel-head">
-      <h2 class="panel-title">${vi ? 'Đạo diễn AI (Gemma4 31B)' : 'AI Director (Gemma4 31B)'}</h2>
+      <h2 class="panel-title">${vi ? 'AI Editor trực tiếp (Gemma4 Vision)' : 'Direct AI Video Editor (Vision)'}</h2>
       <span class="mono-pill">${esc(ui.provider)}</span>
     </div>
     <div class="field-row" style="margin-top:0;">
@@ -476,41 +684,33 @@ function renderAiPanel() {
         <option value="offline" ${ui.provider === 'offline' ? 'selected' : ''}>Offline Deterministic Director (0 net)</option>
       </select>
     </div>
-    <div class="field-row">
-      <label for="ai-url">Endpoint URL</label>
-      <input id="ai-url" type="text" value="${esc(ui.baseUrl)}" />
-    </div>
-    <div class="field-row">
-      <label for="ai-model">Model</label>
-      <input id="ai-model" type="text" value="${esc(ui.model)}" />
-    </div>
+    <div class="field-row"><label for="ai-url">Endpoint URL</label><input id="ai-url" type="text" value="${esc(ui.baseUrl)}" /></div>
+    <div class="field-row"><label for="ai-model">Model</label><input id="ai-model" type="text" value="${esc(ui.model)}" /></div>
     ${
       ui.provider === 'proxy' || ui.provider === 'openai'
-        ? `<div class="field-row">
-            <label for="ai-key">Session BYOK Key (memory only)</label>
-            <input id="ai-key" type="password" value="${esc(ui.apiKey)}" placeholder="Not saved to disk" />
-          </div>`
+        ? `<div class="field-row"><label for="ai-key">Session BYOK Key (RAM only)</label><input id="ai-key" type="password" value="${esc(ui.apiKey)}" placeholder="Not saved" /></div>`
         : ''
     }
     <div class="btn-row">
       <button class="btn-chip" type="button" id="btn-ai-probe">${vi ? 'Kiểm tra kết nối' : 'Test Connect'}</button>
+      <label class="check-row"><input id="chk-vision" type="checkbox" ${ui.attachVision ? 'checked' : ''} /> ${vi ? 'Gửi preview_frame (Vision)' : 'Attach preview_frame (Vision)'}</label>
     </div>
-    ${ui.providerStatus ? `<p class="status-line" id="ai-status" aria-live="polite">${esc(ui.providerStatus)}</p>` : '<p class="status-line" id="ai-status" aria-live="polite"></p>'}
+    <p class="status-line" id="ai-status" aria-live="polite">${esc(ui.providerStatus)}</p>
     <div class="field-row">
-      <label for="ai-prompt">${vi ? 'Yêu cầu dựng video (EN / VI)' : 'Editing request (EN / VI)'}</label>
-      <textarea id="ai-prompt" placeholder="Trim dead air, switch to 9:16, add J-cut and safe captions with push-in zoom.">${esc(ui.aiPrompt)}</textarea>
+      <label for="ai-prompt">${vi ? 'Lệnh chỉnh sửa trực tiếp (EN / VI)' : 'Direct editing prompt (EN / VI)'}</label>
+      <textarea id="ai-prompt" placeholder="Inspect frame, apply teal-orange look, dissolve transition, 9:16, trim dead air, and isolate voice.">${esc(ui.aiPrompt)}</textarea>
     </div>
     <div class="btn-row">
       <button class="btn-primary" type="button" id="btn-ai-ask" ${ui.aiBusy ? 'disabled' : ''}>${
-        ui.aiBusy ? (vi ? 'Đang suy nghĩ…' : 'Planning…') : (vi ? 'Gửi AI Director' : 'Ask AI Director')
+        ui.aiBusy ? (vi ? 'Đang soi frame…' : 'Inspecting…') : (vi ? 'Gửi AI Editor' : 'Ask AI Director')
       }</button>
-      <button class="btn-chip" type="button" id="btn-ai-sample">${vi ? 'Mẫu nhanh' : 'Sample'}</button>
+      <button class="btn-chip" type="button" id="btn-ai-sample">${vi ? 'Mẫu Vision' : 'Sample'}</button>
     </div>
     ${
       ui.aiPlan
         ? `<div class="ai-reply" id="ai-reply" aria-live="polite">
             <div style="display:flex;justify-content:space-between;gap:8px;">
-              <strong>${esc(ui.aiPlan.model || ui.aiPlan.provider)}</strong>
+              <strong>${esc(ui.aiPlan.model || ui.aiPlan.provider)}${ui.aiPlan.visionUsed ? ' · Vision' : ''}</strong>
               <span class="mono-muted">${ui.aiPlan.latencyMs ? `${ui.aiPlan.latencyMs}ms` : esc(ui.aiPlan.provider)}</span>
             </div>
             <p style="margin:6px 0;">${esc(ui.aiPlan.summary)}</p>
@@ -533,22 +733,15 @@ function renderAiPanel() {
     ui.providerStatus = '';
     renderAiPanel();
   });
-  el.querySelector('#ai-url')?.addEventListener('input', (e) => {
-    ui.baseUrl = e.target.value;
-  });
-  el.querySelector('#ai-model')?.addEventListener('input', (e) => {
-    ui.model = e.target.value;
-  });
-  el.querySelector('#ai-key')?.addEventListener('input', (e) => {
-    ui.apiKey = e.target.value;
-  });
-  el.querySelector('#ai-prompt')?.addEventListener('input', (e) => {
-    ui.aiPrompt = e.target.value;
-  });
+  el.querySelector('#ai-url')?.addEventListener('input', (e) => { ui.baseUrl = e.target.value; });
+  el.querySelector('#ai-model')?.addEventListener('input', (e) => { ui.model = e.target.value; });
+  el.querySelector('#ai-key')?.addEventListener('input', (e) => { ui.apiKey = e.target.value; });
+  el.querySelector('#chk-vision')?.addEventListener('change', (e) => { ui.attachVision = e.target.checked; });
+  el.querySelector('#ai-prompt')?.addEventListener('input', (e) => { ui.aiPrompt = e.target.value; });
   el.querySelector('#btn-ai-sample')?.addEventListener('click', () => {
     ui.aiPrompt = vi
-      ? 'Cắt khoảng lặng đầu, tạo J-cut, chuyển sang 9:16, đưa phụ đề vào vùng an toàn và zoom nhẹ.'
-      : 'Clean rough cut for 9:16 shorts: trim dead air, add 0.75s J-cut, safe captions, and 1.12x push-in.';
+      ? 'Soi khung hình này: chuyển sang 9:16, xóa khoảng lặng, màu teal-orange, lọc giọng và giữ phụ đề trong vùng an toàn.'
+      : 'Inspect this frame: trim dead air, switch to 9:16, apply teal-orange look, enable voice isolation, and keep captions in safe zone.';
     const ta = el.querySelector('#ai-prompt');
     if (ta) ta.value = ui.aiPrompt;
   });
@@ -558,10 +751,12 @@ function renderAiPanel() {
     renderAiPanel();
   });
   el.querySelector('#btn-ai-ask')?.addEventListener('click', async () => {
-    const promptText = ui.aiPrompt.trim() || 'Clean rough cut for 9:16 with J-cut and safe captions';
+    const promptText = ui.aiPrompt.trim() || 'Inspect this frame: trim dead air, teal-orange LUT, 9:16, safe captions';
     ui.aiPrompt = promptText;
     ui.aiBusy = true;
     renderAiPanel();
+    const canvas = document.getElementById('stage-canvas');
+    const previewPngBase64 = ui.attachVision && canvas ? capturePreviewPngBase64(canvas, 512) : null;
     ui.aiPlan = await askAiDirector({
       prompt: promptText,
       state,
@@ -569,6 +764,7 @@ function renderAiPanel() {
       baseUrl: ui.baseUrl,
       model: ui.model,
       apiKey: ui.apiKey,
+      previewPngBase64,
     });
     ui.aiBusy = false;
     renderAiPanel();
@@ -579,21 +775,14 @@ function renderAiPanel() {
   });
   el.querySelector('#btn-save-recipe')?.addEventListener('click', () => {
     if (!ui.aiPlan) return;
-    saveRecipe({
-      title: ui.aiPlan.summary,
-      prompt: ui.aiPrompt,
-      rpcJson: JSON.stringify(ui.aiPlan.commands),
-    });
+    saveRecipe({ title: ui.aiPlan.summary, prompt: ui.aiPrompt, rpcJson: JSON.stringify(ui.aiPlan.commands) });
     ui.recipeCount = getRecipeCount();
     const pill = document.getElementById('db-pill');
     if (pill) pill.textContent = `SQLite: ${ui.recipeCount} recipes`;
     const cnt = document.getElementById('recipe-count');
     if (cnt) cnt.textContent = String(ui.recipeCount);
   });
-  el.querySelector('#btn-grill-start')?.addEventListener('click', () => {
-    ui.grillStep = 1;
-    renderAiPanel();
-  });
+  el.querySelector('#btn-grill-start')?.addEventListener('click', () => { ui.grillStep = 1; renderAiPanel(); });
   el.querySelectorAll('[data-grill-val]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const k = btn.dataset.grillKey;
@@ -619,76 +808,44 @@ function renderExportPanel() {
   const vi = state.lang === 'vi';
   el.innerHTML = `
     <div class="panel-head">
-      <h2 class="panel-title">${vi ? 'Xuất Concat & Cầu nối Rust' : 'Concat Export & Rust Bridge'}</h2>
+      <h2 class="panel-title">${vi ? 'Sao lưu Project & SQLite' : 'Project & SQLite Backup'}</h2>
       <span class="mono-pill"><span id="recipe-count">${ui.recipeCount}</span> recipes</span>
     </div>
     <div class="btn-row">
-      <button class="btn-chip" type="button" id="btn-exp-proj">project.json (v1)</button>
-      <button class="btn-chip" type="button" id="btn-exp-rpc">commands.jsonl</button>
+      <button class="btn-chip" type="button" id="btn-exp-proj">project.json (v2 MIT)</button>
+      <button class="btn-chip" type="button" id="btn-exp-rpc">tools.jsonl</button>
       <button class="btn-chip" type="button" id="btn-exp-db">Export .db</button>
       <label class="btn-chip" style="display:inline-flex;align-items:center;cursor:pointer;">
         Import .db
         <input id="inp-imp-db" type="file" accept=".db,.sqlite" style="display:none;" />
       </label>
     </div>
-    <div class="field-row">
-      <label for="bridge-tok">${vi ? 'Concat Bridge Token (tùy chọn, chỉ lưu RAM)' : 'Optional Concat Bridge Token (session only)'}</label>
-      <input id="bridge-tok" type="password" value="${esc(ui.bridgeToken)}" placeholder="Leave blank if running simulator only" />
-    </div>
-    <div class="btn-row">
-      <button class="btn-chip" type="button" id="btn-bridge-ping">${vi ? 'Ping Bridge :7421' : 'Ping Bridge :7421'}</button>
-      <button class="btn-chip" type="button" id="btn-bridge-ver">concat.version</button>
-    </div>
-    <p class="status-line" id="bridge-status" aria-live="polite">${esc(ui.bridgeStatus || 'MCP: concat --mcp · TCP: 127.0.0.1:7420')}</p>
+    <p class="status-line">${esc(ui.opfsStatus)} · Clean-room MIT Web NLE</p>
   `;
 
   el.querySelector('#btn-exp-proj')?.addEventListener('click', () => {
-    downloadText('project.json', JSON.stringify(exportConcatProjectJson(state), null, 2));
+    downloadBlob('cutline-project-v2.json', new Blob([JSON.stringify(exportProjectJson(state), null, 2)], { type: 'application/json' }));
   });
   el.querySelector('#btn-exp-rpc')?.addEventListener('click', () => {
-    downloadText('concat-commands.jsonl', `${exportConcatJsonRpcBatch(state)}\n`, 'application/jsonl');
+    downloadBlob('cutline-tools.jsonl', new Blob([`${exportToolLogJsonl(state)}\n`], { type: 'application/jsonl' }));
   });
   el.querySelector('#btn-exp-db')?.addEventListener('click', () => {
     const bytes = exportDbBytes();
-    if (bytes) downloadBytes('cutline-lab.db', bytes);
+    if (bytes) downloadBlob('cutline-lab-v2.db', new Blob([bytes], { type: 'application/octet-stream' }));
   });
   el.querySelector('#inp-imp-db')?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const buf = new Uint8Array(await file.arrayBuffer());
-      const loaded = await importDbBytes(buf);
+      const loaded = await importDbBytes(new Uint8Array(await file.arrayBuffer()));
       state = { ...state, completedCases: loaded.completedCases };
       ui.brief = loaded.brief;
       ui.recipeCount = loaded.recipeCount;
       render();
     } catch (err) {
-      ui.bridgeStatus = `Import failed: ${err.message}`;
-      const st = el.querySelector('#bridge-status');
-      if (st) st.textContent = ui.bridgeStatus;
+      ui.opfsStatus = `Import failed: ${err.message}`;
+      renderExportPanel();
     }
-  });
-  el.querySelector('#bridge-tok')?.addEventListener('input', (e) => {
-    ui.bridgeToken = e.target.value;
-  });
-  el.querySelector('#btn-bridge-ping')?.addEventListener('click', async () => {
-    const res = await pingConcatBridge();
-    ui.bridgeStatus = res.ok
-      ? `Bridge OK · Concat reachable: ${res.concat_reachable}`
-      : res.note;
-    renderExportPanel();
-  });
-  el.querySelector('#btn-bridge-ver')?.addEventListener('click', async () => {
-    try {
-      const res = await sendRpcViaBridge({
-        token: ui.bridgeToken,
-        rpcLine: { jsonrpc: '2.0', id: 9, method: 'app.version', params: {} },
-      });
-      ui.bridgeStatus = JSON.stringify(res).slice(0, 140);
-    } catch (err) {
-      ui.bridgeStatus = `Bridge error: ${err.message}`;
-    }
-    renderExportPanel();
   });
 }
 
@@ -697,21 +854,16 @@ function openCmdPalette() {
   const list = document.getElementById('cmd-list');
   if (!dlg || !list) return;
   const items = [
-    ...lessonsData.lessons.map((l, i) => ({
-      label: `Lesson ${l.num}: ${t(l.title)}`,
-      run: () => dispatch({ type: 'SET_LESSON', index: i }),
-    })),
+    ...lessonsData.lessons.map((l, i) => ({ label: `Lesson ${l.num}: ${t(l.title)}`, run: () => dispatch({ type: 'SET_LESSON', index: i }) })),
+    { label: 'Export Video (.mp4 / .webm)', run: runExportFlow },
     { label: 'Toggle EN / VI', run: () => dispatch({ type: 'SET_LANG', lang: state.lang === 'en' ? 'vi' : 'en' }) },
     { label: 'Toggle Light / Dark', run: () => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' }) },
+    { label: 'Apply Noir LUT', run: () => dispatch({ type: 'SET_EFFECT', lut: 'noir' }) },
     { label: 'Trim Dead Air', run: () => dispatch({ type: 'CLEAR_DEAD_AIR' }) },
-    { label: 'Toggle 16:9 / 9:16', run: () => dispatch({ type: 'SET_ASPECT', value: state.aspect === '9:16' ? '16:9' : '9:16' }) },
   ];
   list.innerHTML = items.map((it, idx) => `<button class="cmd-item" type="button" data-ci="${idx}">${esc(it.label)}</button>`).join('');
   list.querySelectorAll('[data-ci]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      items[Number(btn.dataset.ci)].run();
-      dlg.close();
-    });
+    btn.addEventListener('click', () => { items[Number(btn.dataset.ci)].run(); dlg.close(); });
   });
   dlg.showModal();
 }
@@ -721,6 +873,7 @@ function render() {
   renderLessonStrip();
   updateMonitorAndTimeline();
   renderTransport();
+  renderStudioPanel();
   renderContextualVisual();
   renderLessonPanel();
   renderControlsPanel();
@@ -729,14 +882,12 @@ function render() {
 }
 
 function bindGlobalEvents() {
-  document.getElementById('btn-lang')?.addEventListener('click', () => {
-    dispatch({ type: 'SET_LANG', lang: state.lang === 'en' ? 'vi' : 'en' });
-  });
-  document.getElementById('btn-theme')?.addEventListener('click', () => {
-    dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' });
-  });
+  document.getElementById('btn-lang')?.addEventListener('click', () => dispatch({ type: 'SET_LANG', lang: state.lang === 'en' ? 'vi' : 'en' }));
+  document.getElementById('btn-theme')?.addEventListener('click', () => dispatch({ type: 'SET_THEME', theme: state.theme === 'dark' ? 'light' : 'dark' }));
   document.getElementById('btn-audio')?.addEventListener('click', () => {
-    setAudioEnabled(!isAudioEnabled());
+    const next = !isAudioEnabled();
+    setAudioEnabled(next);
+    audioMixer.setEnabled(next);
     renderHeaderControls();
   });
   document.getElementById('btn-juice')?.addEventListener('click', () => {
@@ -744,52 +895,44 @@ function bindGlobalEvents() {
     renderHeaderControls();
   });
   document.getElementById('btn-cmd')?.addEventListener('click', openCmdPalette);
-  document.getElementById('cmd-close')?.addEventListener('click', () => {
-    document.getElementById('cmd-dialog')?.close();
-  });
+  document.getElementById('cmd-close')?.addEventListener('click', () => document.getElementById('cmd-dialog')?.close());
 
   window.addEventListener('keydown', (e) => {
     const tag = e.target?.tagName || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      openCmdPalette();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) {
-      e.preventDefault();
-      dispatch({ type: 'UNDO' });
-      return;
-    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdPalette(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); dispatch({ type: 'UNDO' }); return; }
     if (typing) return;
-    if (e.code === 'Space') {
-      e.preventDefault();
-      togglePlay();
-    } else if (e.key === 'ArrowLeft') {
-      dispatch({ type: 'ADJUST_DOWN', step: 0.25 });
-    } else if (e.key === 'ArrowRight') {
-      dispatch({ type: 'ADJUST_UP', step: 0.25 });
-    } else if (e.key.toLowerCase() === 'b') {
-      dispatch({ type: 'SPLIT_AT_PLAYHEAD' });
-    } else if (e.key.toLowerCase() === 'q') {
-      dispatch({ type: 'TRIM_LEFT_Q' });
-    } else if (e.key.toLowerCase() === 'w') {
-      dispatch({ type: 'TRIM_RIGHT_W' });
-    } else if (e.key.toLowerCase() === 'n') {
-      dispatch({ type: 'TOGGLE_SNAP' });
-    }
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'ArrowLeft') dispatch({ type: 'ADJUST_DOWN', step: 0.25 });
+    else if (e.key === 'ArrowRight') dispatch({ type: 'ADJUST_UP', step: 0.25 });
+    else if (e.key.toLowerCase() === 'b') dispatch({ type: 'SPLIT_AT_PLAYHEAD' });
+    else if (e.key.toLowerCase() === 'q') dispatch({ type: 'TRIM_LEFT_Q' });
+    else if (e.key.toLowerCase() === 'w') dispatch({ type: 'TRIM_RIGHT_W' });
+    else if (e.key.toLowerCase() === 'n') dispatch({ type: 'TOGGLE_SNAP' });
   });
 }
 
-// Synchronous initial paint (fast LCP — never re-render <h1> after sql.js hydration!)
+// Synchronous initial paint (instant WebGL2 Canvas frame + crisp LCP!)
 bindGlobalEvents();
 render();
 
-// Lazy non-blocking SQLite hydration: runs on first interaction or after 5.5s idle
-let sqliteStarted = false;
-const startSqlite = () => {
-  if (sqliteStarted) return;
-  sqliteStarted = true;
+// Lazy non-blocking OPFS + SQLite hydration (deferred to first gesture or 5.5s idle)
+let bootDeferredDone = false;
+const runDeferredBoot = () => {
+  if (bootDeferredDone) return;
+  bootDeferredDone = true;
+  compositor.ensureWebGL2();
+  updateMonitorAndTimeline();
+  isOpfsAvailable().then(async (ok) => {
+    ui.opfsStatus = ok ? 'OPFS storage active' : 'OPFS unavailable (Blob fallback)';
+    if (ok) {
+      const files = await listOpfsFiles();
+      ui.opfsCount = files.length;
+      const op = document.getElementById('opfs-pill');
+      if (op) op.textContent = `OPFS: ${ui.opfsCount} files`;
+    }
+  });
   initSqliteStore((status) => {
     const pill = document.getElementById('db-pill');
     if (pill) pill.textContent = status;
@@ -802,7 +945,5 @@ const startSqlite = () => {
     if (cnt) cnt.textContent = String(ui.recipeCount);
   });
 };
-['pointerdown', 'keydown'].forEach((ev) => {
-  window.addEventListener(ev, startSqlite, { once: true, passive: true });
-});
-setTimeout(startSqlite, 5500);
+['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, runDeferredBoot, { once: true, passive: true }));
+setTimeout(runDeferredBoot, 5500);

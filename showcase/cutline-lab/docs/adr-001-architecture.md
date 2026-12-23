@@ -26,3 +26,17 @@ Learners need an approachable, bilingual (**EN/VI**) interactive lab to master n
 - **Stay Tier 0 ($0/mo)**: Static Cloudflare/GitHub Pages + IndexedDB SQLite + local Ollama/BYOK + offline fallback.
 - **Move to Tier 1 ($0–$5/mo)**: Add Cloudflare Workers + D1 (5 GB free) only when >= 500 weekly returning learners request cross-device recipe sync.
 - **Move to Tier 2 (Paid)**: Only when sponsorship/revenue covers infra at >= 3x margin.
+
+---
+
+## ADR-002 Addendum (2026-12-23): Clean-Room Standalone Web NLE (Phương án B)
+- **Status**: Accepted for Cutline Lab v2.0
+- **Decision**: Remove the optional desktop Concat TCP bridge (`bridge/`) entirely and run editing, grading, transitions, chroma/AI cutout, voice isolation, ducking, auto-captions, and MP4/WebM export **100% natively in the browser**.
+- **Licensing**: Clean-room MIT implementation (zero code copied from AGPL-3.0 `jub0t/Concat`). Users own 100% of exported media.
+- **Key Technologies (`$0/mo` Tier 0)**:
+  - **Media Vault**: OPFS (`navigator.storage.getDirectory()`) with Blob fallback + instant procedural demo footage.
+  - **Compositor**: Real-time WebGL2 fragment shader pipeline (5 LUTs, exposure/contrast/sat/vignette, 5 transitions, chroma key, ONNX alpha mask) + automatic Canvas2D fallback.
+  - **Export**: Hardware **WebCodecs** `VideoEncoder` + `mp4-muxer` (`5.2.2`, 155 KB unpacked) -> downloadable `.mp4`, automatic `MediaRecorder` `.webm` fallback.
+  - **Local AI Media (Mốc 2, strictly lazy)**: Dynamic `import('@huggingface/transformers')` (`4.3.2`) only on explicit click (`Xenova/whisper-tiny` STT & `Xenova/modnet` cutout, WebGPU preferred -> WASM fallback), cached in browser Cache API.
+  - **Direct Vision AI Editing**: `gemma4:31b-cloud` receives live `preview_frame` PNG + `timeline_read` and applies atomic 16-tool `edit_apply` batches (1 Undo).
+  - **Headers**: Cloudflare Pages `public/_headers` sets `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` for optional multi-threaded WASM.

@@ -461,6 +461,19 @@ fn routing_cases() -> Vec<RouteCase> {
             expect_track: Some("full-depth"),
             expect_risk: None,
         },
+        RouteCase {
+            prompt: "tạo ứng dụng web dựng video đầy đủ tính năng chạy trực tiếp trong trình duyệt không cần cài desktop app, có AI gemma4:31b-cloud chỉnh sửa video trực tiếp song ngữ",
+            tier: "frontier",
+            mode: "agent",
+            quick: true,
+            expect_intent: "new_project",
+            expect_grill: false,
+            expect_skill: "primer-spec",
+            expect_tvos_warn: false,
+            expect_lang: Some("bilingual"),
+            expect_track: Some("full-depth"),
+            expect_risk: None,
+        },
     ]
 }
 

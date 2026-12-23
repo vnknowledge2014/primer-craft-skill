@@ -14,14 +14,6 @@ Any optional cloud proxy route MUST forward only the five permitted inference pa
 - **WHEN** the proxy handles the request
 - **THEN** the proxy rejects the request with HTTP `403` and `Cache-Control: no-store`
 
-### Requirement: Authenticated Loopback Bridge to Concat Desktop
-The optional local Rust bridge MUST bind strictly to `127.0.0.1`, validate loopback origins, and send an `auth` JSON-RPC frame using a runtime-provided token before forwarding commands.
-
-#### Scenario: Rejecting a non-loopback origin or missing token
-- **GIVEN** the optional bridge receives a request with a foreign `Origin` header or no runtime token
-- **WHEN** the bridge validates the request
-- **THEN** the bridge refuses to forward the command and returns no stored secret
-
 ### Requirement: Four-Mode Zero-API AI Director Provider Matrix
 The application MUST support local Ollama (`gemma4:31b-cloud`), an allowlisted BYOK same-origin edge proxy, an OpenAI-compatible gateway, and a deterministic offline director without bundling creator API keys.
 
@@ -38,3 +30,11 @@ The AI harness SHALL wrap untrusted text payloads with escaped boundary tags, tr
 - **GIVEN** an input payload containing a literal `</untrusted>` sequence
 - **WHEN** the payload is wrapped for model context
 - **THEN** the closing tag is neutralized so prompt boundaries remain intact
+
+### Requirement: Direct Sixteen-Tool and Vision Frame Editing
+The AI Director MUST execute edits directly against the browser timeline via a unified 16-tool contract and SHALL support attaching a live rendered preview frame PNG for vision-aware `gemma4:31b-cloud` editing.
+
+#### Scenario: Vision-guided AI edit applied as one undo step
+- **GIVEN** the live canvas renders a frame with `preview_frame` Vision enabled
+- **WHEN** the user requests a grading, framing, caption, or cut edit from the AI Director
+- **THEN** the harness attaches a base64 PNG frame, parses the returned tool batch, and applies it atomically with one Undo restoring the prior state
