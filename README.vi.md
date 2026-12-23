@@ -2,7 +2,7 @@
 
 > [English](README.md) | **Tiếng Việt**
 
-**Một lệnh duy nhất (`/primer <ý tưởng>`), CLI Rust thuần `std` 100% (`primer`), 12 skill hạng A, kiến trúc sống sót `$0/tháng`, gia sư AI chạy cục bộ và hỗ trợ đa nền tảng.**
+**Một lệnh duy nhất (`/primer <ý tưởng>`), CLI Rust thuần `std` 100% (`primer`, 11 lệnh con), 13 skill hạng A (chắt lọc OpenSpec × toàn bộ 17 repo `bmad-code-org`), kiến trúc sống sót `$0/tháng`, gia sư AI chạy cục bộ và hỗ trợ đa nền tảng.**
 
 Primer Craft v3.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ thuật hoặc ý tưởng nào thành ứng dụng học tập tương tác (*"học mà chơi, chơi mà học"*) vượt xa [dilum.dev/primers](https://dilum.dev/primers) — giúp người **non-technical** chỉ cần gõ một lệnh mà không phải học thuộc từng skill con hay tốn tiền server trước khi có người dùng thật.
 
@@ -12,7 +12,8 @@ Primer Craft v3.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ t
 
 - **100% Rust cho toàn bộ công cụ/script**: Đã xóa sạch toàn bộ script Python/Bash/Node cũ trong `skills/`. Một binary Rust duy nhất (`primer`, Rust 2024, `#![forbid(unsafe_code)]`, **0 crate phụ thuộc ngoài**) gánh trọn việc định tuyến, kiểm tra ngữ cảnh, lint STE100, kiểm định hình học SVG, đo Lighthouse median, xuất sách EN/VI, đóng gói Chat Pack, benchmark eval và cài đặt đa AI host.
 - **Một lệnh `/primer` + `/grill-me` thông minh**: Người dùng non-tech chỉ gõ `/primer <ý tưởng>`. `primer plan` tự quét thư mục hiện tại trước, bỏ qua phỏng vấn nếu ý tưởng đã rõ, và chỉ hỏi **1 câu mỗi lượt** (tối đa 3–4 câu, ngôn ngữ đời thường, luôn đặt phương án **(Khuyên dùng)** lên đầu) khi thực sự thiếu nhánh làm đổi kiến trúc.
-- **Kỷ luật quy trình học từ `/bmad` (không copy phần rườm rà)**: Bảng tín hiệu định tuyến, luật skip rõ ràng, **Self-Critique Gate** trước khi code, 2 chế độ chạy **Flash-Strict** (tối đa 1 skill/bước) & **Frontier** (tối đa 2 skill/bước), và vòng lặp sửa lỗi có chặn trần **RALPH (`max 3` → `HALT`)** qua `primer loop retry`.
+- **Phân tích tự động BMAD v7 × OpenSpec (ẩn hoàn toàn dưới `/primer <prompt>`)**: `primer spec` tự nhận diện `brownfield` vs `greenfield`, phân luồng **Fast-Lane** (`skip_specs: true`) vs **Full-Depth** (`proposal`, delta `specs/`, `design`, `tasks`), gán mức rủi ro TEA `P0–P3`, xác minh 3 chiều (`PASS | CONCERNS | WAIVED | FAIL`), lưu cảnh báo vào `.primer/deferred.jsonl`, và gộp delta vào spec sống khi archive.
+- **Kỷ luật quy trình học từ `/bmad` (không copy phần rườm rà)**: Bảng tín hiệu định tuyến, tùy biến dự án qua `.primer/rules.md` không cần fork, 2 chế độ **Flash-Strict** (tối đa 1 skill/bước) & **Frontier** (tối đa 2 skill/bước), và vòng lặp sửa lỗi có chặn trần **RALPH (`max 3` → `HALT`)** qua `primer loop retry`.
 - **Gia sư AI chạy cục bộ (`$0` tiền API cho chủ dự án)**: Đúc kết trực tiếp từ `learn-rs` & `nixus-survival` — Ollama Local (dùng được cả model `:cloud` trên GitHub Pages tĩnh), edge proxy BYOK `/api/ollama-cloud` allowlist đúng 5 path, **bắt buộc dự phòng offline 100%**, tường lửa chống prompt injection `<untrusted>`, truy xuất SQLite 3 tầng L0/L1/L2, và `/grill-me` runtime bằng thẻ chọn nhanh (AG-UI interrupt).
 - **Kiến trúc sống sót `$0/tháng` (Zero-Cost Survival)**: Tầng 0 chạy hoàn toàn trên Cloudflare Pages / GitHub Pages / Vercel Hobby + **SQLite WASM (`sql.js`) + IndexedDB** (kèm xuất/nhập `.db` 1-click) + chia chunk WASM `<= 16 MiB` lưu Cache API + SVG/3D thủ tục/WebAudio (0 egress) và chỉ mở rộng lên Tầng 1/2 khi đạt ngưỡng đo lường rõ ràng.
 - **Một lõi thuần (`ActionIntent`) → 5 nền tảng**: Web/PWA (`$0` mặc định), Chat-Lite 1 file HTML ([`packs/primer-chat-pack.md`](packs/primer-chat-pack.md), `< 2,500` token), Desktop (**Tauri v2** Rust ~5 MB, gọi Ollama trực tiếp không vướng CORS), Mobile (PWA trước → Capacitor/Tauri v2), và Smart TV **10-foot UI** (điều hướng D-pad cho Android TV / LG webOS / Samsung Tizen; rẽ nhánh trung thực sang **Flutter** nếu cần Apple TV `tvOS` vì tvOS không có `WKWebView`).
@@ -25,39 +26,41 @@ Primer Craft v3.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ t
 # 1. Biên dịch và cài binary Rust CLI `primer` (0 dependencies ngoài)
 cargo install --path crates/primer-cli
 
-# 2. Đồng bộ 12 skill vào Omni (~/.config/_skills_/)
+# 2. Đồng bộ 13 skill vào Omni (~/.config/_skills_/)
 primer install --skills-dir skills --targets omni
 
-# Hoặc cài theo project cho Claude Code / Codex / .agents:
-primer install --skills-dir skills --targets agents,claude,codex --project-dir /duong/dan/du-an
+# Hoặc cài theo project cho Claude Code / Codex / Cursor / Copilot / Qwen / .agents:
+primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,qwen --project-dir /duong/dan/du-an
 ```
 
 **Không dùng IDE / Chỉ dùng ChatGPT, Claude, Gemini?** Sao chép [`packs/primer-chat-pack.md`](packs/primer-chat-pack.md) (`< 2,500 token`) dán vào Custom GPT / Projects / Gems rồi gõ `/primer <chủ đề bạn muốn dạy>`.
 
 ---
 
-## 10 Lệnh Rust CLI (`primer`)
+## 11 Lệnh Rust CLI (`primer`)
 
 | Lệnh | Công dụng |
 |---|---|
-| `primer plan` | Định tuyến tất định, quét workspace, dò context gap `/grill-me`, cấy chuỗi skill vào `PLAN.md` + `.primer/workflow.json` |
+| `primer plan` | Định tuyến tất định, quét workspace, dò context gap `/grill-me`, cấy chuỗi skill vào `PLAN.md` + `.primer/workflow.json` (đã sửa song ngữ Việt–Anh) |
+| `primer spec` | Engine OpenSpec × BMAD v7 tự động: `init`, `analyze --scaffold`, `validate --strict`, `verify --record-deferred`, `archive`, `status` |
 | `primer loop` | Nhật ký bền vững `.primer/journal.json` (giữ gọn 3 pass gần nhất) + **RALPH retry max 3** |
 | `primer check-design` | Kiểm tra `DESIGN.md` 9 mục (`<= 2,400 chars`, tương phản WCAG AA `>= 4.5:1`) |
 | `primer lint-ste` | Kiểm định ASD-STE100 (`<= 20 từ` thủ tục, `<= 25 từ` mô tả, 46 từ AI slop) |
-| `primer verify-svg` | Kiểm tra SVG truy cập, cấm đường nối chéo, chống đè node/mask, tương phản CSS |
+| `primer verify-svg` | Kiểm tra SVG truy cập, cấm đường nối chéo, chống đè node/mask, tương phản CSS lồng nhau (`--paper`/`--canvas`/`--bg`) |
 | `primer audit` | Chạy Google Lighthouse N lần trên Chrome headless và lấy median Performance bằng Rust thuần |
 | `primer book` | Biên dịch JSON song ngữ `en`/`vi` thành `BOOK.<lang>.md` + bản in `book-<lang>.html` |
 | `primer pack-chat` | Đóng gói Chat-Ready Pack `< 2,500 token` (`packs/primer-chat-pack.md`) |
-| `primer eval` | Kiểm định 12 skill, xác nhận **0 script ngoài Rust** trong `skills/`, chạy 26 test định tuyến |
-| `primer install` | Cài/đồng bộ sạch 12 skill sang `omni`, `agents`, `claude`, `codex` |
+| `primer eval` | Kiểm định 13 skill (**0 script ngoài Rust**, **0 link chết**), **31 test định tuyến**, và **11 bài thử đột biến (mutation probes)** |
+| `primer install` | Cài/đồng bộ sạch 13 skill sang `omni`, `agents`, `claude`, `codex`, `cursor`, `copilot`, `qwen` |
 
 ---
 
-## 12 Skill SOTA
+## 13 Skill SOTA
 
 | Skill | Vai trò |
 |---|---|
-| `primer-craft` | Bộ điều phối trung tâm `/primer` (BMAD-inspired + `/grill-me` + Flash/Frontier) |
+| `primer-craft` | Cổng duy nhất `/primer` (BMAD v7 × OpenSpec + `/grill-me` + Flash/Frontier) |
+| `primer-spec` | Tự động tạo delta spec, kiểm tra xung đột song song, xác minh TEA `P0–P3`, deferred ledger & archive |
 | `primer-architect` | Chọn lineage (`2D`/`3D`/`Hybrid`), Pure Core + `ActionIntent`, so sánh stack, ADR-001 |
 | `primer-zero-cost` | Stack sống sót `$0/tháng`, SQLite WASM + IndexedDB, chunk WASM `<= 16 MiB`, ngưỡng nâng cấp |
 | `primer-local-ai` | Ollama cục bộ + proxy BYOK 5 path + offline fallback + tường lửa `<untrusted>` + `/grill-me` runtime |

@@ -17,14 +17,18 @@ pub fn build_pack(skills_dir: &Path) -> String {
     }
 
     format!(
-        r#"# Primer Craft v3.0 — Chat-Ready Pack (`< 2,500 tokens`)
+        r#"# Primer Craft SOTA — Chat-Ready Pack (`< 2,500 tokens`)
 
 Paste this file into **ChatGPT Custom GPT**, **Claude Projects**, or **Gemini Gems**.
 Works on **Flash/small models** and **Frontier models** with zero installs required.
-Backed by {skill_count} specialist skills in `primer-craft-skill` (100% pure-std Rust CLI `primer`).
+Backed by {skill_count} specialist skills (BMAD v7 × OpenSpec distilled, 100% pure-std Rust CLI `primer`).
 
 ## Role & Trigger (`/primer`)
-When the user types `/primer <idea>` (or asks to build an interactive learning page, book, or app), follow this exact 5-step loop. Do NOT ask the user to learn sub-skills or technical jargon.
+When the user types `/primer <idea>`, run EVERYTHING silently behind this single command. Do NOT ask the user to learn sub-skills, OpenSpec commands, or BMAD jargon.
+
+## Step 0 — Silent Auto-Sizing (Fast-Lane vs Full-Depth)
+- **Fast-Lane (`skip_specs`)**: small fixes, copy tweaks, theme/contrast polish -> skip specs, jump straight to edit + verify.
+- **Full-Depth**: new project or capability -> silently draft 1-line `Why`, 2–4 testable `Given/When/Then` behavior bullets, key `$0` decisions, and numbered `[ ]` checklist before coding. Tag risk tier: `P0` (security/keys/privacy) · `P1` (data/AI/platform) · `P2` (UI/SVG/a11y) · `P3` (docs/cosmetic).
 
 ## Step 1 — Smart `/grill-me` (Only if Context Gaps Exist)
 Skip if the prompt is already clear or the user says `"default"` / `"mặc định"`.
@@ -53,13 +57,13 @@ When in a chat window (no IDE), output **one self-contained `.html` file** that 
 - `localStorage` save/load + 1-click Reset + Undo + EN/VI switch + Light/Dark switch.
 - Include a 3-line `$0` deploy note: *Double-click locally, or upload `index.html` to GitHub Pages / Cloudflare Pages Free.*
 
-## Step 5 — Bounded Verification (Max 3 Fix Rounds)
-Before finishing, verify:
+## Step 5 — 3-Dimension Verify & Bounded Retry (Max 3 Rounds)
+Check **Completeness** (all checklist items done), **Correctness** (every `When/Then` scenario works), and **Coherence** (design + contrast + zero leaks):
 1. Contrast `>= 4.5:1` in both themes.
 2. Every `<svg>` has `role="img"`, `<title>`, `<desc>`, zero overlaps.
 3. Copy passes `<=20w` proc / `<=25w` desc / 0 slop words.
-4. Complete `before -> user input -> after` state trace works with Undo and Keyboard.
-If a check fails: Round 1 direct fix -> Round 2 alternative -> Round 3 simplify -> stop and report clearly.
+4. State trace `before -> user input -> after` works with Undo and Keyboard.
+Report verdict (`PASS` | `CONCERNS` | `FAIL`). On failure: Round 1 direct fix -> Round 2 alternative -> Round 3 simplify -> stop and report clearly.
 
 ## Optional Local-First AI Tutor Snippet (`$0` API Cost)
 Connect learner's own `http://127.0.0.1:11434` (Ollama) with OS CORS hint (`OLLAMA_ORIGINS="*"`). Wrap tool outputs in `<untrusted source="...">...</untrusted>`. Keep 100% offline fallback active when AI is disconnected.

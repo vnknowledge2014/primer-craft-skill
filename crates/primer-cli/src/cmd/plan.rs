@@ -164,8 +164,18 @@ fn detect_intent(lower: &str) -> &'static str {
             "bảng màu",
             "restyle",
         ],
-    ) && !has_any(lower, &["from scratch", "từ đầu", "new ", "làm web"])
-    {
+    ) && !has_any(
+        lower,
+        &[
+            "from scratch",
+            "từ đầu",
+            "new ",
+            "làm web",
+            "add ",
+            "thêm ",
+            "toggle",
+        ],
+    ) {
         "upgrade_design"
     } else if has_any(
         lower,
@@ -201,7 +211,37 @@ pub fn build_plan(
 ) -> Json {
     let facts = scan_workspace(dir);
     let lower = prompt.to_ascii_lowercase();
-    let intent = detect_intent(&lower);
+    let lower_utf8 = prompt.to_lowercase();
+    let intent = detect_intent(&lower_utf8);
+    let spec_analysis = crate::cmd::spec::analyze_change(dir, prompt, intent, None);
+    let repo_mode = spec_analysis
+        .get("repo_mode")
+        .and_then(Json::as_str)
+        .unwrap_or("greenfield")
+        .to_string();
+    let track = spec_analysis
+        .get("track")
+        .and_then(Json::as_str)
+        .unwrap_or("full-depth")
+        .to_string();
+    let risk_tier = spec_analysis
+        .get("risk_tier")
+        .and_then(Json::as_str)
+        .unwrap_or("P2")
+        .to_string();
+    let skip_specs = spec_analysis
+        .get("skip_specs")
+        .and_then(Json::as_bool)
+        .unwrap_or(false);
+    let has_custom_rules = spec_analysis
+        .get("has_custom_rules")
+        .and_then(Json::as_bool)
+        .unwrap_or(false);
+    let change_slug = spec_analysis
+        .get("change_slug")
+        .and_then(Json::as_str)
+        .unwrap_or("primer-change")
+        .to_string();
 
     let ans_str = |k: &str| -> Option<String> {
         answers
@@ -212,24 +252,50 @@ pub fn build_plan(
 
     let has_topic = prompt.trim().chars().count() >= 12 || ans_str("topic").is_some();
 
+    let is_vietnamese_prompt = has_any(
+        &lower_utf8,
+        &[
+            "xây dựng",
+            "học ",
+            "dạy ",
+            "làm ",
+            "tạo ",
+            "ứng dụng",
+            "trang web",
+            "sổ tay",
+            "của ",
+            "cho ",
+            "với ",
+            "bằng ",
+            "chuẩn ",
+        ],
+    );
+
     let detected_lang = ans_str("audience_lang").or_else(|| {
         if has_any(
-            &lower,
+            &lower_utf8,
             &["song ngữ", "bilingual", "en/vi", "vi/en", "anh việt"],
         ) {
             Some("bilingual".to_string())
         } else if has_any(
-            &lower,
+            &lower_utf8,
+            &["english only", "chỉ tiếng anh", "in english"],
+        ) {
+            Some("en".to_string())
+        } else if has_any(&lower_utf8, &["tiếng anh", "english", "ielts"]) && is_vietnamese_prompt
+        {
+            Some("bilingual".to_string())
+        } else if has_any(
+            &lower_utf8,
             &[
                 "tiếng việt",
+                "chỉ tiếng việt",
                 "vietnamese",
                 "cho người việt",
                 "học sinh việt",
             ],
         ) {
             Some("vi".to_string())
-        } else if has_any(&lower, &["english only", "in english", "tiếng anh"]) {
-            Some("en".to_string())
         } else {
             None
         }
@@ -741,6 +807,16 @@ pub fn build_plan(
             );
         }
         "add_feature" => {
+            if !skip_specs {
+                push_step(
+                    "spec_analyze",
+                    "Auto-scaffold OpenSpec delta & tasks (brownfield-safe)",
+                    vec!["primer-spec"],
+                    &format!("primer spec validate . --change {change_slug} --strict"),
+                    "skip_specs == true",
+                    1500,
+                );
+            }
             if wants_3d {
                 push_step(
                     "sim3d",
@@ -771,15 +847,27 @@ pub fn build_plan(
             }
             push_step(
                 "verify",
-                "Verify & record journal pass",
+                "Verify TEA gate, archive delta specs & log keep",
                 vec!["primer-verify"],
-                "primer loop keep .",
+                &format!(
+                    "primer spec verify . --change {change_slug} --record-deferred && primer spec archive . --change {change_slug}"
+                ),
                 "none",
                 1400,
             );
         }
         _ => {
             // new_project full pipeline (strictly 1 skill/step in flash, 1-2 in frontier)
+            if !skip_specs {
+                push_step(
+                    "spec_analyze",
+                    "Auto-scaffold OpenSpec proposal, delta specs, design & tasks",
+                    vec!["primer-spec"],
+                    &format!("primer spec validate . --change {change_slug} --strict"),
+                    "fast-lane skip_specs",
+                    1600,
+                );
+            }
             push_step(
                 "architect",
                 "Define lineage, Pure Core + ActionIntent, ADR-001",
@@ -879,9 +967,11 @@ pub fn build_plan(
             );
             push_step(
                 "verify",
-                "Run Rust gates, median Lighthouse, playtest, and $0 ship",
+                "Run Rust gates, TEA verify, archive specs, Lighthouse & $0 ship",
                 vec!["primer-verify"],
-                "primer audit http://127.0.0.1:4173 3",
+                &format!(
+                    "primer spec verify . --change {change_slug} --record-deferred && primer spec archive . --change {change_slug}"
+                ),
                 "chat-lite offline file",
                 1600,
             );
@@ -906,6 +996,12 @@ pub fn build_plan(
     let mut out = Json::obj(vec![
         ("ok", Json::Bool(true)),
         ("intent", Json::s(intent)),
+        ("repo_mode", Json::s(&repo_mode)),
+        ("track", Json::s(&track)),
+        ("risk_tier", Json::s(&risk_tier)),
+        ("skip_specs", Json::Bool(skip_specs)),
+        ("has_custom_rules", Json::Bool(has_custom_rules)),
+        ("change_slug", Json::s(&change_slug)),
         ("model_tier", Json::s(model_tier)),
         ("mode", Json::s(mode)),
         ("quick", Json::Bool(quick)),
@@ -962,7 +1058,7 @@ fn render_plan_md(plan: &Json) -> String {
     let mode = plan.get("mode").and_then(Json::as_str).unwrap_or("agent");
     let prompt = plan.get("prompt").and_then(Json::as_str).unwrap_or("");
     let res = plan.get("resolved");
-    md.push_str("# PLAN.md — primer-craft v3.0 Injected Workflow\n\n");
+    md.push_str("# PLAN.md — primer-craft SOTA Injected Workflow (BMAD v7 × OpenSpec)\n\n");
     md.push_str(&format!("- **Prompt:** {prompt}\n"));
     md.push_str(&format!(
         "- **Intent:** `{intent}` | **Model Tier:** `{tier}` | **Mode:** `{mode}`\n"

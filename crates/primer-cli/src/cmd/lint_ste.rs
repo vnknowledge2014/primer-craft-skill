@@ -240,7 +240,7 @@ fn has_passive_voice(sentence: &str) -> bool {
     false
 }
 
-fn check_text(
+pub fn check_text(
     path_label: &str,
     text: &str,
     kind: &str,

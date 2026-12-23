@@ -2,7 +2,7 @@ use std::fs;
 use std::path::Path;
 
 use crate::cli;
-use crate::cmd::plan::build_plan;
+use crate::cmd::{check_design, lint_ste, plan::build_plan, spec, verify_svg};
 use crate::json::Json;
 
 const BANNED_EXTS: &[&str] = &["py", "sh", "js", "mjs", "ts"];
@@ -50,6 +50,34 @@ fn check_frontmatter(txt: &str) -> (bool, bool) {
     (has_name, has_desc)
 }
 
+fn check_internal_file_refs(skill_dir: &Path, skill_md: &str, broken: &mut Vec<String>) {
+    for prefix in ["references/", "assets/"] {
+        let mut cursor = 0usize;
+        while let Some(rel) = skill_md[cursor..].find(prefix) {
+            let start = cursor + rel;
+            let rest = &skill_md[start..];
+            let mut end_len = 0usize;
+            for ch in rest.chars() {
+                if ch.is_ascii_alphanumeric() || matches!(ch, '/' | '-' | '_' | '.') {
+                    end_len += ch.len_utf8();
+                } else {
+                    break;
+                }
+            }
+            let cand = rest[..end_len].trim_end_matches('.');
+            // Only validate concrete file paths (not bare directory mentions like `references/`)
+            if cand.len() > prefix.len()
+                && !cand.ends_with('/')
+                && cand.contains('.')
+                && !skill_dir.join(cand).exists()
+            {
+                broken.push(cand.to_string());
+            }
+            cursor = start + prefix.len();
+        }
+    }
+}
+
 struct RouteCase {
     prompt: &'static str,
     tier: &'static str,
@@ -59,271 +87,528 @@ struct RouteCase {
     expect_grill: bool,
     expect_skill: &'static str,
     expect_tvos_warn: bool,
+    expect_lang: Option<&'static str>,
+    expect_track: Option<&'static str>,
+    expect_risk: Option<&'static str>,
+}
+
+impl RouteCase {
+    #[allow(clippy::too_many_arguments)]
+    const fn basic(
+        prompt: &'static str,
+        tier: &'static str,
+        mode: &'static str,
+        quick: bool,
+        expect_intent: &'static str,
+        expect_grill: bool,
+        expect_skill: &'static str,
+        expect_tvos_warn: bool,
+    ) -> Self {
+        Self {
+            prompt,
+            tier,
+            mode,
+            quick,
+            expect_intent,
+            expect_grill,
+            expect_skill,
+            expect_tvos_warn,
+            expect_lang: None,
+            expect_track: None,
+            expect_risk: None,
+        }
+    }
 }
 
 fn routing_cases() -> Vec<RouteCase> {
     vec![
+        RouteCase::basic(
+            "dạy vật lý lượng tử cho học sinh cấp 3",
+            "flash",
+            "agent",
+            false,
+            "new_project",
+            true,
+            "primer-zero-cost",
+            false,
+        ),
+        RouteCase::basic(
+            "giúp tôi làm web học lịch sử",
+            "flash",
+            "agent",
+            false,
+            "new_project",
+            true,
+            "primer-architect",
+            false,
+        ),
+        RouteCase::basic(
+            "build me a primer about coffee roasting",
+            "frontier",
+            "agent",
+            false,
+            "new_project",
+            true,
+            "primer-diagrams",
+            false,
+        ),
+        RouteCase::basic(
+            "tạo web song ngữ pwa dạy toán không cần ai nhanh",
+            "flash",
+            "agent",
+            false,
+            "new_project",
+            false,
+            "primer-play",
+            false,
+        ),
+        RouteCase::basic(
+            "dạy tiếng anh bằng web pwa song ngữ có ollama local mvp",
+            "flash",
+            "agent",
+            false,
+            "new_project",
+            false,
+            "primer-local-ai",
+            false,
+        ),
+        RouteCase::basic(
+            "làm app học hóa học 3d cutaway",
+            "flash",
+            "agent",
+            true,
+            "new_project",
+            false,
+            "primer-sim-3d",
+            false,
+        ),
+        RouteCase::basic(
+            "make a smart tv app on apple tv tvos to learn chess",
+            "flash",
+            "agent",
+            true,
+            "new_project",
+            false,
+            "primer-platforms",
+            true,
+        ),
+        RouteCase::basic(
+            "single file html chat-lite lesson about fractions",
+            "flash",
+            "chat-lite",
+            true,
+            "new_project",
+            false,
+            "primer-diagrams",
+            false,
+        ),
+        RouteCase::basic(
+            "tạo desktop app tauri học nhạc lý song ngữ có ollama overdrive",
+            "frontier",
+            "agent",
+            false,
+            "new_project",
+            false,
+            "primer-platforms",
+            false,
+        ),
+        RouteCase::basic(
+            "fix bug svg overlap in lesson 3",
+            "flash",
+            "agent",
+            false,
+            "fix_bug",
+            false,
+            "primer-diagrams",
+            false,
+        ),
+        RouteCase::basic(
+            "sửa lỗi contrast màu chữ trong dark mode",
+            "flash",
+            "agent",
+            false,
+            "fix_bug",
+            false,
+            "primer-design-md",
+            false,
+        ),
+        RouteCase::basic(
+            "fix bug copy slop warnings in lessons.json",
+            "flash",
+            "agent",
+            false,
+            "fix_bug",
+            false,
+            "primer-copy-ste",
+            false,
+        ),
+        RouteCase::basic(
+            "đổi màu theme và typography trong DESIGN.md",
+            "flash",
+            "agent",
+            false,
+            "upgrade_design",
+            false,
+            "primer-design-md",
+            false,
+        ),
+        RouteCase::basic(
+            "restyle dark mode palette",
+            "frontier",
+            "agent",
+            false,
+            "upgrade_design",
+            false,
+            "primer-taste",
+            false,
+        ),
+        RouteCase::basic(
+            "add ollama local ai tutor to my site",
+            "flash",
+            "agent",
+            false,
+            "add_local_ai",
+            false,
+            "primer-local-ai",
+            false,
+        ),
+        RouteCase::basic(
+            "gắn gia sư ai byok chạy cục bộ",
+            "frontier",
+            "agent",
+            false,
+            "add_local_ai",
+            false,
+            "primer-zero-cost",
+            false,
+        ),
+        RouteCase::basic(
+            "port to tauri desktop app",
+            "flash",
+            "agent",
+            false,
+            "port_platform",
+            false,
+            "primer-platforms",
+            false,
+        ),
+        RouteCase::basic(
+            "port this primer to android tv smart tv",
+            "flash",
+            "agent",
+            false,
+            "port_platform",
+            false,
+            "primer-platforms",
+            false,
+        ),
+        RouteCase::basic(
+            "support apple tv tvos native",
+            "flash",
+            "agent",
+            false,
+            "port_platform",
+            false,
+            "primer-platforms",
+            true,
+        ),
+        RouteCase::basic(
+            "run lighthouse audit and verify",
+            "flash",
+            "agent",
+            false,
+            "verify_only",
+            false,
+            "primer-verify",
+            false,
+        ),
+        RouteCase::basic(
+            "compile book pdf book en/vi",
+            "flash",
+            "agent",
+            false,
+            "book_compile",
+            false,
+            "primer-copy-ste",
+            false,
+        ),
+        RouteCase::basic(
+            "xuất sách markdown từ json",
+            "flash",
+            "agent",
+            false,
+            "book_compile",
+            false,
+            "primer-copy-ste",
+            false,
+        ),
+        RouteCase::basic(
+            "add undo and 3-tier hints to lesson 5",
+            "flash",
+            "agent",
+            false,
+            "add_feature",
+            false,
+            "primer-play",
+            false,
+        ),
+        RouteCase::basic(
+            "thêm webaudio sound và quiz",
+            "flash",
+            "agent",
+            false,
+            "add_feature",
+            false,
+            "primer-play",
+            false,
+        ),
+        RouteCase::basic(
+            "add 3d cutaway view to turbine lesson",
+            "flash",
+            "agent",
+            false,
+            "add_feature",
+            false,
+            "primer-sim-3d",
+            false,
+        ),
+        RouteCase::basic(
+            "hi",
+            "flash",
+            "agent",
+            false,
+            "new_project",
+            true,
+            "primer-architect",
+            false,
+        ),
+        // Regression & OpenSpec + BMAD v7 cases
         RouteCase {
-            prompt: "dạy vật lý lượng tử cho học sinh cấp 3",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "new_project",
-            expect_grill: true,
-            expect_skill: "primer-zero-cost",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "giúp tôi làm web học lịch sử",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "new_project",
-            expect_grill: true,
-            expect_skill: "primer-architect",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "build me a primer about coffee roasting",
+            prompt: "xây dựng ứng dụng học tiếng Anh chuẩn IELTS",
             tier: "frontier",
             mode: "agent",
-            quick: false,
-            expect_intent: "new_project",
-            expect_grill: true,
-            expect_skill: "primer-diagrams",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "tạo web song ngữ pwa dạy toán không cần ai nhanh",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
+            quick: true,
             expect_intent: "new_project",
             expect_grill: false,
-            expect_skill: "primer-play",
+            expect_skill: "primer-spec",
             expect_tvos_warn: false,
+            expect_lang: Some("bilingual"),
+            expect_track: Some("full-depth"),
+            expect_risk: None,
         },
         RouteCase {
-            prompt: "dạy tiếng anh bằng web pwa song ngữ có ollama local mvp",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "new_project",
-            expect_grill: false,
-            expect_skill: "primer-local-ai",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "làm app học hóa học 3d cutaway",
+            prompt: "tạo web học english only cho người bản ngữ",
             tier: "flash",
             mode: "agent",
             quick: true,
             expect_intent: "new_project",
             expect_grill: false,
-            expect_skill: "primer-sim-3d",
+            expect_skill: "primer-spec",
             expect_tvos_warn: false,
+            expect_lang: Some("en"),
+            expect_track: Some("full-depth"),
+            expect_risk: None,
         },
         RouteCase {
-            prompt: "make a smart tv app on apple tv tvos to learn chess",
-            tier: "flash",
-            mode: "agent",
-            quick: true,
-            expect_intent: "new_project",
-            expect_grill: false,
-            expect_skill: "primer-platforms",
-            expect_tvos_warn: true,
-        },
-        RouteCase {
-            prompt: "single file html chat-lite lesson about fractions",
-            tier: "flash",
-            mode: "chat-lite",
-            quick: true,
-            expect_intent: "new_project",
-            expect_grill: false,
-            expect_skill: "primer-diagrams",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "tạo desktop app tauri học nhạc lý song ngữ có ollama overdrive",
-            tier: "frontier",
-            mode: "agent",
-            quick: false,
-            expect_intent: "new_project",
-            expect_grill: false,
-            expect_skill: "primer-platforms",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "fix bug svg overlap in lesson 3",
+            prompt: "fix bug broken button spacing",
             tier: "flash",
             mode: "agent",
             quick: false,
             expect_intent: "fix_bug",
-            expect_grill: false,
-            expect_skill: "primer-diagrams",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "sửa lỗi contrast màu chữ trong dark mode",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "fix_bug",
-            expect_grill: false,
-            expect_skill: "primer-design-md",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "fix bug copy slop warnings in lessons.json",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "fix_bug",
-            expect_grill: false,
-            expect_skill: "primer-copy-ste",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "đổi màu theme và typography trong DESIGN.md",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "upgrade_design",
-            expect_grill: false,
-            expect_skill: "primer-design-md",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "restyle dark mode palette",
-            tier: "frontier",
-            mode: "agent",
-            quick: false,
-            expect_intent: "upgrade_design",
-            expect_grill: false,
-            expect_skill: "primer-taste",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "add ollama local ai tutor to my site",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "add_local_ai",
-            expect_grill: false,
-            expect_skill: "primer-local-ai",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "gắn gia sư ai byok chạy cục bộ",
-            tier: "frontier",
-            mode: "agent",
-            quick: false,
-            expect_intent: "add_local_ai",
-            expect_grill: false,
-            expect_skill: "primer-zero-cost",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "port to tauri desktop app",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "port_platform",
-            expect_grill: false,
-            expect_skill: "primer-platforms",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "port this primer to android tv smart tv",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "port_platform",
-            expect_grill: false,
-            expect_skill: "primer-platforms",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "support apple tv tvos native",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "port_platform",
-            expect_grill: false,
-            expect_skill: "primer-platforms",
-            expect_tvos_warn: true,
-        },
-        RouteCase {
-            prompt: "run lighthouse audit and verify",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "verify_only",
             expect_grill: false,
             expect_skill: "primer-verify",
             expect_tvos_warn: false,
+            expect_lang: None,
+            expect_track: Some("fast-lane"),
+            expect_risk: None,
         },
         RouteCase {
-            prompt: "compile book pdf book en/vi",
+            prompt: "new app with BYOK api key security and xss protection",
             tier: "flash",
             mode: "agent",
-            quick: false,
-            expect_intent: "book_compile",
-            expect_grill: false,
-            expect_skill: "primer-copy-ste",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "xuất sách markdown từ json",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "book_compile",
-            expect_grill: false,
-            expect_skill: "primer-copy-ste",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "add undo and 3-tier hints to lesson 5",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "add_feature",
-            expect_grill: false,
-            expect_skill: "primer-play",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "thêm webaudio sound và quiz",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "add_feature",
-            expect_grill: false,
-            expect_skill: "primer-play",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "add 3d cutaway view to turbine lesson",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
-            expect_intent: "add_feature",
-            expect_grill: false,
-            expect_skill: "primer-sim-3d",
-            expect_tvos_warn: false,
-        },
-        RouteCase {
-            prompt: "hi",
-            tier: "flash",
-            mode: "agent",
-            quick: false,
+            quick: true,
             expect_intent: "new_project",
-            expect_grill: true,
-            expect_skill: "primer-architect",
+            expect_grill: false,
+            expect_skill: "primer-spec",
             expect_tvos_warn: false,
+            expect_lang: None,
+            expect_track: Some("full-depth"),
+            expect_risk: Some("P0"),
+        },
+        RouteCase {
+            prompt: "add dark mode theme toggle to existing primer",
+            tier: "flash",
+            mode: "agent",
+            quick: false,
+            expect_intent: "add_feature",
+            expect_grill: false,
+            expect_skill: "primer-spec",
+            expect_tvos_warn: false,
+            expect_lang: None,
+            expect_track: Some("full-depth"),
+            expect_risk: Some("P2"),
         },
     ]
+}
+
+/// Planted-defect mutation sensitivity probes (inspired by bmad-eval-quality).
+fn run_mutation_probes(errors: &mut Vec<String>) -> (usize, usize) {
+    let mut probes: Vec<(&str, bool)> = Vec::new();
+
+    // 1. Low-contrast DESIGN.md
+    let m1 = check_design::check_text(
+        "m1.md",
+        "## Overview\nX.\n## Colors\n- Light: canvas `#ffffff`, ink `#dddddd`.\n## Typography\nA.\n## Layout\nA.\n## Elevation\nA.\n## Shapes\nA.\n## Components\nA.\n## Motion\nA.\n## Do's and Don'ts\nA.\n",
+    );
+    probes.push((
+        "low_contrast_design_md",
+        m1.get("ok").and_then(Json::as_bool) == Some(false),
+    ));
+
+    // 2. Over-budget DESIGN.md (>2600 chars)
+    let filler = "x".repeat(2700);
+    let m2 = check_design::check_text(
+        "m2.md",
+        &format!(
+            "## Overview\n{filler}\n## Colors\n- Light: canvas `#ffffff`, ink `#111111`.\n## Typography\nA.\n## Layout\nA.\n## Elevation\nA.\n## Shapes\nA.\n## Components\nA.\n## Motion\nA.\n## Do's and Don'ts\nA.\n"
+        ),
+    );
+    probes.push((
+        "over_budget_design_md",
+        m2.get("ok").and_then(Json::as_bool) == Some(false),
+    ));
+
+    // 3. Banned AI slop word
+    let (mut e3, mut w3) = (Vec::new(), Vec::new());
+    lint_ste::check_text(
+        "s.desc",
+        "This offers a seamless workflow.",
+        "description",
+        &mut e3,
+        &mut w3,
+    );
+    probes.push(("slop_word_seamless", !e3.is_empty()));
+
+    // 4. Over-20-word procedure sentence
+    let (mut e4, mut w4) = (Vec::new(), Vec::new());
+    lint_ste::check_text(
+        "s.procedure",
+        "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone.",
+        "procedure",
+        &mut e4,
+        &mut w4,
+    );
+    probes.push(("long_procedure_sentence", !e4.is_empty()));
+
+    // 5. Diagonal SVG line
+    let (mut e5, mut w5) = (Vec::new(), Vec::new());
+    verify_svg::verify_svg_block(
+        r#"<svg role="img" aria-labelledby="t d"><title id="t">X</title><desc id="d">Y</desc><line x1="0" y1="0" x2="40" y2="40"/></svg>"#,
+        1,
+        &mut e5,
+        &mut w5,
+    );
+    probes.push((
+        "diagonal_svg_line",
+        e5.iter().any(|m| m.contains("diagonal")),
+    ));
+
+    // 6. Overlapping SVG nodes
+    let (mut e6, mut w6) = (Vec::new(), Vec::new());
+    verify_svg::verify_svg_block(
+        r#"<svg role="img" aria-labelledby="t d"><title id="t">X</title><desc id="d">Y</desc><g data-node="a"><rect x="0" y="0" width="80" height="50"/></g><g data-node="b"><rect x="40" y="10" width="80" height="50"/></g></svg>"#,
+        1,
+        &mut e6,
+        &mut w6,
+    );
+    probes.push((
+        "overlapping_svg_nodes",
+        e6.iter().any(|m| m.contains("overlaps")),
+    ));
+
+    // 7. Nested dark CSS contrast defect
+    let (mut e7, mut w7) = (Vec::new(), Vec::new());
+    verify_svg::verify_css_contrast(
+        ":root { --canvas: #ffffff; --ink: #111111; @media (prefers-color-scheme: dark) { --canvas: #0f1523; --ink: #141a28; } }",
+        "m7.css",
+        &mut e7,
+        &mut w7,
+    );
+    probes.push(("nested_dark_css_contrast", !e7.is_empty()));
+
+    // 8–11. OpenSpec mutation probes in isolated temp dir
+    let tdir = std::env::temp_dir().join(format!("primer_eval_mut_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tdir);
+    if spec::init_dirs(&tdir).is_ok() {
+        let ch = tdir.join(".primer/changes/mut-ch");
+        let sp = ch.join("specs/cap");
+        let _ = fs::create_dir_all(&sp);
+        let _ = fs::write(
+            ch.join(".primer-change.json"),
+            r#"{"slug":"mut-ch","track":"full-depth","risk_tier":"P1","skip_specs":false}"#,
+        );
+
+        // 8. 3-hash scenario
+        let _ = fs::write(
+            sp.join("spec.md"),
+            "## Purpose\nProvides a valid purpose string exceeding fifty characters easily.\n## ADDED Requirements\n### Requirement: X\nThe system SHALL work.\n### Scenario: Bad\n- WHEN a\n- THEN b\n",
+        );
+        let v8 = spec::validate_workspace(&tdir, Some("mut-ch"), true);
+        probes.push((
+            "spec_three_hash_scenario",
+            v8.get("ok").and_then(Json::as_bool) == Some(false),
+        ));
+
+        // 9. Missing THEN under --strict
+        let _ = fs::write(
+            sp.join("spec.md"),
+            "## Purpose\nProvides a valid purpose string exceeding fifty characters easily.\n## ADDED Requirements\n### Requirement: X\nThe system SHALL work.\n#### Scenario: No then\n- WHEN a\n- AND waiting\n",
+        );
+        let v9 = spec::validate_workspace(&tdir, Some("mut-ch"), true);
+        probes.push((
+            "spec_missing_then_strict",
+            v9.get("ok").and_then(Json::as_bool) == Some(false),
+        ));
+
+        // 10. Residual delta header in living spec
+        let liv = tdir.join(".primer/specs/bad-living");
+        let _ = fs::create_dir_all(&liv);
+        let _ = fs::write(
+            liv.join("spec.md"),
+            "# Bad Living\n## ADDED Requirements\n### Requirement: Z\nThe system SHALL fail.\n#### Scenario: S\n- WHEN a\n- THEN b\n",
+        );
+        let v10 = spec::validate_workspace(&tdir, None, false);
+        probes.push((
+            "living_spec_residual_delta",
+            v10.get("ok").and_then(Json::as_bool) == Some(false),
+        ));
+
+        // 11. Unchecked task triggers FAIL verdict on verify
+        let _ = fs::write(
+            sp.join("spec.md"),
+            "## Purpose\nProvides a valid purpose string exceeding fifty characters easily.\n## ADDED Requirements\n### Requirement: X\nThe system SHALL work.\n#### Scenario: Ok\n- WHEN a\n- THEN b\n",
+        );
+        let _ = fs::write(ch.join("tasks.md"), "- [ ] 1.1 Unfinished task\n");
+        let v11 = spec::verify_change(&tdir, "mut-ch", false, None);
+        probes.push((
+            "spec_verify_incomplete_task_fails",
+            v11.get("verdict").and_then(Json::as_str) == Some("FAIL"),
+        ));
+    }
+    let _ = fs::remove_dir_all(&tdir);
+
+    let total = probes.len();
+    let mut passed = 0usize;
+    for (name, caught) in probes {
+        if caught {
+            passed += 1;
+        } else {
+            errors.push(format!(
+                "Mutation probe BLIND SPOT: '{name}' was not caught!"
+            ));
+        }
+    }
+    (passed, total)
 }
 
 pub fn run(args: &[String]) -> i32 {
@@ -341,6 +626,7 @@ pub fn run(args: &[String]) -> i32 {
     let skills_dir = Path::new(parsed.opt("skills-dir").unwrap_or("skills"));
     let mut errors = Vec::new();
     let mut skill_checks = Vec::new();
+    let mut broken_refs_total = 0usize;
 
     // 1. Ensure 0 non-Rust scripts exist under skills/
     let mut non_rust = Vec::new();
@@ -349,7 +635,7 @@ pub fn run(args: &[String]) -> i32 {
         errors.push(format!("Non-Rust scripts found in skills/: {non_rust:?}"));
     }
 
-    // 2. Audit all primer-*/SKILL.md files
+    // 2. Audit all primer-*/SKILL.md files + internal file refs
     let mut skill_dirs = Vec::new();
     if let Ok(entries) = fs::read_dir(skills_dir) {
         for e in entries.filter_map(Result::ok) {
@@ -393,6 +679,12 @@ pub fn run(args: &[String]) -> i32 {
                 s_errs.push(format!("stale legacy script ref: {stale}"));
             }
         }
+        let mut broken = Vec::new();
+        check_internal_file_refs(sd, &txt, &mut broken);
+        broken_refs_total += broken.len();
+        for br in broken {
+            s_errs.push(format!("broken internal ref: {br}"));
+        }
         if let Ok(ref_entries) = fs::read_dir(sd.join("references")) {
             for re in ref_entries.filter_map(Result::ok) {
                 if let Ok(rtxt) = fs::read_to_string(re.path()) {
@@ -424,7 +716,7 @@ pub fn run(args: &[String]) -> i32 {
         ]));
     }
 
-    // 3. Run deterministic routing benchmark
+    // 3. Deterministic routing benchmark
     let cases = routing_cases();
     let total_cases = cases.len();
     let mut passed_cases = 0usize;
@@ -455,29 +747,55 @@ pub fn run(args: &[String]) -> i32 {
                 w.iter()
                     .any(|x| x.as_str().is_some_and(|s| s.contains("tvOS")))
             });
+        let lang_ok = match c.expect_lang {
+            Some(exp) => {
+                plan.get("resolved")
+                    .and_then(|r| r.get("audience_lang"))
+                    .and_then(Json::as_str)
+                    == Some(exp)
+            }
+            None => true,
+        };
+        let track_ok = match c.expect_track {
+            Some(exp) => plan.get("track").and_then(Json::as_str) == Some(exp),
+            None => true,
+        };
+        let risk_ok = match c.expect_risk {
+            Some(exp) => plan.get("risk_tier").and_then(Json::as_str) == Some(exp),
+            None => true,
+        };
 
         if intent == c.expect_intent
             && grill == c.expect_grill
             && has_skill
             && flash_ok
             && has_tvos_warn == c.expect_tvos_warn
+            && lang_ok
+            && track_ok
+            && risk_ok
         {
             passed_cases += 1;
         } else {
             errors.push(format!(
-                "Route case #{i} failed for '{}': intent={intent} (exp {}), grill={grill} (exp {}), skill={} ({has_skill}), flash_ok={flash_ok}, tvos_warn={has_tvos_warn} (exp {})",
+                "Route case #{i} failed for '{}': intent={intent} (exp {}), grill={grill} (exp {}), skill={} ({has_skill}), flash_ok={flash_ok}, tvos_warn={has_tvos_warn} (exp {}), lang_ok={lang_ok}, track_ok={track_ok}, risk_ok={risk_ok}",
                 c.prompt, c.expect_intent, c.expect_grill, c.expect_skill, c.expect_tvos_warn
             ));
         }
     }
+
+    // 4. Planted-defect mutation sensitivity probes
+    let (mut_passed, mut_total) = run_mutation_probes(&mut errors);
 
     let ok = errors.is_empty();
     let rep = Json::obj(vec![
         ("ok", Json::Bool(ok)),
         ("skills_audited", Json::usize_val(skill_dirs.len())),
         ("non_rust_scripts_found", Json::usize_val(non_rust.len())),
+        ("broken_refs_found", Json::usize_val(broken_refs_total)),
         ("routing_cases_passed", Json::usize_val(passed_cases)),
         ("routing_cases_total", Json::usize_val(total_cases)),
+        ("mutation_probes_passed", Json::usize_val(mut_passed)),
+        ("mutation_probes_total", Json::usize_val(mut_total)),
         ("skill_checks", Json::Array(skill_checks)),
         (
             "errors",

@@ -1,9 +1,9 @@
 [package]
 name = "primer-cli"
-version = "3.0.0"
+version = "3.1.0"
 edition = "2024"
 license = "MIT"
-description = "100% pure-std Rust CLI for primer-craft SOTA v3.0: deterministic routing, /grill-me gap detection, STE/SVG/DESIGN linters, RALPH loop journal, Lighthouse median audit, book compiler, chat pack builder, eval harness, and multi-host installer."
+description = "100% pure-std Rust CLI for primer-craft SOTA (BMAD v7 + OpenSpec): auto-sizing, delta specs, TEA P0-P3 verification, /grill-me, STE/SVG/DESIGN linters, RALPH loop, Lighthouse audit, book compiler, chat pack, mutation evals, and 7-host installer."
 
 [[bin]]
 name = "primer"

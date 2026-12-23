@@ -56,8 +56,29 @@ fn target_root(target: &str, project_dir: Option<&Path>) -> Result<PathBuf, Stri
             };
             Ok(base.join(".codex/skills"))
         }
+        "cursor" => {
+            let base = match project_dir {
+                Some(p) => p.to_path_buf(),
+                None => home_dir().ok_or_else(|| "HOME not set".to_string())?,
+            };
+            Ok(base.join(".cursor/skills"))
+        }
+        "copilot" => {
+            let base = match project_dir {
+                Some(p) => p.to_path_buf(),
+                None => home_dir().ok_or_else(|| "HOME not set".to_string())?,
+            };
+            Ok(base.join(".github/skills"))
+        }
+        "qwen" => {
+            let base = match project_dir {
+                Some(p) => p.to_path_buf(),
+                None => home_dir().ok_or_else(|| "HOME not set".to_string())?,
+            };
+            Ok(base.join(".qwen/skills"))
+        }
         other => Err(format!(
-            "Unknown target '{other}'. Use omni|agents|claude|codex."
+            "Unknown target '{other}'. Use omni|agents|claude|codex|cursor|copilot|qwen."
         )),
     }
 }
@@ -65,7 +86,7 @@ fn target_root(target: &str, project_dir: Option<&Path>) -> Result<PathBuf, Stri
 pub fn run(args: &[String]) -> i32 {
     if args.iter().any(|a| a == "-h" || a == "--help") {
         eprintln!(
-            "Usage: primer install [--skills-dir skills] [--targets omni,agents,claude,codex] [--project-dir <dir>] [--dry-run]"
+            "Usage: primer install [--skills-dir skills] [--targets omni,agents,claude,codex,cursor,copilot,qwen] [--project-dir <dir>] [--dry-run]"
         );
         return 0;
     }

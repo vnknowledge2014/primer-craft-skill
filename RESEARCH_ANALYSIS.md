@@ -126,3 +126,22 @@ primer-craft (v2.0 Token-Smart Router + primer_loop.py Persistent Journal)
  ├── primer-copy-ste    → ASD-STE100 (9 sections) + anti-slop + lint_ste_copy.py
  └── primer-verify      → check_design_md + STE + SVG + Lighthouse v13 + playtest + journal log
 ```
+
+
+---
+
+## OpenSpec × All 17 `bmad-code-org` Repositories Synthesis (2026-12-23)
+
+Distilled into `primer-craft` behind **one single front door (`/primer <prompt>`)** and the pure-`std` Rust `primer spec` subcommand — zero extra commands for non-technical users:
+
+1. **`Fission-AI/OpenSpec`**: Living `.primer/specs/` + isolated `.primer/changes/<slug>/`, delta grammar (`ADDED`/`MODIFIED`/`REMOVED`/`RENAMED`, `## Purpose >= 50 chars`, `SHALL`/`MUST` `<= 500 chars`, 4-hash `#### Scenario:` with `WHEN`/`GIVEN` + `THEN`), parallel-change collision checks, 3-dimension advisory verification (`Completeness · Correctness · Coherence`), and atomic merge-on-archive to `archive/YYYY-MM-DD-<slug>/`.
+2. **All 17 `bmad-code-org` repositories audited**:
+   - `BMAD-METHOD` (v7, ★57k): single Chief-of-Staff front door, Fast-Lane (`skip_specs: true`) vs Full-Depth sizing, `.primer/rules.md` customization without forking.
+   - `bmad-loop` (★215): deterministic non-LLM loop control (`primer loop retry` max 3), `.primer/deferred.jsonl` deferred-work ledger, fresh-context review separation.
+   - `bmad-method-test-architecture-enterprise` (TEA, ★127): risk tiers `P0–P3`, requirements-to-evidence tracing, 4-state verdict (`PASS | CONCERNS | WAIVED | FAIL`).
+   - `bmad-eval-quality` (★6): **11 planted-defect mutation sensitivity probes** inside `primer eval`.
+   - `bmad-utility-skills` (★8): internal file-reference audit (`check_internal_file_refs` in `primer eval`).
+   - `bmad-plugins` (★5) & `bmad-installer` (★2): 7-host idempotent `primer install` (`omni`, `agents`, `claude`, `codex`, `cursor`, `copilot`, `qwen`).
+   - `bmad-method-sample-data` (★2): expanded `31`-case greenfield/brownfield/regression routing benchmark.
+   - `bmad-module-game-dev-studio` (★306), `bmad-module-creative-intelligence-suite` (★214), `bmad-method-ui` (★31), `bmad-module-template` (★18), `bmad-animotion` (★14), `bmad-manticore` (★9): pedagogy/play loop, structured ideation, compact status snapshot, modular skill layout, programmatic motion, and loud-fail verification.
+   - Archived/meta repos skipped cleanly: `bmad-builder` (replaced by Toolsmith), `bmad-method-wds-expansion` (merged into BMAD v7 UX), and `.github`.

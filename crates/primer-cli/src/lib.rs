@@ -11,7 +11,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub fn help_text() -> &'static str {
     "\
-primer 3.0.0 — 100% pure-std Rust CLI for primer-craft SOTA v3.0
+primer 3.1.0 — 100% pure-std Rust CLI for primer-craft SOTA (BMAD v7 + OpenSpec)
 
 USAGE:
     primer <subcommand> [args...]
@@ -19,6 +19,7 @@ USAGE:
 
 SUBCOMMANDS:
     plan           Deterministic router, /grill-me gap detector, and PLAN.md injector
+    spec           OpenSpec + BMAD v7 auto-analyze, validate, TEA verify, archive
     loop           Persistent build-playtest journal with RALPH bounded retry (max 3)
     check-design   Validate compact 9-section DESIGN.md (token budget + WCAG AA)
     lint-ste       Lint EN/VI primer JSON or Markdown against ASD-STE100 & slop rules
@@ -26,8 +27,8 @@ SUBCOMMANDS:
     audit          Run headless Chrome Lighthouse N times and report median JSON
     book           Compile bilingual primer JSON into BOOK.<lang>.md + print HTML
     pack-chat      Compile a <2,500-token Chat-Ready Pack for ChatGPT/Claude/Gemini
-    eval           Audit all skills (0 non-Rust scripts) + run 25+ routing test cases
-    install        Sync skills to omni (~/.config/_skills_), .agents, .claude, or .codex
+    eval           Audit all skills (0 non-Rust scripts, refs) + routing + mutation probes
+    install        Sync skills to omni, agents, claude, codex, cursor, copilot, qwen
 "
 }
 
@@ -47,6 +48,7 @@ pub fn run(args: &[String]) -> i32 {
             0
         }
         "plan" => cmd::plan::run(&args[1..]),
+        "spec" => cmd::spec::run(&args[1..]),
         "loop" => cmd::loop_cmd::run(&args[1..]),
         "check-design" => cmd::check_design::run(&args[1..]),
         "lint-ste" => cmd::lint_ste::run(&args[1..]),
