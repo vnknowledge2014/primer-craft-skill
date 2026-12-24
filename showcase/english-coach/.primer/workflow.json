@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "intent": "add_local_ai",
+  "repo_mode": "greenfield",
+  "track": "full-depth",
+  "risk_tier": "P1",
+  "skip_specs": false,
+  "has_custom_rules": false,
+  "change_slug": "xay-dung-trang-web-hoc-tieng-anh-local-don-gian",
+  "model_tier": "frontier",
+  "mode": "agent",
+  "quick": false,
+  "needs_grill_me": false,
+  "resolved": {
+    "topic_present": true,
+    "audience_lang": "bilingual",
+    "platform": "web-pwa",
+    "local_ai": "ollama-local-plus-offline",
+    "effort": "arcade",
+    "has_source_material": true
+  },
+  "workspace": {
+    "has_design_md": true,
+    "has_package_json": false,
+    "has_cargo_toml": false,
+    "has_journal": false,
+    "source_files": []
+  },
+  "questions": [],
+  "steps": [
+    {
+      "id": "local_ai",
+      "title": "Wire Ollama local + BYOK proxy + offline fallback",
+      "skills": [
+        "primer-local-ai"
+      ],
+      "rust_gate": "primer eval --skills-dir skills",
+      "skip_if": "none",
+      "token_budget": 2200
+    },
+    {
+      "id": "zero_cost",
+      "title": "Confirm $0 hosting + SQLite WASM persistence",
+      "skills": [
+        "primer-zero-cost"
+      ],
+      "rust_gate": "primer loop keep .",
+      "skip_if": "none",
+      "token_budget": 1500
+    }
+  ],
+  "self_critique_checklist": [
+    "Zero paid backend required at launch ($0/mo static host + SQLite WASM + local AI / offline fallback)?",
+    "Target platform is technically honest (no WKWebView on Apple TV tvOS)?",
+    "Lesson 1 launches straight into an interactive stage or SVG (no marketing hero wall)?",
+    "Each step stays inside token budget (max 1 skill/step in flash-strict, <=2 in frontier)?"
+  ],
+  "warnings": [],
+  "prompt": "Xây dựng trang web học tiếng Anh local đơn giản từ 21 PDF English for Everyone, tích hợp AI gia sư Ollama local/cloud, cá nhân hóa lộ trình học"
+}

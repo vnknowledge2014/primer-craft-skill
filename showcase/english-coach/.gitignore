@@ -1,0 +1,10 @@
+data/library.db*
+data/learner.db*
+data/cache/
+data/backups/
+data/eval/
+data/*.log
+__pycache__/
+*.pyc
+.ruff_cache/
+.DS_Store

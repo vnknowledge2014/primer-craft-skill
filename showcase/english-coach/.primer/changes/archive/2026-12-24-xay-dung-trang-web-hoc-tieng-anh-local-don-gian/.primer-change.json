@@ -1,0 +1,21 @@
+{
+  "schema": "primer-spec-v1",
+  "slug": "xay-dung-trang-web-hoc-tieng-anh-local-don-gian",
+  "prompt": "Xây dựng trang web học tiếng Anh local đơn giản từ 21 PDF English for Everyone, tích hợp AI gia sư Ollama local/cloud, cá nhân hóa lộ trình học",
+  "repo_mode": "greenfield",
+  "track": "full-depth",
+  "risk_tier": "P1",
+  "skip_specs": false,
+  "retire_capabilities": false,
+  "capabilities": [
+    {
+      "path": "local-ai-tutor",
+      "operation": "ADDED"
+    },
+    {
+      "path": "learning-lab",
+      "operation": "ADDED"
+    }
+  ],
+  "created_at": "2026-12-24T09:47:07Z"
+}

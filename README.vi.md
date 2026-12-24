@@ -81,11 +81,12 @@ primer install --skills-dir skills --targets hosts --project-dir /duong/dan/du-a
 
 ---
 
-## Ba Dự Án Minh Họa Đã Xây Bằng `primer-craft`
+## Bốn Dự Án Minh Họa Đã Xây Bằng `primer-craft`
 
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Lab học cơ chế đồng hồ cơ 4 Hz (Lineage C Hybrid: SVG chuỗi năng lượng + 3D cutaway lazy-load + máy đo Timegrapher + 4 bài thực hành, Undo, Hint 3 tầng, Juice, WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Sách & Lab tương tác song ngữ EN/VI **19 chương** về PureScript + Lập trình hàm + Functional DDD (76 SVG tĩnh ưu tiên, 25 thuật ngữ, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Ứng dụng học tiếng Anh Novice→IELTS Master 4 kỹ năng dựa trên **21 sách *English for Everyone*** (`5,136` trang, `1,390` unit thật): Listening/Speaking/Reading/Writing, Sổ tay Markdown **PARA Method** có AI (`sql.js` WASM + IndexedDB), buồng lái ***Learning How to Learn*** (Focused/Diffuse, SM-2, Chunking, Interleaving), mascot Orbi kiểu Duolingo, kết nối Ollama local `gemma4:31b-cloud` + dự phòng offline, Lighthouse `95/100/100/100/75`, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).
+- **[`showcase/english-coach/`](showcase/english-coach/)** — Gia sư tiếng Anh cá nhân hóa chạy local bằng Python stdlib + PyMuPDF + SQLite FTS5 trên **21 file PDF *English for Everyone*** giữ nguyên tại `~/Documents/study-english/Books` (`1,387` bài, `5,136` trang OCR, render trang sách gốc): giao diện Friendly Treehouse Campus, SVG chu trình 5 nhịp Khan, biểu đồ 14 ngày SVG, 3 tầng gợi ý Socratic, hoàn tác/xếp lại, WebAudio/Juice tắt mặc định, tìm nhanh `⌘K` `<dialog>`, nút Dừng stream `AbortController`, tự lưu nháp viết, và fallback offline 100% từ sách gốc.
 
 ---
 
@@ -104,6 +105,9 @@ primer lint-ste showcase/fluent-orbit/src/content/lessons.json
 primer verify-svg showcase/horology-lab/dist/index.html
 primer verify-svg showcase/typerail-lab/dist/index.html
 primer verify-svg showcase/fluent-orbit/src/styles/tokens.css
+primer check-design showcase/english-coach/DESIGN.md
+primer verify-svg showcase/english-coach/web/styles.css
+primer verify-svg showcase/english-coach/web/index.html
 ```
 
 ## Giấy phép

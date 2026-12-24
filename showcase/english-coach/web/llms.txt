@@ -1,0 +1,13 @@
+# English Coach
+
+> Local, personal English learning app built on the 21 DK "English for Everyone" books, with an Ollama AI tutor. Runs on 127.0.0.1 only.
+
+## Main views
+- [Today](/#/today): daily plan from due cards, weak skills and the next roadmap units.
+- [Roadmap](/#/roadmap): personal path through the course books with grammar and goal supplements.
+- [Library](/#/library): all 21 books, 1,387 units, full-text search.
+- [Review](/#/review): SM-2 spaced-repetition cards from vocabulary and mistakes.
+- [AI tutor](/#/tutor): Q&A, role-play and sentence correction grounded in the books.
+- [Writing](/#/writing): AI feedback on writing with offline ESL heuristic fallback and local draft persistence.
+- [Progress](/#/progress): 14-day accessible SVG study chart, track mastery bars, and skill accuracy.
+- [Settings](/#/settings): learner profile, Ollama/OpenAI config, books path health check, WebAudio/Juice toggles, and `.db` backup.

@@ -1,0 +1,5 @@
+{"event":"init","ts":"2026-12-24T10:33:26Z","topic":"English Coach — EfE 21 books","effort":"arcade"}
+{"pass":1,"status":"keep","change":"Library build: 1387 units, OCR merge, FTS5","evidence":"5136 pages; search ranks Grammar 08 first","metrics":{},"ts":"2026-12-24T10:33:26Z"}
+{"pass":2,"status":"keep","change":"Learner core + AI tutor + web UI","evidence":"16 unit tests ok; 9-model benchmark; browser playtest 0 console errors","metrics":{},"ts":"2026-12-24T10:33:26Z"}
+{"pass":3,"status":"keep","change":"Verification","evidence":"check-design ok; spec validate strict ok; Lighthouse a11y/bp/seo 100; LCP 366ms CLS 0","metrics":{},"ts":"2026-12-24T10:33:26Z"}
+{"event":"finish","ts":"2026-12-24T10:33:47Z","gates":{"play":"Onboarding+placement, quiz with 3-tier hints, undo tiles, roleplay tutor all playtested","replay":"Spaced review + mistake cards + mastery challenge give reasons to return daily","presentation":"Treehouse tokens light/dark, book page as stage, Lighthouse a11y 100","challenge":"Answer-key mapping missing for Junior/VB/Phrasal; local model slow (~60s) on Intel CPU","health":"16 unit tests ok; LCP 366ms CLS 0; 0 console errors"}}
