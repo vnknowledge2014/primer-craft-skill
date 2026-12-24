@@ -11,7 +11,7 @@ Pick the simplest architecture that delivers clarity with zero "Swiss cheese" cu
 ## Prerequisites
 
 - Clear topic or learning goal (plus optional audience, language, or offline constraints).
-- Read `references/lineage-decision-matrix.md` and `references/state-machine-contract.md`.
+- Read `references/lineage-decision-matrix.md`, `references/state-machine-contract.md`, and (for Tier L/XL only) `references/rust-wasm-and-effect-ts-stack.md`.
 
 ## Usage
 
@@ -26,7 +26,7 @@ Match domain (`references/lineage-decision-matrix.md`): Abstract logic/protocols
 
 ### Step 3: Compare 2–3 Viable Web Stacks
 
-Compare complete options against hard constraints: (1) Single-file HTML + SVG, (2) Vite + Vanilla ESM + lazy `import('three')`, (3) Vite + React/Preact (>20 stateful lessons). Run bias check: *Would this win if familiarity were equal?*
+Compare complete options against hard constraints: (1) Single-file HTML + SVG, (2) Vite + Vanilla ESM + lazy `import('three')`, (3) Vite + React/Preact (>20 stateful lessons), (4) **Opt-in Tier L/XL**: Rust WASM Pure Core (Web Worker + Tauri v2 reuse) and/or Effect-TS shell (Frontier only; see `references/rust-wasm-and-effect-ts-stack.md`). Run bias check: *Would this win if familiarity were equal?*
 
 ### Step 4: Isolate Pure Core & Draft ADR
 
@@ -48,6 +48,7 @@ Copy `references/state-machine-contract.md`. Keep domain math, mastery states, a
 - Do NOT invent exact traffic, RAM, or latency budgets without tagging `estimate — not measured`.
 - Do NOT mark an ADR `Accepted` before explicit user sign-off; always start at `Status: Proposed`.
 - Do NOT add backend servers, Docker, or databases for static client-side learning primers.
+- Do NOT default to Rust WASM or Effect-TS for simple SVG/book primers or on Flash-tier models.
 
 ## Examples
 

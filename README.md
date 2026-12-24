@@ -19,6 +19,7 @@ Primer Craft v3.0 turns any book, PDF, technical concept, or idea into an intera
 - **Local-First AI Tutor (`$0` Creator API Cost)**: Distilled from `learn-rs` and `nixus-survival`—Ollama Local (`:cloud` tags on static hosts), allowlisted 5-path BYOK `/api/ollama-cloud` edge proxy, mandatory 100% offline fallback, `<untrusted>` prompt-injection firewall, L0/L1/L2 SQLite disclosure, and runtime `/grill-me` AG-UI roadmap interviews.
 - **`$0/month` Survival Stack**: Tier 0 static hosting (Cloudflare Pages / GitHub Pages / Vercel Hobby), client-side SQLite WASM (`sql.js` + IndexedDB + `.db` export/import), chunked `<= 16 MiB` WASM sandboxes cached via Cache API, zero-egress SVG/procedural 3D/WebAudio, and explicit graduation triggers before spending `$1`.
 - **One Pure Core → Five Shells**: Web/PWA (`$0` default), Chat-Lite single-file HTML (`packs/primer-chat-pack.md`, `< 2,500` tokens), Desktop (**Tauri v2** Rust ~5 MB, no Ollama CORS), Mobile (PWA-first → Capacitor/Tauri v2), and Smart TV **10-foot UI** (D-pad spatial nav for Android TV / LG webOS / Samsung Tizen; honest **Flutter** branch for Apple TV `tvOS`).
+- **Opt-In Tier L/XL Stack (`Rust WASM` + `Effect-TS`)**: Keep ~80% of primers light on Tier S/M (`HTML/SVG` or `Vite + TS`). For CPU-bound sims/compilers or shared Web + Tauri v2 cores, opt into **Rust Pure Core -> `.wasm` Worker**; on Frontier models with heavy async I/O (4-mode AI failover, Workers, chunked WASM, SQLite `Schema`), optionally add **Effect-TS** (`effect` v3 stable). `primer plan` warns automatically on `--model-tier flash` and `chat-lite`.
 
 ---
 
@@ -54,7 +55,7 @@ primer install --skills-dir skills --targets hosts --project-dir /path/to/app
 | `primer audit` | Headless Chrome Lighthouse N-run median aggregator in pure Rust (zero Bash/`jq`/Node helper) |
 | `primer book` | Compiles bilingual JSON (`en`/`vi`) into `BOOK.<lang>.md` + print-ready `book-<lang>.html` |
 | `primer pack-chat` | Compiles `< 2,500t` Chat-Ready Pack (`packs/primer-chat-pack.md`) |
-| `primer eval` | Audits all 13 skills (**0 non-Rust scripts**, **0 broken file refs**), **33 routing tests**, and **11 planted-defect mutation probes** |
+| `primer eval` | Audits all 13 skills (**0 non-Rust scripts**, **0 broken file refs**), **36 routing tests**, and **11 planted-defect mutation probes** |
 | `primer install` | Syncs `/primer` + 12 hidden specialists (`user-invocable: false`), cleans legacy `primer-craft/`, and writes native `/primer` wrappers for `cursor`, `codex`, `copilot`, `qwen` (`hosts`/`all`) |
 
 ---

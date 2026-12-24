@@ -25,7 +25,7 @@ Commit to zero paid servers, databases, or auth on day 1:
 
 ### Step 2: Apply WASM Sandbox Chunking for Heavy Tools
 
-When embedding real runtimes (e.g., `rustc.wasm`, `nix-eval.wasm`, `v86`):
+When embedding real runtimes (e.g., `rustc.wasm`, `nix-eval.wasm`, `v86`) or a Tier L/XL Rust Pure Core (`wasm-bindgen`, `opt-level = "z"`, shared with Tauri v2):
 - Split binaries into chunks **`<= 16 MiB`** (safely under Cloudflare's 25 MiB per-asset cap).
 - Serve a tiny `manifest.json` (`rawBytes`, `gzBytes`, `sha256`, `chunks[]`) with `Cache-Control: public, max-age=300`.
 - Serve immutable chunks with `Cache-Control: public, max-age=31536000, immutable` and persist locally in the **Cache API**.

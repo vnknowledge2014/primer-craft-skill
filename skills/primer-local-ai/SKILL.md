@@ -22,7 +22,7 @@ Never put a creator-paid API key in client bundles or proxy env vars by default:
 1. **Ollama Local** (`http://127.0.0.1:11434`): Works on static GitHub Pages, incl. `:cloud` models. Show OS `OLLAMA_ORIGINS="*"` hints on failure.
 2. **BYOK Edge Proxy** (`/api/ollama-cloud`): Vercel/Cloudflare Functions; allowlist **5 paths only** (`/api/tags`, `/api/chat`, `/api/generate`, `/v1/models`, `/v1/chat/completions`), forward learner `Authorization`, `Cache-Control: no-store`.
 3. **OpenAI-Compat**: LM Studio, `llama.cpp`, vLLM, or OpenRouter free tier.
-4. **100% Offline Fallback**: Lessons, 3-tier Hints, SQLite search, and WASM sandboxes MUST work with AI off.
+4. **100% Offline Fallback**: Lessons, 3-tier Hints, SQLite search, and WASM sandboxes MUST work with AI off. *(Tier L/XL Frontier: optional Effect-TS `Layer`/`Schema`; plain TS on Flash.)*
 
 ### Step 2: Implement the Safe In-Browser Agent Harness
 

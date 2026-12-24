@@ -102,9 +102,9 @@ fn detect_intent(lower: &str) -> &'static str {
             "dạy ",
             "make a ",
             "build a ",
-            "build an app",
+            "build an ",
             "create a ",
-            "create an app",
+            "create an ",
             "to learn",
         ],
     ) {
@@ -144,9 +144,9 @@ fn detect_intent(lower: &str) -> &'static str {
             "dạy ",
             "make a ",
             "build a ",
-            "build an app",
+            "build an ",
             "create a ",
-            "create an app",
+            "create an ",
             "to learn",
         ],
     ) {
@@ -700,6 +700,46 @@ pub fn build_plan(
             "đồng hồ",
         ],
     );
+    let wants_rust_wasm = has_any(
+        &lower_utf8,
+        &[
+            "rust wasm",
+            "rust-wasm",
+            "wasm-bindgen",
+            "wasm-pack",
+            "wasm core",
+            "rust core",
+            "compiler",
+            "trình biên dịch",
+            "dsp",
+            "audio engine",
+            "physics engine",
+            "circuit simulator",
+            "typechecker",
+            "chess engine",
+        ],
+    );
+    let wants_effect_ts = has_any(
+        &lower_utf8,
+        &[
+            "effect-ts",
+            "effect ts",
+            "effect.ts",
+            "effect/schema",
+            "managedruntime",
+        ],
+    );
+    let stack_tier = if wants_rust_wasm && wants_effect_ts {
+        "tier-xl-rust-wasm-effect-ts"
+    } else if wants_rust_wasm {
+        "tier-l-rust-wasm"
+    } else if wants_effect_ts {
+        "tier-l-effect-ts"
+    } else if mode == "chat-lite" {
+        "tier-s-chat-lite"
+    } else {
+        "tier-m-standard"
+    };
     let max_skills_per_step = if model_tier == "flash" { 1 } else { 2 };
 
     let mut steps: Vec<Json> = Vec::new();
@@ -891,9 +931,14 @@ pub fn build_plan(
                     1600,
                 );
             }
+            let architect_title = if wants_rust_wasm || wants_effect_ts {
+                "Define lineage, Pure Core + ActionIntent, ADR-001 (read references/rust-wasm-and-effect-ts-stack.md)"
+            } else {
+                "Define lineage, Pure Core + ActionIntent, ADR-001"
+            };
             push_step(
                 "architect",
-                "Define lineage, Pure Core + ActionIntent, ADR-001",
+                architect_title,
                 vec!["primer-architect"],
                 "primer loop init . --topic ... --effort ... --brief ...",
                 "ADR already exists",
@@ -1008,6 +1053,18 @@ pub fn build_plan(
                 .to_string(),
         );
     }
+    if wants_effect_ts && model_tier == "flash" {
+        warnings.push(
+            "Effect-TS (Effect<A, E, R>, Layer, Schema) has high type-error retry risk on --model-tier flash. Prefer plain TypeScript + AbortController on Flash, or switch to --model-tier frontier and pin effect v3 stable."
+                .to_string(),
+        );
+    }
+    if (wants_rust_wasm || wants_effect_ts) && mode == "chat-lite" {
+        warnings.push(
+            "Chat-Lite single-file HTML cannot bundle Rust WASM or Effect-TS toolchains. Fall back to zero-build inline JS/SVG or switch --mode agent."
+                .to_string(),
+        );
+    }
 
     let self_critique = vec![
         "Zero paid backend required at launch ($0/mo static host + SQLite WASM + local AI / offline fallback)?",
@@ -1038,6 +1095,9 @@ pub fn build_plan(
                 ("local_ai", Json::s(&final_ai)),
                 ("effort", Json::s(&final_effort)),
                 ("has_source_material", Json::Bool(has_source)),
+                ("stack_tier", Json::s(stack_tier)),
+                ("rust_wasm", Json::Bool(wants_rust_wasm)),
+                ("effect_ts", Json::Bool(wants_effect_ts)),
             ]),
         ),
         (
@@ -1088,7 +1148,7 @@ fn render_plan_md(plan: &Json) -> String {
     ));
     if let Some(r) = res {
         md.push_str(&format!(
-            "- **Config:** lang=`{}`, platform=`{}`, local_ai=`{}`, effort=`{}`\n\n",
+            "- **Config:** lang=`{}`, platform=`{}`, local_ai=`{}`, effort=`{}`, stack=`{}`\n\n",
             r.get("audience_lang")
                 .and_then(Json::as_str)
                 .unwrap_or("bilingual"),
@@ -1097,6 +1157,9 @@ fn render_plan_md(plan: &Json) -> String {
                 .unwrap_or("web-pwa"),
             r.get("local_ai").and_then(Json::as_str).unwrap_or("none"),
             r.get("effort").and_then(Json::as_str).unwrap_or("arcade"),
+            r.get("stack_tier")
+                .and_then(Json::as_str)
+                .unwrap_or("tier-m-standard"),
         ));
     }
     if let Some(ws) = plan.get("warnings").and_then(Json::as_array)
@@ -1250,5 +1313,85 @@ mod tests {
                 .len();
             assert!(n <= 1, "flash-strict exceeded 1 skill: {n}");
         }
+    }
+
+    #[test]
+    fn effect_ts_on_flash_warns_and_ignores_generic_sound_effect() {
+        let dir = Path::new("/nonexistent_primer_dir");
+        let sound = build_plan(
+            "thêm sound effect và quiz",
+            dir,
+            "flash",
+            "agent",
+            None,
+            true,
+        );
+        assert_eq!(
+            sound
+                .get("resolved")
+                .and_then(|r| r.get("effect_ts"))
+                .and_then(Json::as_bool),
+            Some(false)
+        );
+        assert!(
+            sound
+                .get("warnings")
+                .and_then(Json::as_array)
+                .is_some_and(|ws| {
+                    ws.iter()
+                        .all(|w| !w.as_str().is_some_and(|s| s.contains("Effect-TS")))
+                })
+        );
+
+        let xl = build_plan(
+            "build compiler lab with rust wasm and effect-ts",
+            dir,
+            "flash",
+            "agent",
+            None,
+            true,
+        );
+        assert_eq!(
+            xl.get("resolved")
+                .and_then(|r| r.get("stack_tier"))
+                .and_then(Json::as_str),
+            Some("tier-xl-rust-wasm-effect-ts")
+        );
+        assert!(
+            xl.get("warnings")
+                .and_then(Json::as_array)
+                .is_some_and(|ws| {
+                    ws.iter()
+                        .any(|w| w.as_str().is_some_and(|s| s.contains("Effect-TS")))
+                })
+        );
+    }
+
+    #[test]
+    fn rust_wasm_on_frontier_sets_tier_l_without_flash_warning() {
+        let dir = Path::new("/nonexistent_primer_dir");
+        let p = build_plan(
+            "build DSP audio engine with rust wasm",
+            dir,
+            "frontier",
+            "agent",
+            None,
+            true,
+        );
+        let res = p.get("resolved").expect("resolved");
+        assert_eq!(
+            res.get("stack_tier").and_then(Json::as_str),
+            Some("tier-l-rust-wasm")
+        );
+        assert_eq!(res.get("rust_wasm").and_then(Json::as_bool), Some(true));
+        assert_eq!(res.get("effect_ts").and_then(Json::as_bool), Some(false));
+        assert!(
+            p.get("warnings")
+                .and_then(Json::as_array)
+                .is_some_and(|ws| {
+                    ws.iter()
+                        .all(|w| !w.as_str().is_some_and(|s| s.contains("Effect-TS")))
+                })
+        );
     }
 }

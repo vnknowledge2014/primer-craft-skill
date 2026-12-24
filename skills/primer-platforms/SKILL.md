@@ -27,7 +27,7 @@ This single contract drives Web mouse/keyboard, Mobile touch/swipe, and Smart TV
 
 1. **Web / PWA (Default — $0/mo)**: Responsive desktop + mobile + Service Worker offline cache. Ship this first for 95% of projects.
 2. **Chat-Lite (Single-File HTML — $0)**: Self-contained `.html` generated via `primer pack-chat` workflows for non-tech ChatGPT/Claude/Gemini users (double-click to open, zero build tools).
-3. **Desktop (Tauri v2 — Rust Shell, $0)**: Wraps the exact web build in a `~5 MB` native binary (20x smaller than Electron). Huge bonus: **native HTTP to `http://127.0.0.1:11434` (Ollama Local) and native SQLite with zero browser CORS setup!**
+3. **Desktop (Tauri v2 — Rust Shell, $0)**: Wraps the web build in `~5 MB` (20x smaller than Electron) with **native localhost Ollama (zero CORS)** and SQLite; Tier L/XL CPU-heavy apps can write `crates/core` once (native Tauri + `.wasm` Worker).
 4. **Mobile (PWA First -> Capacitor / Tauri v2 Mobile)**: Validate via installable PWA at `$0` first (skip the `$99/yr` Apple Developer fee until traction). Only wrap natively when store presence, push, or haptics are required (`>= 48px` touch targets, `env(safe-area-inset-*)`).
 5. **Smart TV (10-Foot UI & D-Pad)**:
    - Apply `5%` overscan safe margin (`padding: 5vh 5vw`), body font `>= 24px`, `4px` high-contrast focus ring, zero hover dependencies, and full `Arrow` + `Enter` + `Back` spatial navigation.

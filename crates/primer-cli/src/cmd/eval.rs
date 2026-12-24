@@ -121,6 +121,8 @@ struct RouteCase {
     expect_lang: Option<&'static str>,
     expect_track: Option<&'static str>,
     expect_risk: Option<&'static str>,
+    expect_stack_tier: Option<&'static str>,
+    expect_effect_flash_warn: bool,
 }
 
 impl RouteCase {
@@ -147,6 +149,8 @@ impl RouteCase {
             expect_lang: None,
             expect_track: None,
             expect_risk: None,
+            expect_stack_tier: None,
+            expect_effect_flash_warn: false,
         }
     }
 }
@@ -426,6 +430,8 @@ fn routing_cases() -> Vec<RouteCase> {
             expect_lang: Some("bilingual"),
             expect_track: Some("full-depth"),
             expect_risk: None,
+            expect_stack_tier: None,
+            expect_effect_flash_warn: false,
         },
         RouteCase {
             prompt: "tạo web học english only cho người bản ngữ",
@@ -439,6 +445,8 @@ fn routing_cases() -> Vec<RouteCase> {
             expect_lang: Some("en"),
             expect_track: Some("full-depth"),
             expect_risk: None,
+            expect_stack_tier: None,
+            expect_effect_flash_warn: false,
         },
         RouteCase {
             prompt: "fix bug broken button spacing",
@@ -452,6 +460,8 @@ fn routing_cases() -> Vec<RouteCase> {
             expect_lang: None,
             expect_track: Some("fast-lane"),
             expect_risk: None,
+            expect_stack_tier: None,
+            expect_effect_flash_warn: false,
         },
         RouteCase {
             prompt: "new app with BYOK api key security and xss protection",
@@ -465,6 +475,8 @@ fn routing_cases() -> Vec<RouteCase> {
             expect_lang: None,
             expect_track: Some("full-depth"),
             expect_risk: Some("P0"),
+            expect_stack_tier: None,
+            expect_effect_flash_warn: false,
         },
         RouteCase {
             prompt: "add dark mode theme toggle to existing primer",
@@ -478,6 +490,8 @@ fn routing_cases() -> Vec<RouteCase> {
             expect_lang: None,
             expect_track: Some("full-depth"),
             expect_risk: Some("P2"),
+            expect_stack_tier: None,
+            expect_effect_flash_warn: false,
         },
         RouteCase {
             prompt: "tạo ứng dụng web học tập tương tác trực quan về dựng video bằng Concat app nối với gemma4:31b-cloud trên Ollama local/cloud song ngữ",
@@ -491,6 +505,8 @@ fn routing_cases() -> Vec<RouteCase> {
             expect_lang: Some("bilingual"),
             expect_track: Some("full-depth"),
             expect_risk: None,
+            expect_stack_tier: None,
+            expect_effect_flash_warn: false,
         },
         RouteCase {
             prompt: "tạo ứng dụng web dựng video đầy đủ tính năng chạy trực tiếp trong trình duyệt không cần cài desktop app, có AI gemma4:31b-cloud chỉnh sửa video trực tiếp song ngữ",
@@ -504,6 +520,53 @@ fn routing_cases() -> Vec<RouteCase> {
             expect_lang: Some("bilingual"),
             expect_track: Some("full-depth"),
             expect_risk: None,
+            expect_stack_tier: None,
+            expect_effect_flash_warn: false,
+        },
+        RouteCase {
+            prompt: "build an interactive DSP audio engine lab with rust wasm and tauri desktop",
+            tier: "frontier",
+            mode: "agent",
+            quick: true,
+            expect_intent: "new_project",
+            expect_grill: false,
+            expect_skill: "primer-platforms",
+            expect_tvos_warn: false,
+            expect_lang: None,
+            expect_track: Some("full-depth"),
+            expect_risk: None,
+            expect_stack_tier: Some("tier-l-rust-wasm"),
+            expect_effect_flash_warn: false,
+        },
+        RouteCase {
+            prompt: "build an offline-first local AI lab with effect-ts and ollama",
+            tier: "flash",
+            mode: "agent",
+            quick: true,
+            expect_intent: "new_project",
+            expect_grill: false,
+            expect_skill: "primer-local-ai",
+            expect_tvos_warn: false,
+            expect_lang: None,
+            expect_track: Some("full-depth"),
+            expect_risk: None,
+            expect_stack_tier: Some("tier-l-effect-ts"),
+            expect_effect_flash_warn: true,
+        },
+        RouteCase {
+            prompt: "build an in-browser compiler workbench with rust wasm and effect-ts",
+            tier: "frontier",
+            mode: "agent",
+            quick: true,
+            expect_intent: "new_project",
+            expect_grill: false,
+            expect_skill: "primer-architect",
+            expect_tvos_warn: false,
+            expect_lang: None,
+            expect_track: Some("full-depth"),
+            expect_risk: None,
+            expect_stack_tier: Some("tier-xl-rust-wasm-effect-ts"),
+            expect_effect_flash_warn: false,
         },
     ]
 }
@@ -837,6 +900,22 @@ pub fn run(args: &[String]) -> i32 {
             Some(exp) => plan.get("risk_tier").and_then(Json::as_str) == Some(exp),
             None => true,
         };
+        let stack_ok = match c.expect_stack_tier {
+            Some(exp) => {
+                plan.get("resolved")
+                    .and_then(|r| r.get("stack_tier"))
+                    .and_then(Json::as_str)
+                    == Some(exp)
+            }
+            None => true,
+        };
+        let has_effect_flash_warn =
+            plan.get("warnings")
+                .and_then(Json::as_array)
+                .is_some_and(|w| {
+                    w.iter()
+                        .any(|x| x.as_str().is_some_and(|s| s.contains("Effect-TS")))
+                });
 
         if intent == c.expect_intent
             && grill == c.expect_grill
@@ -846,12 +925,19 @@ pub fn run(args: &[String]) -> i32 {
             && lang_ok
             && track_ok
             && risk_ok
+            && stack_ok
+            && has_effect_flash_warn == c.expect_effect_flash_warn
         {
             passed_cases += 1;
         } else {
             errors.push(format!(
-                "Route case #{i} failed for '{}': intent={intent} (exp {}), grill={grill} (exp {}), skill={} ({has_skill}), flash_ok={flash_ok}, tvos_warn={has_tvos_warn} (exp {}), lang_ok={lang_ok}, track_ok={track_ok}, risk_ok={risk_ok}",
-                c.prompt, c.expect_intent, c.expect_grill, c.expect_skill, c.expect_tvos_warn
+                "Route case #{i} failed for '{}': intent={intent} (exp {}), grill={grill} (exp {}), skill={} ({has_skill}), flash_ok={flash_ok}, tvos_warn={has_tvos_warn} (exp {}), lang_ok={lang_ok}, track_ok={track_ok}, risk_ok={risk_ok}, stack_ok={stack_ok}, effect_warn={has_effect_flash_warn} (exp {})",
+                c.prompt,
+                c.expect_intent,
+                c.expect_grill,
+                c.expect_skill,
+                c.expect_tvos_warn,
+                c.expect_effect_flash_warn
             ));
         }
     }

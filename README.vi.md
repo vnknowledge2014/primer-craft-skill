@@ -19,6 +19,7 @@ Primer Craft v3.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ t
 - **Gia sư AI chạy cục bộ (`$0` tiền API cho chủ dự án)**: Đúc kết trực tiếp từ `learn-rs` & `nixus-survival` — Ollama Local (dùng được cả model `:cloud` trên GitHub Pages tĩnh), edge proxy BYOK `/api/ollama-cloud` allowlist đúng 5 path, **bắt buộc dự phòng offline 100%**, tường lửa chống prompt injection `<untrusted>`, truy xuất SQLite 3 tầng L0/L1/L2, và `/grill-me` runtime bằng thẻ chọn nhanh (AG-UI interrupt).
 - **Kiến trúc sống sót `$0/tháng` (Zero-Cost Survival)**: Tầng 0 chạy hoàn toàn trên Cloudflare Pages / GitHub Pages / Vercel Hobby + **SQLite WASM (`sql.js`) + IndexedDB** (kèm xuất/nhập `.db` 1-click) + chia chunk WASM `<= 16 MiB` lưu Cache API + SVG/3D thủ tục/WebAudio (0 egress) và chỉ mở rộng lên Tầng 1/2 khi đạt ngưỡng đo lường rõ ràng.
 - **Một lõi thuần (`ActionIntent`) → 5 nền tảng**: Web/PWA (`$0` mặc định), Chat-Lite 1 file HTML ([`packs/primer-chat-pack.md`](packs/primer-chat-pack.md), `< 2,500` token), Desktop (**Tauri v2** Rust ~5 MB, gọi Ollama trực tiếp không vướng CORS), Mobile (PWA trước → Capacitor/Tauri v2), và Smart TV **10-foot UI** (điều hướng D-pad cho Android TV / LG webOS / Samsung Tizen; rẽ nhánh trung thực sang **Flutter** nếu cần Apple TV `tvOS` vì tvOS không có `WKWebView`).
+- **Nhánh tùy chọn Tier L/XL (`Rust WASM` + `Effect-TS`)**: Giữ nhẹ ~80% ứng dụng ở Tier S/M (`HTML/SVG` hoặc `Vite + TS`). Chỉ bật **Rust Pure Core -> `.wasm` Worker** khi tính toán nặng / dùng chung core với Tauri v2, và chỉ bật **Effect-TS** (`effect` v3 stable) cho app điều phối bất đồng bộ nặng trên mô hình Frontier (AI 4 chế độ, Worker, WASM chunk, SQLite `Schema`). `primer plan` tự cảnh báo nếu dùng Effect-TS ở `--model-tier flash` hoặc `chat-lite`.
 
 ---
 
@@ -55,7 +56,7 @@ primer install --skills-dir skills --targets hosts --project-dir /duong/dan/du-a
 | `primer audit` | Chạy Google Lighthouse N lần trên Chrome headless và lấy median Performance bằng Rust thuần |
 | `primer book` | Biên dịch JSON song ngữ `en`/`vi` thành `BOOK.<lang>.md` + bản in `book-<lang>.html` |
 | `primer pack-chat` | Đóng gói Chat-Ready Pack `< 2,500 token` (`packs/primer-chat-pack.md`) |
-| `primer eval` | Kiểm định 13 skill (**0 script ngoài Rust**, **0 link chết**), **33 test định tuyến**, và **11 bài thử đột biến (mutation probes)** |
+| `primer eval` | Kiểm định 13 skill (**0 script ngoài Rust**, **0 link chết**), **36 test định tuyến**, và **11 bài thử đột biến (mutation probes)** |
 | `primer install` | Cài `/primer` + 12 skill con ẩn (`user-invocable: false`), dọn `primer-craft/` cũ và tạo wrapper `/primer` bản địa cho `cursor`, `codex`, `copilot`, `qwen` (`hosts`/`all`) |
 
 ---
