@@ -1,5 +1,6 @@
 ---
 name: primer-design-md
+user-invocable: false
 description: Author, compress, and verify a portable 9-section DESIGN.md specification (under 2,400 chars / ~600 tokens) distilled from VoltAgent/awesome-design-md brand systems. Gives interactive learning primers consistent visual authority across sessions without context bloat. Use when defining a primer visual system, adapting a brand aesthetic, or persisting design tokens.
 ---
 

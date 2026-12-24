@@ -1,5 +1,6 @@
 ---
 name: primer-play
+user-invocable: false
 description: Design playful "learn-by-playing" primers combining Khan Academy Mastery Learning (5-beat atomic arc, Attempted-to-Mastered ladder, prerequisite "Patch the Gap") with Nintendo 4-step pacing, Undo, 3-tier Socratic hints, live instruments, tiered juice, and adaptive WebAudio.
 ---
 

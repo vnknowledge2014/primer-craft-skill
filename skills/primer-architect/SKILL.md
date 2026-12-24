@@ -1,5 +1,6 @@
 ---
 name: primer-architect
+user-invocable: false
 description: Constraint-first architecture, Khan-style prerequisite DAG, visual lineage, and stack advisor for interactive primers. Decides 2D vs 3D vs Hybrid, compares 2-3 stacks without bias, isolates pure state, and drafts a Proposed ADR.
 ---
 

@@ -1,5 +1,6 @@
 ---
 name: primer-taste
+user-invocable: false
 description: Art direction, Friendly Treehouse Campus (teamtreehouse.com inspired), archival paper and dark blueprint CSS tokens, typography hierarchy, tactile Track cards, 14-point visual craft rubric, and 1440px/390px inspection. Use when styling or fixing primer UIs.
 ---
 

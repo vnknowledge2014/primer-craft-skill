@@ -25,14 +25,17 @@ Primer Craft v3.0 turns any book, PDF, technical concept, or idea into an intera
 ## Install (1 Command)
 
 ```bash
-# 1. Build & install the 100% pure-std Rust CLI
-cargo install --path crates/primer-cli
+# 1. Clone and install the 100% pure-std Rust CLI
+git clone git@github.com:vnknowledge2014/primer-craft-skill.git && cd primer-craft-skill
+cargo install --path crates/primer-cli --force
 
-# 2. Install all 13 skills into Omni (~/.config/_skills_/) and/or other hosts
-primer install --skills-dir skills --targets omni
-# Or project-local for Claude Code / Codex / Cursor / Copilot / Qwen / .agents:
-primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,qwen --project-dir /path/to/app
+# 2. Install globally across Omni + Claude Code + Cursor + Codex + Qwen + .agents
+primer install --skills-dir skills --targets omni,claude,cursor,codex,qwen,agents
+# Or project-local across all 6 host targets (incl. Copilot .github/prompts/primer.prompt.md):
+primer install --skills-dir skills --targets hosts --project-dir /path/to/app
 ```
+
+`/primer` is the single visible slash command across hosts; the 12 specialist skills (`user-invocable: false`) load automatically behind the scenes.
 
 **No IDE / Chat-only user?** Paste [`packs/primer-chat-pack.md`](packs/primer-chat-pack.md) (`< 2,500 tokens`) into ChatGPT Custom GPT, Claude Projects, or Gemini Gems and type `/primer <your idea>`.
 
@@ -52,7 +55,7 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 | `primer book` | Compiles bilingual JSON (`en`/`vi`) into `BOOK.<lang>.md` + print-ready `book-<lang>.html` |
 | `primer pack-chat` | Compiles `< 2,500t` Chat-Ready Pack (`packs/primer-chat-pack.md`) |
 | `primer eval` | Audits all 13 skills (**0 non-Rust scripts**, **0 broken file refs**), **33 routing tests**, and **11 planted-defect mutation probes** |
-| `primer install` | Syncs `skills/primer-*` cleanly to `omni`, `agents`, `claude`, `codex`, `cursor`, `copilot`, `qwen` |
+| `primer install` | Syncs `/primer` + 12 hidden specialists (`user-invocable: false`), cleans legacy `primer-craft/`, and writes native `/primer` wrappers for `cursor`, `codex`, `copilot`, `qwen` (`hosts`/`all`) |
 
 ---
 
@@ -60,7 +63,7 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 
 | Skill | Role |
 |---|---|
-| `primer-craft` | Unified `/primer` Chief-of-Staff front door (BMAD v7 × OpenSpec + `/grill-me` + Flash/Frontier) |
+| `primer` (`skills/primer/`) | Unified `/primer` Chief-of-Staff front door (BMAD v7 × OpenSpec + `/grill-me` + Flash/Frontier) |
 | `primer-spec` | Automated OpenSpec delta specs, brownfield collision checks, TEA `P0–P3` verify, deferred ledger, archive |
 | `primer-architect` | Lineage (`2D`/`3D`/`Hybrid`), Pure Core + `ActionIntent`, stack trade-offs, ADR-001 |
 | `primer-zero-cost` | `$0/mo` survival stack, SQLite WASM + IndexedDB, `<= 16 MiB` WASM chunks, graduation triggers |

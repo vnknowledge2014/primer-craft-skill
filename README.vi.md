@@ -25,15 +25,18 @@ Primer Craft v3.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ t
 ## Cài đặt nhanh
 
 ```bash
-# 1. Biên dịch và cài binary Rust CLI `primer` (0 dependencies ngoài)
-cargo install --path crates/primer-cli
+# 1. Clone repo và biên dịch/cài binary Rust CLI `primer` (0 dependencies ngoài)
+git clone git@github.com:vnknowledge2014/primer-craft-skill.git && cd primer-craft-skill
+cargo install --path crates/primer-cli --force
 
-# 2. Đồng bộ 13 skill vào Omni (~/.config/_skills_/)
-primer install --skills-dir skills --targets omni
+# 2. Cài toàn cục cho Omni + Claude Code + Cursor + Codex + Qwen + .agents
+primer install --skills-dir skills --targets omni,claude,cursor,codex,qwen,agents
 
-# Hoặc cài theo project cho Claude Code / Codex / Cursor / Copilot / Qwen / .agents:
-primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,qwen --project-dir /duong/dan/du-an
+# Hoặc cài theo project cho cả 6 host (gồm Copilot .github/prompts/primer.prompt.md):
+primer install --skills-dir skills --targets hosts --project-dir /duong/dan/du-an
 ```
+
+`/primer` là lệnh slash duy nhất hiển thị trên mọi host; 12 skill chuyên môn con (`user-invocable: false`) được tự động nạp ngầm khi cần.
 
 **Không dùng IDE / Chỉ dùng ChatGPT, Claude, Gemini?** Sao chép [`packs/primer-chat-pack.md`](packs/primer-chat-pack.md) (`< 2,500 token`) dán vào Custom GPT / Projects / Gems rồi gõ `/primer <chủ đề bạn muốn dạy>`.
 
@@ -53,7 +56,7 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 | `primer book` | Biên dịch JSON song ngữ `en`/`vi` thành `BOOK.<lang>.md` + bản in `book-<lang>.html` |
 | `primer pack-chat` | Đóng gói Chat-Ready Pack `< 2,500 token` (`packs/primer-chat-pack.md`) |
 | `primer eval` | Kiểm định 13 skill (**0 script ngoài Rust**, **0 link chết**), **33 test định tuyến**, và **11 bài thử đột biến (mutation probes)** |
-| `primer install` | Cài/đồng bộ sạch 13 skill sang `omni`, `agents`, `claude`, `codex`, `cursor`, `copilot`, `qwen` |
+| `primer install` | Cài `/primer` + 12 skill con ẩn (`user-invocable: false`), dọn `primer-craft/` cũ và tạo wrapper `/primer` bản địa cho `cursor`, `codex`, `copilot`, `qwen` (`hosts`/`all`) |
 
 ---
 
@@ -61,7 +64,7 @@ primer install --skills-dir skills --targets agents,claude,codex,cursor,copilot,
 
 | Skill | Vai trò |
 |---|---|
-| `primer-craft` | Cổng duy nhất `/primer` (BMAD v7 × OpenSpec + `/grill-me` + Flash/Frontier) |
+| `primer` (`skills/primer/`) | Cổng duy nhất `/primer` (BMAD v7 × OpenSpec + `/grill-me` + Flash/Frontier) |
 | `primer-spec` | Tự động tạo delta spec, kiểm tra xung đột song song, xác minh TEA `P0–P3`, deferred ledger & archive |
 | `primer-architect` | Chọn lineage (`2D`/`3D`/`Hybrid`), Pure Core + `ActionIntent`, so sánh stack, ADR-001 |
 | `primer-zero-cost` | Stack sống sót `$0/tháng`, SQLite WASM + IndexedDB, chunk WASM `<= 16 MiB`, ngưỡng nâng cấp |

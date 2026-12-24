@@ -28,7 +28,7 @@ SUBCOMMANDS:
     book           Compile bilingual primer JSON into BOOK.<lang>.md + print HTML
     pack-chat      Compile a <2,500-token Chat-Ready Pack for ChatGPT/Claude/Gemini
     eval           Audit all skills (0 non-Rust scripts, refs) + routing + mutation probes
-    install        Sync skills to omni, agents, claude, codex, cursor, copilot, qwen
+    install        Sync /primer + hidden specialists & native commands (hosts|all)
 "
 }
 

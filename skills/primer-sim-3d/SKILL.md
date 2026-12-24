@@ -1,5 +1,6 @@
 ---
 name: primer-sim-3d
+user-invocable: false
 description: Build interactive procedural 3D cel-shaded simulations and cutaway workbenches using Three.js with real physical units, pure-JS kinematics decoupled from rendering, ink EdgesGeometry outlines, exploded view (E), fault injection, shader warmup, and integrated-GPU quality tiers. Use when teaching real physical machines, circuits, hardware, or anatomy in 3D.
 ---
 

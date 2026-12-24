@@ -1,5 +1,6 @@
 ---
 name: primer-local-ai
+user-invocable: false
 description: Embed a zero-API-cost, local-first AI Tutor inside interactive learning apps using proven patterns from learn-rs and nixus-survival. Supports Local Ollama (with CORS hints and :cloud tags), allowlisted BYOK same-origin edge proxy, OpenAI-compat gateways, mandatory 100% offline fallback, <untrusted> prompt-injection firewall, L0/L1/L2 SQLite progressive disclosure, and runtime /grill-me AG-UI interview roadmaps.
 ---
 
@@ -72,4 +73,4 @@ A static GitHub Pages primer connects to `http://127.0.0.1:11434` (`qwen2.5:7b`)
 
 ### Advanced Example
 
-Mirror **nixus-survival** + **learn-rs**: deploy static Vite bundle + Cloudflare Pages Function `/api/ollama-cloud/[[path]].ts` (5 allowlisted paths, BYOK, `no-store`), `sql.js` + IndexedDB knowledge index, `<untrusted>` firewall, and runtime `/grill-me` `ask_learner_question` cards that persist personalized learning roadmaps right inside the browser.
+Mirror **nixus-survival** + **learn-rs**: static Vite bundle + `/api/ollama-cloud/[[path]].ts` (5 paths, BYOK, `no-store`), `sql.js`+IndexedDB index, `<untrusted>` firewall, and `/grill-me` `ask_learner_question` cards persisting roadmaps locally.

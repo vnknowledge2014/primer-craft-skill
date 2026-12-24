@@ -1,5 +1,6 @@
 ---
 name: primer-copy-ste
+user-invocable: false
 description: Author and lint clear, translatable micro-copy for interactive learning primers using all 9 sections of ASD-STE100 Simplified Technical English, taste-copywriting anti-slop rules, concrete physical metaphors, and bilingual EN/VI structure. Use when writing lesson steps, warnings, buttons, checklists, or linting UI copy.
 ---
 

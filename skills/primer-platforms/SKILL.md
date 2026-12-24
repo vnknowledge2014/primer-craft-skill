@@ -1,5 +1,6 @@
 ---
 name: primer-platforms
+user-invocable: false
 description: Ship one pure-core interactive learning app across 5 targets: Web/PWA ($0 default), Chat-Lite single-file HTML, Desktop (Tauri v2 Rust ~5 MB, no Ollama CORS), Mobile (PWA-first then Capacitor/Tauri v2 Mobile), and Smart TV 10-foot UI (D-pad spatial nav for Android TV, LG webOS, Samsung Tizen; honest Flutter branch for Apple TV tvOS). Uses normalized ActionIntent input mapping.
 ---
 

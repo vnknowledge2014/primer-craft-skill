@@ -36,18 +36,49 @@ fn walk_for_non_rust_scripts(dir: &Path, found: &mut Vec<String>) {
     }
 }
 
-fn check_frontmatter(txt: &str) -> (bool, bool) {
+struct FrontmatterInfo<'a> {
+    name: Option<&'a str>,
+    has_desc: bool,
+    has_argument_hint: bool,
+    has_user_invocable_false: bool,
+}
+
+fn check_frontmatter(txt: &str) -> FrontmatterInfo<'_> {
+    let empty = FrontmatterInfo {
+        name: None,
+        has_desc: false,
+        has_argument_hint: false,
+        has_user_invocable_false: false,
+    };
     let Some(rest) = txt.strip_prefix("---\n") else {
-        return (false, false);
+        return empty;
     };
     let Some((fm, _)) = rest.split_once("\n---") else {
-        return (false, false);
+        return empty;
     };
-    let has_name = fm.lines().any(|l| l.starts_with("name:") && l.len() > 6);
-    let has_desc = fm
-        .lines()
-        .any(|l| l.starts_with("description:") && l.len() > 13);
-    (has_name, has_desc)
+    let name = fm.lines().find_map(|l| {
+        l.strip_prefix("name:")
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+    });
+    let has_desc = fm.lines().any(|l| {
+        l.strip_prefix("description:")
+            .is_some_and(|v| !v.trim().is_empty())
+    });
+    let has_argument_hint = fm.lines().any(|l| {
+        l.strip_prefix("argument-hint:")
+            .is_some_and(|v| !v.trim().is_empty())
+    });
+    let has_user_invocable_false = fm.lines().any(|l| {
+        l.strip_prefix("user-invocable:")
+            .is_some_and(|v| v.trim() == "false")
+    });
+    FrontmatterInfo {
+        name,
+        has_desc,
+        has_argument_hint,
+        has_user_invocable_false,
+    }
 }
 
 fn check_internal_file_refs(skill_dir: &Path, skill_md: &str, broken: &mut Vec<String>) {
@@ -677,6 +708,11 @@ pub fn run(args: &[String]) -> i32 {
             "No SKILL.md directories found under {}",
             skills_dir.display()
         ));
+    } else if !skill_dirs
+        .iter()
+        .any(|sd| sd.file_name().and_then(|s| s.to_str()) == Some("primer"))
+    {
+        errors.push("Missing required entry skill directory 'primer'".to_string());
     }
 
     for sd in &skill_dirs {
@@ -687,10 +723,21 @@ pub fn run(args: &[String]) -> i32 {
             continue;
         };
         let bytes = txt.len();
-        let (has_name, has_desc) = check_frontmatter(&txt);
+        let fm = check_frontmatter(&txt);
         let mut s_errs = Vec::new();
-        if !has_name || !has_desc {
+        if fm.name.is_none() || !fm.has_desc {
             s_errs.push("missing frontmatter name/description".to_string());
+        } else if fm.name != Some(name) {
+            s_errs.push(format!(
+                "frontmatter name {:?} != directory name '{name}'",
+                fm.name
+            ));
+        }
+        if name == "primer" && !fm.has_argument_hint {
+            s_errs.push("entry skill 'primer' missing frontmatter argument-hint".to_string());
+        }
+        if name != "primer" && !fm.has_user_invocable_false {
+            s_errs.push("specialist skill missing 'user-invocable: false'".to_string());
         }
         if !(500..=5000).contains(&bytes) {
             s_errs.push(format!("size {bytes} bytes outside 500..=5000"));

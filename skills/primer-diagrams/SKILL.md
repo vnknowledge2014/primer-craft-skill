@@ -1,5 +1,6 @@
 ---
 name: primer-diagrams
+user-invocable: false
 description: Build editorial and isometric 2D SVG diagrams for interactive primers with semantic pattern routing, 4px grid, 6 mandatory connector rules, complexity budgets, accessible static-first SVG markup, and automated geometric/contrast verification. Use when creating SVG flowcharts, architecture maps, timing bars, schematics, or step walkthroughs.
 ---
 

@@ -1,5 +1,6 @@
 ---
-name: primer-craft
+name: primer
+argument-hint: "<idea, book/PDF, or change request>"
 description: Single-command /primer front door (BMAD v7 x OpenSpec) for building interactive learning primers, books, local-AI labs, and cross-platform apps ($0/mo survival). Auto-runs brownfield/greenfield sizing, silent delta specs, /grill-me gap closure, TEA P0-P3 verification, RALPH retries (max 3), and 12 specialist skills.
 ---
 
@@ -10,12 +11,13 @@ Users type **one** command (`/primer <idea>`) and never learn sub-skills, OpenSp
 ## Prerequisites
 
 - `primer` CLI on `PATH` (`cargo install --path crates/primer-cli`).
-- 13 `primer-*` skills in `~/.config/_skills_/` (or `.agents`, `.claude`, `.codex`, `.cursor`, `.github`, `.qwen`).
+- 13 skills (`primer` + 12 `primer-*` specialists) in `~/.config/_skills_/` (or `.agents`, `.claude`, `.codex`, `.cursor`, `.github`, `.qwen`).
 - Optional `.primer/rules.md` overrides (no skill forks). Zero Python/Bash/Node scripts. See `references/token-and-context-budget.md`.
 
 ## Automated Lifecycle (BMAD v7 × OpenSpec)
 
 ### Phase 0 — Auto-Analysis (`plan` + `spec`)
+When invoked via `/primer <req>`, treat `$ARGUMENTS` (or the latest user message) as `<req>`.
 ```bash
 primer plan --prompt "<req>" --dir . --model-tier flash
 ```

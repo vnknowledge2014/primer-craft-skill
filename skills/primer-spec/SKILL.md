@@ -1,5 +1,6 @@
 ---
 name: primer-spec
+user-invocable: false
 description: Automated OpenSpec x BMAD v7 delta-spec lifecycle running silently behind /primer. Auto-detects brownfield vs greenfield, sizes Fast-Lane (skip_specs) vs Full-Depth, assigns TEA P0-P3 risk tiers, validates behavior-first specs, runs 3-dimension verification (PASS/CONCERNS/WAIVED/FAIL) with deferred-work ledger, and merges living specs on archive.
 ---
 

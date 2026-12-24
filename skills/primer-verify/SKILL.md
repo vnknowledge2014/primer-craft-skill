@@ -1,5 +1,6 @@
 ---
 name: primer-verify
+user-invocable: false
 description: Closed-loop verification for interactive visual learning primers: runs OpenSpec/BMAD TEA 3-dimension spec checks, mutation sensitivity evals, DESIGN/STE/SVG Rust gates, Google Lighthouse median-of-3 audits, and desktop/mobile browser QA. Use before shipping or after edits to prove quality numerically and visually.
 ---
 

@@ -1,5 +1,6 @@
 ---
 name: primer-zero-cost
+user-invocable: false
 description: Design interactive learning apps that launch and survive at $0/month cloud cost before scaling. Standardizes Tier 0 static hosting (Cloudflare Pages, GitHub Pages, Vercel Hobby), client-side SQLite WASM (sql.js + IndexedDB) with .db export/import, chunked <=16 MiB WASM sandboxes cached via Cache API, zero-egress SVG/procedural media, and explicit graduation triggers to Tier 1/2.
 ---
 
