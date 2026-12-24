@@ -21,10 +21,10 @@ Never guess that a primer is fast, accessible, spec-accurate, or visually crisp.
 ```bash
 primer check-design DESIGN.md
 primer lint-ste src/content/lessons.json
-primer verify-svg dist/index.html src/styles/tokens.css
+primer verify-svg dist/index.html src/styles/tokens.css web/js/*.js
 primer spec validate . --change <slug> --strict
 ```
-Resolve every missing section, token overflow, slop word, overlap, contrast `< 4.5:1`, or delta-spec error.
+Resolve every missing section, token overflow, slop word, OS UI emoji (`ui_emojis_found > 0`), overlap, contrast `< 4.5:1`, or delta-spec error.
 
 ### Step 2: Run Google Lighthouse Median-of-3 Audit
 Start preview server (`npx vite preview --host 127.0.0.1 --port 4173 --strictPort`), then execute:

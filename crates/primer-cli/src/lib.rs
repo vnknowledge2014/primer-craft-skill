@@ -23,7 +23,7 @@ SUBCOMMANDS:
     loop           Persistent build-playtest journal with RALPH bounded retry (max 3)
     check-design   Validate compact 9-section DESIGN.md (token budget + WCAG AA)
     lint-ste       Lint EN/VI primer JSON or Markdown against ASD-STE100 & slop rules
-    verify-svg     Verify accessible SVG contract, connectors, overlaps, and CSS contrast
+    verify-svg     Verify SVGs, CSS contrast, and Zero-Emoji UI chrome (html/css/js)
     audit          Run headless Chrome Lighthouse N times and report median JSON
     book           Compile bilingual primer JSON into BOOK.<lang>.md + print HTML
     pack-chat      Compile a <2,500-token Chat-Ready Pack for ChatGPT/Claude/Gemini

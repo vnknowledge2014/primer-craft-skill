@@ -51,11 +51,11 @@ primer install --skills-dir skills --targets hosts --project-dir /path/to/app
 | `primer loop` | Persistent journal (`.primer/journal.json` rolling window) + **RALPH bounded retry** (`max 3` → `halt`) |
 | `primer check-design` | Validates 9-section `DESIGN.md` (`<= 2,400 chars` target, WCAG AA `>= 4.5:1`) |
 | `primer lint-ste` | ASD-STE100 linter (`<= 20w` proc, `<= 25w` desc, 46 banned slop words, contextual `unlock` exception) |
-| `primer verify-svg` | Accessible SVG contract, orthogonal connector check, node overlap, label-mask clip, nested CSS WCAG contrast (`--paper`/`--canvas`/`--bg`) |
+| `primer verify-svg` | Accessible SVG contract, orthogonal connectors, overlap, nested CSS WCAG contrast, and **Zero-Emoji UI Chrome** check across `.html`/`.css`/`.js`/`.ts` |
 | `primer audit` | Headless Chrome Lighthouse N-run median aggregator in pure Rust (zero Bash/`jq`/Node helper) |
 | `primer book` | Compiles bilingual JSON (`en`/`vi`) into `BOOK.<lang>.md` + print-ready `book-<lang>.html` |
 | `primer pack-chat` | Compiles `< 2,500t` Chat-Ready Pack (`packs/primer-chat-pack.md`) |
-| `primer eval` | Audits all 13 skills (**0 non-Rust scripts**, **0 broken file refs**), **36 routing tests**, and **11 planted-defect mutation probes** |
+| `primer eval` | Audits all 13 skills (**0 non-Rust scripts**, **0 broken file refs**), **36 routing tests**, and **12 planted-defect mutation probes** (incl. UI emoji ban) |
 | `primer install` | Syncs `/primer` + 12 hidden specialists (`user-invocable: false`), cleans legacy `primer-craft/`, and writes native `/primer` wrappers for `cursor`, `codex`, `copilot`, `qwen` (`hosts`/`all`) |
 
 ---
@@ -85,7 +85,7 @@ primer install --skills-dir skills --targets hosts --project-dir /path/to/app
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Mechanical 4 Hz watch primer (Lineage C Hybrid: 2D energy chain + lazy 3D cutaway + Witschi-style Timegrapher + 4 Bench Cases, Undo, 3-tier Hints, Juice, adaptive WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Bilingual EN/VI PureScript + FP + Functional DDD **19-chapter interactive Book & Lab** (76 static-first SVGs, 25 glossary terms, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Novice→IELTS Master 4-Skill English workbench grounded in **21 *English for Everyone* books** (`5,136` pages, `1,390` TOC units): Listening/Speaking/Reading/Writing labs, PARA Method AI Markdown notebook (`sql.js` WASM + IndexedDB), *Learning How to Learn* cockpit (Focused/Diffuse, SM-2, Chunking, Interleaving), Orbi mascot, live local Ollama `gemma4:31b-cloud` + offline fallback, Lighthouse `95/100/100/100/75`, and [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).
-- **[`showcase/english-coach/`](showcase/english-coach/)** — Local-first personal English tutor powered by Python stdlib + PyMuPDF + SQLite FTS5 over the **21 *English for Everyone* PDFs** kept in `~/Documents/study-english/Books` (`1,387` units, `5,136` OCR pages, real PDF rendering): Friendly Treehouse Campus UI, 5-beat Khan Mastery Arc SVG, 14-day study chart SVG, 3-tier Socratic hints, Undo/Reset, muted-by-default WebAudio/Juice, `⌘K` native `<dialog>` search, `AbortController` Stop, writing draft persistence, and 100% offline book-grounded fallbacks.
+- **[`showcase/english-coach/`](showcase/english-coach/)** — Local-first personal English tutor powered by Python stdlib + PyMuPDF + SQLite FTS5 over the **21 *English for Everyone* PDFs** kept in `~/Documents/study-english/Books` (`1,387` units, `5,136` OCR pages, real PDF rendering): Studio Friendly Treehouse Campus UI with **0 OS emojis** (`1.75px` `currentColor` SVG icon set), **3-tab Coach Workbench** (`Summary | Practice | Audio & Extend`), **local Book Audio player** (`Books/Audio/<book_id>/` via HTTP Range `206`, `±5s`, speed, **A–B shadowing loop**), 5-beat Khan Mastery Arc SVG, 14-day study chart SVG, 3-tier Socratic hints, Undo/Reset, muted-by-default WebAudio/Juice, `⌘K` `<dialog>` search, `AbortController` Stop, writing draft persistence, Lighthouse **`96/100/100/100`** (`CLS: 0`), and 100% offline book-grounded fallbacks.
 
 ---
 
@@ -105,8 +105,7 @@ primer verify-svg showcase/horology-lab/dist/index.html
 primer verify-svg showcase/typerail-lab/dist/index.html
 primer verify-svg showcase/fluent-orbit/src/styles/tokens.css
 primer check-design showcase/english-coach/DESIGN.md
-primer verify-svg showcase/english-coach/web/styles.css
-primer verify-svg showcase/english-coach/web/index.html
+primer verify-svg showcase/english-coach/web/index.html showcase/english-coach/web/styles.css showcase/english-coach/web/js/*.js
 ```
 
 ## License

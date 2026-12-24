@@ -1,6 +1,7 @@
 // App shell: hash router, theme, sound toggle, Cmd+K search dialog, AI status, study-time heartbeat.
 import { api, html, mount, on, trackStyle } from './core.js';
 import { isSoundOn, setSoundOn } from './feedback.js';
+import { icon } from './icons.js';
 import * as V from './views.js';
 import { unitView } from './unit.js';
 import { tutorView, writingView } from './coach.js';
@@ -15,14 +16,14 @@ const ROUTES = {
 };
 const NAV_OF = { book: 'library', unit: 'library', welcome: 'settings' };
 const QUICK_ROUTES = [
-  ['#/today', '☀️ Hôm nay', 'Kế hoạch học tập vừa ngân sách phút'],
-  ['#/roadmap', '🧭 Lộ trình', 'Thứ tự bài học cá nhân hóa'],
-  ['#/library', '📚 Thư viện', '21 cuốn sách English for Everyone'],
-  ['#/review', '🔁 Ôn tập', 'Thẻ SM-2 đến hạn'],
-  ['#/tutor', '💬 Gia sư AI', 'Hỏi đáp, nhập vai, sửa câu'],
-  ['#/writing', '✍️ Luyện viết', 'Chấm bài và lưu nháp tự động'],
-  ['#/progress', '📈 Tiến độ', 'Biểu đồ 14 ngày & kỹ năng'],
-  ['#/settings', '⚙️ Cài đặt', 'Hồ sơ, AI, âm thanh, sao lưu'],
+  ['#/today', 'sun', 'Hôm nay', 'Kế hoạch học tập vừa ngân sách phút'],
+  ['#/roadmap', 'compass', 'Lộ trình', 'Thứ tự bài học cá nhân hóa'],
+  ['#/library', 'library', 'Thư viện', '21 cuốn sách English for Everyone'],
+  ['#/review', 'repeat', 'Ôn tập', 'Thẻ SM-2 đến hạn'],
+  ['#/tutor', 'message', 'Gia sư AI', 'Hỏi đáp, nhập vai, sửa câu'],
+  ['#/writing', 'pen', 'Luyện viết', 'Chấm bài và lưu nháp tự động'],
+  ['#/progress', 'chart', 'Tiến độ', 'Biểu đồ 14 ngày & kỹ năng'],
+  ['#/settings', 'settings', 'Cài đặt', 'Hồ sơ, AI, audio, sao lưu'],
 ];
 
 export async function refreshBoot() {
@@ -40,7 +41,7 @@ function updateSoundBtn() {
   const btn = document.getElementById('sound-btn');
   if (!btn) return;
   const onState = isSoundOn();
-  btn.textContent = onState ? '🔊 Âm' : '🔇 Âm';
+  mount(btn, html`${icon(onState ? 'volume' : 'volumeOff', '', 15)}<span>${onState ? 'Bật' : 'Tắt'}</span>`);
   btn.setAttribute('aria-pressed', String(onState));
 }
 
@@ -98,7 +99,7 @@ export function applyTheme(mode = localStorage.getItem('theme') || 'auto') {
   const dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const tb = document.getElementById('theme-btn');
-  if (tb) tb.textContent = dark ? '☀️ Sáng' : '🌓 Tối';
+  if (tb) mount(tb, html`${icon(dark ? 'sun' : 'moon', '', 15)}<span>${dark ? 'Sáng' : 'Tối'}</span>`);
 }
 
 function toggleTheme() {
@@ -115,7 +116,8 @@ let cmdkTimer;
 
 function renderQuickRoutes() {
   mount(cmdkResults, html`<div class="cmdk-group">Đi nhanh</div>
-    <div class="list">${QUICK_ROUTES.map(([href, label, desc]) => html`<a class="item" href="${href}" data-cmdk-link>
+    <div class="list">${QUICK_ROUTES.map(([href, ico, label, desc]) => html`<a class="item" href="${href}" data-cmdk-link>
+      <span class="muted">${icon(ico, '', 17)}</span>
       <div class="grow"><div class="title">${label}</div><div class="muted small">${desc}</div></div></a>`)}</div>`);
 }
 

@@ -140,7 +140,7 @@ def route(method: str, pattern: str):
 
 @route("GET", r"/api/health")
 def r_health(h, m, body):
-    return {"ok": True, "time": time.time(), **lib.books_status()}
+    return {"ok": True, "time": time.time(), **lib.books_status(), **lib.audio_status()}
 
 
 @route("GET", r"/api/bootstrap")
@@ -155,7 +155,8 @@ def r_bootstrap(h, m, body):
     profile = store.profile()
     return {"profile": profile, "onboarded": bool(profile.get("level")), "ai": masked_ai(), "books": books,
             "levels": {k: v["label"] for k, v in LEVELS.items()}, "goals": GOALS,
-            "due": store.count_due(), "minutes_today": store.minutes_today(), **lib.books_status()}
+            "due": store.count_due(), "minutes_today": store.minutes_today(),
+            **lib.books_status(), **lib.audio_status()}
 
 
 @route("GET", r"/api/books/(?P<bid>[\w-]+)")
@@ -195,7 +196,8 @@ def r_unit(h, m, body):
             "answers": answers, "grammar": grammar, "prev": prev_id, "next": next_id,
             "brief": brief["content"] if brief else None, "brief_model": brief["model"] if brief else None,
             "quiz_cached": len(store.cache_like(f"quiz:{u['id']}:")),
-            "audio_url": "https://www.dkefe.com/en/audio/" if book["track"] in ("core", "business") else None}
+            "audio_url": "https://www.dkefe.com/en/audio/" if book["track"] != "guide" else None,
+            "audio": lib.unit_audio_tracks(u)}
 
 
 @route("POST", r"/api/units/(?P<uid>[\w-]+)/open")
@@ -596,7 +598,7 @@ def r_ai_chat(h, m, body):
     except (BrokenPipeError, ConnectionResetError):
         pass
     except ai.AIUnavailable as e:
-        msg = f"\n\n⚠️ Kết nối AI bị gián đoạn: {e}"
+        msg = f"\n\nKết nối AI bị gián đoạn: {e}"
         reply.append(msg)
         try:
             h.wfile.write(msg.encode())
@@ -676,6 +678,62 @@ def r_page(h, m, body):
     h.send_header("Cache-Control", "public, max-age=604800")
     h.end_headers()
     h.wfile.write(data)
+    return None
+
+
+AUDIO_MIME = {".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".ogg": "audio/ogg"}
+
+
+@route("GET", r"/api/audio/(?P<bid>[\w-]+)/(?P<file>.+)")
+def r_audio(h, m, body):
+    rel = urllib.parse.unquote(m["file"])
+    try:
+        path = lib.resolve_audio_file(m["bid"], rel)
+    except FileNotFoundError as e:
+        raise HTTPError(404, str(e)) from None
+    size = path.stat().st_size
+    ctype = AUDIO_MIME.get(path.suffix.lower(), "application/octet-stream")
+    range_hdr = h.headers.get("Range")
+    start, end = 0, size - 1
+    status = 200
+    if range_hdr and range_hdr.startswith("bytes="):
+        spec = range_hdr[6:].split(",")[0].strip()
+        rm = re.match(r"^(\d*)-(\d*)$", spec)
+        if not rm:
+            raise HTTPError(416, "Range không hợp lệ")
+        s_str, e_str = rm.groups()
+        if s_str:
+            start = int(s_str)
+            end = int(e_str) if e_str else size - 1
+        elif e_str:
+            length = int(e_str)
+            start = max(0, size - length)
+            end = size - 1
+        if start >= size or start > end:
+            h.send_response(416)
+            h.send_header("Content-Range", f"bytes */{size}")
+            h.end_headers()
+            return None
+        end = min(end, size - 1)
+        status = 206
+    chunk_len = end - start + 1
+    h.send_response(status)
+    h.send_header("Content-Type", ctype)
+    h.send_header("Accept-Ranges", "bytes")
+    h.send_header("Content-Length", str(chunk_len))
+    if status == 206:
+        h.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+    h.send_header("Cache-Control", "public, max-age=86400")
+    h.end_headers()
+    with path.open("rb") as f:
+        f.seek(start)
+        remaining = chunk_len
+        while remaining > 0:
+            buf = f.read(min(65536, remaining))
+            if not buf:
+                break
+            h.wfile.write(buf)
+            remaining -= len(buf)
     return None
 
 

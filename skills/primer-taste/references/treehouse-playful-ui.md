@@ -72,6 +72,12 @@ Always load with `display=swap` and asynchronous `<link rel="preload" as="style"
 - **Warm Empty & Milestone States**: Encouraging plain message + friendly geometric SVG spot illustration when a learner unlocks `Mastered` or starts fresh — zero confetti spam or fake XP counters.
 - **Distraction-Free Lesson Mode**: Collapse extra navigation chrome during active practice steps so only the live stage, step card, Hint/Socratic button, and Undo stay in focus.
 
+## 4b. Zero-Emoji UI Chrome
+- **Never** place OS color emojis inside navigation links, buttons, tabs, badges, headings, or empty states (they clash across platforms, break vertical baselines, and cheapen studio craft).
+- Ship **one unified inline SVG icon set** (`viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="1.75"`, rounded caps/joins, `aria-hidden="true"`).
+- Reserve monochrome typographic glyphs (`★`, `✓`, `✗`, `✕`, `○`, `◔`, `◐`, `●`, `← → ↑ ↓`, `⌘`, `′`, `×`, `·`) for prose/telemetry only, and use simple geometric CSS-variable SVGs for empty/welcome spot illustrations.
+- Enforce automatically with `primer verify-svg index.html styles.css src/**/*.js` (`ui_emojis_found: 0`).
+
 ## 5. When to Choose Which Visual Archetype
 - Use **Friendly Treehouse Campus** for beginner-friendly tracks, multi-course roadmaps, youth/non-tech learners, languages, coding fundamentals, and guided mastery hubs.
 - Use **Archival Paper** for engineering manuals, hardware cutaways, and dense reference books.

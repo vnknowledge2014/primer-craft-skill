@@ -3,11 +3,11 @@ import {
   api, html, mount, md, on, toast, errText, withBusy, speak, englishOnly, canListen, listen, streamChat, unitLabel,
 } from './core.js';
 import { playCue } from './feedback.js';
+import { icon, spotIllustration } from './icons.js';
 import { state } from './app.js';
 
 const DRAFT_KEY = 'ec_writing_draft';
-
-const MODES = [['tutor', '💬 Hỏi đáp'], ['roleplay', '🗣️ Nhập vai'], ['correct', '✏️ Sửa câu']];
+const MODES = [['tutor', 'message', 'Hỏi đáp'], ['roleplay', 'users', 'Nhập vai'], ['correct', 'pen', 'Sửa câu']];
 
 function suggestions(mode, unit) {
   if (mode === 'roleplay') {
@@ -37,26 +37,26 @@ export async function tutorView(root, arg, params) {
   const chats = (await api.get('/api/chats')).items;
 
   mount(root, html`<div class="page-head spread"><div><h1>Gia sư AI</h1>
-      <p class="muted small">Coach dựa trên sách của bạn và hồ sơ học tập. Khi bạn hỏi đáp án bài tập, Coach gợi ý từng bước trước.</p></div>
-    <div class="seg" role="group" aria-label="Chế độ">${MODES.map(([k, v]) => html`<button data-mode="${k}" aria-pressed="${String(mode === k)}">${v}</button>`)}</div></div>
+      <p class="muted small">Coach dựa trên sách của bạn và hồ sơ học tập. Khi hỏi đáp án bài tập, Coach gợi ý từng bước trước.</p></div>
+    <div class="seg" role="group" aria-label="Chế độ">${MODES.map(([k, ico, v]) => html`<button data-mode="${k}" aria-pressed="${String(mode === k)}">${icon(ico, '', 15)}<span>${v}</span></button>`)}</div></div>
     <div class="chat-layout">
       <aside class="chat-list card sunk" style="padding:10px">
-        <a class="btn sm" href="#/tutor${unitId ? `?unit=${unitId}` : ''}" style="width:100%">＋ Cuộc trò chuyện mới</a>
+        <a class="btn sm" href="#/tutor${unitId ? `?unit=${unitId}` : ''}" style="width:100%">${icon('plus', '', 15)} Cuộc trò chuyện mới</a>
         <div class="list" style="margin-top:8px">${chats.map((c) => html`<div class="item small">
           <a class="grow" href="#/tutor?chat=${c.id}" style="${c.id === chatId ? 'font-weight:700' : ''}">${c.title}</a>
           <button class="btn ghost sm" data-delchat="${c.id}" aria-label="Xóa">×</button></div>`)}</div>
       </aside>
       <section class="chat-box card" style="padding:12px 14px">
         <div class="spread small" style="margin-bottom:6px">
-          <span id="ctx">${unit ? html`📖 Đang học: <a href="#/unit/${unit.id}">${unitLabel(unit)}</a> <button class="btn ghost sm" data-act="clear-unit" aria-label="Bỏ ngữ cảnh bài">×</button>` : html`<span class="muted">Không gắn bài cụ thể</span>`}</span>
-          <label class="row"><input type="checkbox" id="autospeak" ${autoSpeak ? 'checked' : ''}> 🔈 Tự đọc câu tiếng Anh</label></div>
+          <span id="ctx" class="btn-inline">${unit ? html`${icon('book', '', 15)} Đang học: <a href="#/unit/${unit.id}">${unitLabel(unit)}</a> <button class="btn ghost sm" data-act="clear-unit" aria-label="Bỏ ngữ cảnh bài">×</button>` : html`<span class="muted">Không gắn bài cụ thể</span>`}</span>
+          <label class="row"><input type="checkbox" id="autospeak" ${autoSpeak ? 'checked' : ''}> ${icon('volume', '', 15)} Tự đọc câu tiếng Anh</label></div>
         <div class="messages" id="msgs" aria-live="polite"></div>
         <div class="suggests" id="sugg"></div>
         <form class="composer" id="form">
           <textarea id="input" rows="1" placeholder="${mode === 'roleplay' ? 'Trả lời bằng tiếng Anh… (Enter để gửi)' : 'Hỏi Coach bất cứ điều gì… (Enter để gửi, Shift+Enter xuống dòng)'}" aria-label="Tin nhắn"></textarea>
-          ${canListen() ? html`<button type="button" class="btn" data-act="mic" title="Nói tiếng Anh (nhận giọng bằng dịch vụ của trình duyệt)">🎤</button>` : ''}
-          <button type="button" class="btn hidden" id="stop" data-act="stop">⏹ Dừng</button>
-          <button class="btn primary" id="send">Gửi</button></form>
+          ${canListen() ? html`<button type="button" class="btn" id="mic-btn" data-act="mic" aria-label="Nói tiếng Anh" title="Nói tiếng Anh (nhận giọng bằng dịch vụ của trình duyệt)">${icon('mic', '', 17)}</button>` : ''}
+          <button type="button" class="btn hidden" id="stop" data-act="stop">${icon('stop', '', 15)} Dừng</button>
+          <button class="btn primary" id="send">${icon('send', '', 15)} Gửi</button></form>
       </section></div>`);
 
   const msgsEl = root.querySelector('#msgs');
@@ -65,9 +65,10 @@ export async function tutorView(root, arg, params) {
     mount(msgsEl, messages.length ? html`${messages.map((m, i) => (m.role === 'user'
       ? html`<div class="msg user">${m.content}</div>`
       : html`<div class="msg assistant">${md(m.content, m.units || [])}
-          <div class="tools"><button class="say small" data-speak="${i}" aria-label="Nghe phần tiếng Anh">🔊</button></div></div>`))}`
+          <div class="tools"><button class="say small" data-speak="${i}" aria-label="Nghe phần tiếng Anh">${icon('volume', '', 15)} Nghe</button></div></div>`))}`
       : html`<div class="muted" style="margin:auto;text-align:center;max-width:420px">
-          <div style="font-size:40px">🌱</div>${mode === 'roleplay' ? 'Chọn một tình huống bên dưới, rồi nói chuyện với Coach bằng tiếng Anh. Coach sẽ nhắc lỗi nhẹ nhàng sau mỗi lượt.'
+          ${spotIllustration('empty-chat')}
+          ${mode === 'roleplay' ? 'Chọn một tình huống bên dưới, rồi nói chuyện với Coach bằng tiếng Anh. Coach sẽ nhắc lỗi nhẹ nhàng sau mỗi lượt.'
           : mode === 'correct' ? 'Gửi câu tiếng Anh của bạn. Coach sửa và giải thích từng chỗ.'
           : 'Hỏi về ngữ pháp, từ vựng, cách nói tự nhiên — hoặc nhờ Coach đố bạn.'}</div>`);
     msgsEl.scrollTop = msgsEl.scrollHeight;
@@ -141,11 +142,11 @@ export async function tutorView(root, arg, params) {
   on(root, '[data-act="clear-unit"]', 'click', () => { location.hash = `#/tutor?mode=${mode}`; });
   on(root, '[data-act="mic"]', 'click', async (e, b) => {
     try {
-      b.textContent = '⏺';
+      mount(b, html`${icon('stop', '', 16)}`);
       const said = await listen();
       input.value = (input.value ? `${input.value} ` : '') + said;
       input.focus();
-    } catch (err) { toast(`Micro: ${err.message}`); } finally { b.textContent = '🎤'; }
+    } catch (err) { toast(`Micro: ${err.message}`); } finally { mount(b, html`${icon('mic', '', 17)}`); }
   });
   on(root, '[data-delchat]', 'click', async (e, b) => {
     await api.del(`/api/chats/${b.dataset.delchat}`);
@@ -189,7 +190,7 @@ export async function writingView(root, arg, params) {
         <textarea id="text" placeholder="Write here in English…" spellcheck="false" aria-label="Bài viết">${savedDraft}</textarea>
         <div class="spread" style="margin-top:8px"><span class="small muted num" id="wc">0 từ</span>
           <div class="row"><button type="button" class="btn ghost sm" data-act="clear-draft">Xóa nháp</button>
-            <button class="btn primary" data-act="check">✨ Chấm bài</button></div></div>
+            <button class="btn primary" data-act="check">${icon('sparkles', '', 15)} Chấm bài</button></div></div>
         <div id="fb" style="margin-top:14px"></div>
       </section>
       <aside class="card"><div class="panel-title">Bài đã viết</div>
@@ -222,13 +223,13 @@ export async function writingView(root, arg, params) {
       mount(root.querySelector('#fb'), html`
         <div class="spread"><h2 style="margin:0;font-size:18px">Nhận xét</h2>
           <div class="row" style="gap:6px">${r.offline_fallback ? html`<span class="chip warn">Kiểm tra offline</span>` : ''}<span class="chip ok">Ước lượng: ${f.cefr}</span></div></div>
-        <p class="notice ok small" style="margin-top:8px">👍 ${f.praise}</p>
+        <p class="notice ok small btn-inline" style="margin-top:8px;width:100%">${icon('thumbUp', '', 15)}<span>${f.praise}</span></p>
         ${f.errors.length ? html`<h3>Lỗi cần sửa (${f.errors.length})</h3>${f.errors.map((x) => html`<div class="mistake small">
           <span>✗ <s>${x.original}</s> → ✓ <b>${x.fix}</b> <span class="chip">${x.type}</span></span><span class="muted">${x.explain}</span></div>`)}
-          <button class="btn sm" data-act="cards" style="margin-top:8px">＋ Thêm ${f.errors.length} lỗi vào thẻ ôn</button>`
+          <button class="btn sm" data-act="cards" style="margin-top:8px">${icon('plus', '', 14)} Thêm ${f.errors.length} lỗi vào thẻ ôn</button>`
           : html`<p class="notice ok">Không có lỗi nào. Tuyệt vời!</p>`}
         <h3 style="margin-top:14px">Bản đã sửa</h3><p class="kp" style="white-space:pre-wrap">${f.corrected}</p>
-        <h3>Phiên bản tự nhiên hơn <button class="say" data-say="${f.better_version}" aria-label="Nghe">🔊</button></h3>
+        <h3>Phiên bản tự nhiên hơn <button class="say" data-say="${f.better_version}" aria-label="Nghe">${icon('volume', '', 15)}</button></h3>
         <p class="kp" style="white-space:pre-wrap">${f.better_version}</p>
         <p class="small"><b>Bước tiếp theo:</b> ${f.next_step}</p>`);
     } catch (err) { toast(errText(err), 5000); }

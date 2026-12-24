@@ -418,7 +418,7 @@ CHAT_MODES = {
     "roleplay": """MODE: Speaking role-play.
 - Play a realistic partner in a short conversation that practices the current unit (or the learner's chosen scene).
 - Speak ONLY English in your turn, 1-3 short sentences, then wait for the learner.
-- If the learner makes an error, continue the conversation, then add one line: "💡 " + a short correction in {expl_lang}.
+- If the learner makes an error, continue the conversation, then add one line: "Gợi ý sửa: " + a short correction in {expl_lang}.
 - Use the unit's target language naturally and often.""",
     "correct": """MODE: Sentence correction.
 - The learner sends English sentences. For each: show the corrected sentence in **bold**, then explain each change in 1 line in {expl_lang}.

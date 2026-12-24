@@ -1,0 +1,21 @@
+{
+  "schema": "primer-spec-v1",
+  "slug": "enforce-zero-emoji-studio-svg-icons-3-tab-unit-w",
+  "prompt": "Enforce zero-emoji studio SVG icons, 3-tab Unit Workbench, and local Book Audio player with HTTP Range streaming and A-B shadowing loop",
+  "repo_mode": "brownfield",
+  "track": "full-depth",
+  "risk_tier": "P2",
+  "skip_specs": false,
+  "retire_capabilities": false,
+  "capabilities": [
+    {
+      "path": "local-ai-tutor",
+      "operation": "MODIFIED"
+    },
+    {
+      "path": "local-persistence",
+      "operation": "MODIFIED"
+    }
+  ],
+  "created_at": "2026-12-24T17:19:05Z"
+}

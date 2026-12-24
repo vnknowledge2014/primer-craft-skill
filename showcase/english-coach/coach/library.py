@@ -5,12 +5,14 @@ import os
 import re
 import sqlite3
 import threading
+import urllib.parse
 from functools import lru_cache
 from pathlib import Path
 
 import pymupdf
 
 DEFAULT_STUDY_BOOKS_DIR = Path.home() / "Documents" / "study-english" / "Books"
+AUDIO_EXTS = {".mp3", ".m4a", ".wav", ".ogg"}
 
 
 def resolve_books_dir(app_dir: Path) -> Path:
@@ -21,6 +23,14 @@ def resolve_books_dir(app_dir: Path) -> Path:
     if DEFAULT_STUDY_BOOKS_DIR.is_dir():
         return DEFAULT_STUDY_BOOKS_DIR.resolve()
     return app_dir.parent.resolve()
+
+
+def resolve_audio_dir(books_dir: Path) -> Path:
+    """Resolve optional local MP3/M4A/WAV/OGG folder: AUDIO_DIR env -> <books_dir>/Audio."""
+    env_dir = (os.environ.get("AUDIO_DIR") or "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser().resolve()
+    return (books_dir / "Audio").resolve()
 
 STOP = set("""a an the to of and or in on at for with by from is are be been was were it its this that these
 those you your i my me we our they their he she his her do does did not no yes can could will would should
@@ -48,6 +58,7 @@ class Library:
     def __init__(self, db_path: Path, books_dir: Path, cache_dir: Path):
         self.db_path = db_path
         self.books_dir = books_dir
+        self.audio_dir = resolve_audio_dir(books_dir)
         self.cache_dir = cache_dir
         self._local = threading.local()
         self._render_lock = threading.Lock()
@@ -208,6 +219,94 @@ class Library:
             "books_total": len(self.books),
             "missing_books": missing,
         }
+
+    def _audio_roots_for_book(self, book_id: str) -> list[Path]:
+        book = self.books.get(book_id)
+        if not book:
+            return []
+        candidates: list[Path] = [self.audio_dir / book_id]
+        title_l = (book.get("title") or "").strip().lower()
+        if self.audio_dir.is_dir():
+            for child in self.audio_dir.iterdir():
+                if child.is_dir() and child.name.strip().lower() in (book_id.lower(), title_l):
+                    candidates.append(child)
+        parent_audio = self.books_dir / Path(book["file"]).parent / "Audio"
+        candidates.append(parent_audio / book_id)
+        if not (parent_audio / book_id).is_dir():
+            candidates.append(parent_audio)
+        seen: set[Path] = set()
+        roots: list[Path] = []
+        for c in candidates:
+            if c.is_dir():
+                r = c.resolve()
+                if r not in seen:
+                    seen.add(r)
+                    roots.append(r)
+        return roots
+
+    def audio_status(self) -> dict:
+        seen_files: set[Path] = set()
+        scan_dirs: set[Path] = set()
+        if self.audio_dir.is_dir():
+            scan_dirs.add(self.audio_dir.resolve())
+        for b in self.books.values():
+            pa = self.books_dir / Path(b["file"]).parent / "Audio"
+            if pa.is_dir():
+                scan_dirs.add(pa.resolve())
+        for d in scan_dirs:
+            for p in d.rglob("*"):
+                if p.is_file() and p.suffix.lower() in AUDIO_EXTS:
+                    seen_files.add(p.resolve())
+        return {"audio_dir": str(self.audio_dir), "audio_files_found": len(seen_files)}
+
+    def unit_audio_tracks(self, unit: dict) -> dict:
+        bid = unit["book_id"]
+        roots = self._audio_roots_for_book(bid)
+        all_tracks: list[dict] = []
+        seen_rel: set[str] = set()
+        for root in roots:
+            files = sorted(
+                (p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in AUDIO_EXTS),
+                key=lambda p: p.relative_to(root).as_posix().lower(),
+            )
+            for p in files:
+                rel = p.relative_to(root).as_posix()
+                if rel in seen_rel:
+                    continue
+                seen_rel.add(rel)
+                all_tracks.append({
+                    "name": p.name,
+                    "rel": rel,
+                    "url": f"/api/audio/{bid}/{urllib.parse.quote(rel, safe='/')}",
+                })
+        num = unit.get("num")
+        matched: list[dict] = []
+        if num is not None:
+            n = int(num)
+            pat = re.compile(rf"(?:(?:unit|u)[\s_-]*0*{n}|(?<![0-9._-])0*{n})(?![0-9])")
+            for t in all_tracks:
+                stem = Path(t["name"]).stem.lower()
+                stem = re.sub(r"(?:^|[^a-z0-9])(?:level|lv|book|grade)[\s_-]*\d+(?![0-9])", " ", stem)
+                if pat.search(stem):
+                    matched.append(t)
+        return {
+            "matched": matched,
+            "fallback_book_tracks": all_tracks[:40],
+            "book_tracks_total": len(all_tracks),
+            "audio_dir": str(self.audio_dir / bid),
+        }
+
+    def resolve_audio_file(self, book_id: str, rel_path: str) -> Path:
+        if book_id not in self.books or not rel_path or rel_path.startswith("/") or "\\" in rel_path:
+            raise FileNotFoundError("Đường dẫn audio không hợp lệ")
+        rel = Path(rel_path)
+        if ".." in rel.parts or rel.suffix.lower() not in AUDIO_EXTS:
+            raise FileNotFoundError("File audio không hợp lệ")
+        for root in self._audio_roots_for_book(book_id):
+            cand = (root / rel).resolve()
+            if cand.is_relative_to(root) and cand.is_file():
+                return cand
+        raise FileNotFoundError(f"Không tìm thấy file audio: {rel_path}")
 
     # -- rendering ------------------------------------------------------------
     def page_image(self, book_id: str, page: int, width: int = 900) -> bytes:

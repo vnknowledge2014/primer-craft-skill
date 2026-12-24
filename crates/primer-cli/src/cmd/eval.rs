@@ -717,6 +717,11 @@ fn run_mutation_probes(errors: &mut Vec<String>) -> (usize, usize) {
     }
     let _ = fs::remove_dir_all(&tdir);
 
+    // 12. OS color emoji in UI chrome
+    let mut e12 = Vec::new();
+    verify_svg::check_ui_emojis("<button>🔍 Search</button>", "m12.html", false, &mut e12);
+    probes.push(("ui_chrome_emoji_banned", !e12.is_empty()));
+
     let total = probes.len();
     let mut passed = 0usize;
     for (name, caught) in probes {

@@ -1,16 +1,22 @@
-// Unit view: book pages (stage) + coach panel (5-beat Khan SVG arc, offline fallback, 3-tier hints, Undo/Reset, audio).
+// Unit view: original book pages (stage) + compact Khan arc + 3-tab Coach Workbench (Brief | Practice | Audio & Extend).
 import {
   api, html, mount, on, toast, dot, trackStyle, STATE_LABEL, errText, withBusy, speak, unitLabel, masteryArcSvg,
 } from './core.js';
 import { playCue, triggerJuice } from './feedback.js';
+import { icon } from './icons.js';
 import { setDue } from './app.js';
 
 const DIFF = [['easy', 'Dễ'], ['normal', 'Vừa'], ['hard', 'Khó']];
+const SPEEDS = [0.75, 0.9, 1.0, 1.25];
 const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
 const norm = (s) => String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '').trim();
 const words = (s) => norm(s).match(/[\w']+/g) || [];
 const fillGap = (q) => (q.type === 'order' ? q.answer : q.prompt.replace(/_{2,}/, q.answer));
+const fmtTime = (sec) => {
+  const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+};
 
 function grade(q, given) {
   if (q.type === 'cloze') return (q.accept || [q.answer]).some((a) => norm(a) === norm(given));
@@ -27,8 +33,13 @@ export async function unitView(root, unitId) {
   let brief = d.brief;
   let briefModel = d.brief_model;
   let briefOffline = !!(brief && brief.offline_fallback);
+  let audioData = d.audio || { matched: [], fallback_book_tracks: [], book_tracks_total: 0, audio_dir: '' };
   let difficulty = 'normal';
-  let quiz = null; // {questions, idx, results[], mode, started, tries, hints, given, checked, bank, answer, undoStack, offline}
+  let activePanel = 'brief';
+  let quiz = null;
+  let loopA = null;
+  let loopB = null;
+  let audioIdx = 0;
 
   const tabs = [{ id: 'main', label: b.kind === 'practice' ? 'Trang bài tập' : 'Trang sách', book: u.book_id, s: u.start_page, e: u.end_page }];
   if (d.pair) {
@@ -43,39 +54,57 @@ export async function unitView(root, unitId) {
   let zoom = false;
 
   mount(root, html`
-    <p class="small"><a href="#/book/${b.id}">← ${b.title}</a></p>
+    <p class="small"><a href="#/book/${b.id}" class="btn-inline">${icon('arrowLeft', '', 14)}<span>${b.title}</span></a></p>
     <div class="page-head spread" style="${trackStyle(b.track)}">
       <div><div class="row"><span class="chip track">${b.cefr}</span><span class="chip">${b.title_vi}</span></div>
         <h1 style="margin-top:8px">${unitLabel(u)}</h1>
         <div class="row small">${[['New language', u.new_language], ['Vocabulary', u.vocabulary], ['New skill', u.new_skill]]
           .filter((x) => x[1]).map(([k, v]) => html`<span class="chip"><b>${k}:</b>&nbsp;${v}</span>`)}</div></div>
       <div class="row"><span id="state-pill" class="chip">${dot(state)} ${STATE_LABEL[state]}</span>
-        ${d.prev ? html`<a class="btn sm" href="#/unit/${d.prev}" aria-label="Bài trước" title="Phím [">←</a>` : ''}
-        ${d.next ? html`<a class="btn sm" href="#/unit/${d.next}" title="Phím ]">Bài sau →</a>` : ''}</div>
+        ${d.prev ? html`<a class="btn sm" href="#/unit/${d.prev}" aria-label="Bài trước" title="Phím [">${icon('arrowLeft', '', 15)}</a>` : ''}
+        ${d.next ? html`<a class="btn sm" href="#/unit/${d.next}" title="Phím ]">Bài sau ${icon('arrowRight', '', 15)}</a>` : ''}</div>
     </div>
     <div class="unit-layout">
       <section class="book-stage">
         <div class="spread" style="margin-bottom:8px">
           <div class="seg" role="tablist">${tabs.map((t) => html`<button role="tab" data-tab="${t.id}" aria-selected="${String(t === tab)}">${t.label}</button>`)}</div>
-          <div class="row"><button class="btn sm" data-act="zoom">🔍 Phóng to</button>
-            ${d.audio_url ? html`<a class="btn sm" href="${d.audio_url}" target="_blank" rel="noopener noreferrer" title="Audio chính thức của sách (cần đăng ký tài khoản DK)">🎧 Audio sách</a>` : ''}</div>
+          <div class="row"><button class="btn sm" data-act="zoom">${icon('zoomIn', '', 15)} <span>Phóng to</span></button>
+            ${d.audio_url ? html`<button class="btn sm" data-act="goto-audio">${icon('headphones', '', 15)} <span>Audio</span></button>` : ''}</div>
         </div>
         <div class="pages" id="pages"></div>
       </section>
       <aside class="coach-panel">
-        <section class="card" id="path"></section>
-        <section class="card" id="brief"></section>
-        <section class="card" id="quiz"></section>
-        <section class="card">
-          <div class="panel-title">Luyện thêm</div>
-          <div class="list">
-            <a class="item" href="#/tutor?unit=${u.id}">💬 <span class="grow">Hỏi gia sư về bài này</span></a>
-            <a class="item" href="#/tutor?unit=${u.id}&mode=roleplay">🗣️ <span class="grow">Hội thoại nhập vai theo bài</span></a>
-            <a class="item" href="#/writing?unit=${u.id}">✍️ <span class="grow">Viết câu với cấu trúc của bài</span></a>
-            ${d.grammar.filter(Boolean).map((g) => html`<a class="item" href="#/unit/${g.id}">📘 <span class="grow">Ngữ pháp sâu hơn: ${g.title}</span><span class="muted small">${g.book_title}</span></a>`)}
-          </div></section>
+        <section class="card path-card" id="path"></section>
+        <section class="card coach-workbench">
+          <div class="coach-tabs" role="tablist" aria-label="Bàn học bài này">
+            <button type="button" role="tab" data-panel="brief" aria-selected="true">${icon('sparkles', '', 15)}<span>Tóm tắt</span></button>
+            <button type="button" role="tab" data-panel="quiz" aria-selected="false">${icon('target', '', 15)}<span>Luyện tập</span></button>
+            <button type="button" role="tab" data-panel="audio" aria-selected="false">${icon('headphones', '', 15)}<span>Audio &amp; Mở rộng</span></button>
+          </div>
+          <div class="coach-panel-body" id="panel-brief"></div>
+          <div class="coach-panel-body hidden" id="panel-quiz"></div>
+          <div class="coach-panel-body hidden" id="panel-audio"></div>
+        </section>
       </aside>
     </div>`);
+
+  const setPanel = (name) => {
+    activePanel = name;
+    root.querySelectorAll('[data-panel]').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(btn.dataset.panel === name));
+    });
+    ['brief', 'quiz', 'audio'].forEach((p) => {
+      root.querySelector(`#panel-${p}`).classList.toggle('hidden', p !== name);
+    });
+  };
+  on(root, '[data-panel]', 'click', (e, btn) => {
+    playCue('click');
+    setPanel(btn.dataset.panel);
+  });
+  on(root, '[data-act="goto-audio"]', 'click', () => {
+    playCue('click');
+    setPanel('audio');
+  });
 
   const pagesEl = root.querySelector('#pages');
   const renderPages = () => {
@@ -93,55 +122,61 @@ export async function unitView(root, unitId) {
   });
   on(root, '[data-act="zoom"]', 'click', (e, btn) => {
     zoom = !zoom;
-    btn.textContent = zoom ? '🔍 Thu nhỏ' : '🔍 Phóng to';
+    mount(btn, html`${icon(zoom ? 'zoomOut' : 'zoomIn', '', 15)} <span>${zoom ? 'Thu nhỏ' : 'Phóng to'}</span>`);
     renderPages();
   });
   renderPages();
 
-  // ---------------- learning path (Khan 5-beat arc SVG + checklist)
+  // ---------------- learning path (compact Khan 5-beat SVG + collapsible legend)
   const pathEl = root.querySelector('#path');
   const renderPath = () => {
     const rank = ['not_started', 'attempted', 'familiar', 'proficient', 'mastered'].indexOf(state);
-    const step = (done, label, hint) => html`<div class="item"><span aria-hidden="true">${done ? '✅' : '⬜'}</span>
-      <div class="grow"><div class="${done ? '' : 'title'}">${label}</div><div class="muted small">${hint}</div></div></div>`;
-    mount(pathEl, html`<div class="panel-title">Chu trình 5 nhịp Khan</div>
+    const step = (done, label, hint) => html`<div class="item"><span style="color:${done ? 'var(--ok)' : 'var(--ink-2)'}">${icon(done ? 'checkCircle' : 'target', '', 16)}</span>
+      <div class="grow"><div class="${done ? '' : 'title'} small">${label}</div><div class="muted small">${hint}</div></div></div>`;
+    mount(pathEl, html`<div class="spread" style="margin-bottom:4px">
+        <div class="panel-title" style="margin:0">Chu trình 5 nhịp Khan</div>
+        <span class="chip">${STATE_LABEL[state]}</span>
+      </div>
       ${masteryArcSvg(state, !!brief)}
-      <div class="list" style="margin-top:6px">
-      ${step(true, '1. Trực giác & Trang sách', 'Xem trang gốc, đọc to các câu ví dụ.')}
-      ${step(!!brief, '2. Tóm tắt & Ví dụ mẫu', 'Rút ý chính, mẫu câu và từ mới (hoạt động cả khi offline).')}
-      ${step(rank >= 2, '3. Điền bước then chốt', 'Tự hoàn thành câu hỏi dùng gợi ý Socratic 3 tầng → Quen.')}
-      ${step(rank >= 3, '4. Luyện tập có hướng dẫn', 'Đạt ≥80% không cần gợi ý → Thành thạo.')}
-      ${step(rank >= 4, '5. Thử thách tổng hợp → Làm chủ', 'Trộn bài này với bài cũ, đạt ≥80% → Làm chủ.')}</div>`);
+      <details class="path-details"><summary>Xem chi tiết 5 bước học</summary>
+        <div class="list" style="margin-top:4px">
+          ${step(true, '1. Trực giác & Trang sách', 'Xem trang gốc, đọc to các câu ví dụ.')}
+          ${step(!!brief, '2. Tóm tắt & Ví dụ mẫu', 'Rút ý chính, mẫu câu và từ mới (hoạt động cả khi offline).')}
+          ${step(rank >= 2, '3. Điền bước then chốt', 'Tự hoàn thành câu hỏi dùng gợi ý Socratic 3 tầng → Quen.')}
+          ${step(rank >= 3, '4. Luyện tập có hướng dẫn', 'Đạt ≥80% không cần gợi ý → Thành thạo.')}
+          ${step(rank >= 4, '5. Thử thách tổng hợp → Làm chủ', 'Trộn bài này với bài cũ, đạt ≥80% → Làm chủ.')}
+        </div>
+      </details>`);
     mount(root.querySelector('#state-pill'), html`${dot(state)} ${STATE_LABEL[state]}`);
   };
 
-  // ---------------- brief
-  const briefEl = root.querySelector('#brief');
+  // ---------------- tab 1: brief
+  const briefEl = root.querySelector('#panel-brief');
   const renderBrief = () => {
     if (!brief) {
       mount(briefEl, html`<div class="panel-title">Tóm tắt bài học</div>
-        <p class="muted small">Coach đọc ${u.end_page - u.start_page + 1} trang sách của bài và tóm tắt bằng tiếng Việt (tự dùng bản offline trích từ sách gốc nếu Ollama chưa bật).</p>
-        <button class="btn primary" data-act="brief">✨ Tạo tóm tắt</button>`);
+        <p class="muted small">Coach đọc ${u.end_page - u.start_page + 1} trang sách gốc và tóm tắt bằng tiếng Việt (tự dùng bản offline trích từ sách nếu Ollama chưa bật).</p>
+        <button class="btn primary" data-act="brief">${icon('sparkles', '', 15)} Tạo tóm tắt</button>`);
       return;
     }
-    mount(briefEl, html`<div class="spread" style="margin-bottom:8px">
+    mount(briefEl, html`<div class="spread" style="margin-bottom:10px">
         <div class="panel-title" style="margin:0">Tóm tắt bài học</div>
-        ${briefOffline ? html`<span class="chip warn">Chế độ offline (từ sách gốc)</span>` : ''}
+        ${briefOffline ? html`<span class="chip warn">Offline từ sách gốc</span>` : ''}
       </div>
       <p>${brief.summary}</p>
-      ${brief.key_points.map((k) => html`<div class="kp"><div>${k.point}</div>
+      ${brief.key_points.map((k) => html`<div class="kp"><div style="font-weight:600;font-size:14.5px">${k.point}</div>
         ${k.pattern ? html`<div class="pattern">${k.pattern}</div>` : ''}
-        ${k.examples.map((ex) => html`<div class="small">• ${ex} <button class="say" data-say="${ex}" aria-label="Nghe">🔊</button></div>`)}</div>`)}
-      ${brief.vocabulary.length ? html`<h2 class="sub" style="margin-top:12px">Từ vựng</h2>
+        ${k.examples.map((ex) => html`<div class="small">• ${ex} <button class="say" data-say="${ex}" aria-label="Nghe câu ví dụ">${icon('volume', '', 14)}</button></div>`)}</div>`)}
+      ${brief.vocabulary.length ? html`<h2 class="sub" style="margin-top:14px">Từ vựng</h2>
         <table class="vocab-table">${brief.vocabulary.map((v) => html`<tr>
-          <td><b>${v.word}</b> <button class="say" data-say="${v.word}" aria-label="Nghe ${v.word}">🔊</button><div class="ipa">${v.ipa} ${v.pos ? `· ${v.pos}` : ''}</div></td>
+          <td><b>${v.word}</b> <button class="say" data-say="${v.word}" aria-label="Nghe ${v.word}">${icon('volume', '', 14)}</button><div class="ipa">${v.ipa} ${v.pos ? `· ${v.pos}` : ''}</div></td>
           <td>${v.meaning}<div class="muted small">${v.example}</div></td></tr>`)}</table>
-        <button class="btn sm" data-act="cards" style="margin-top:8px">＋ Thêm ${brief.vocabulary.length} từ vào thẻ ôn</button>` : ''}
-      ${brief.common_mistakes.length ? html`<h2 class="sub" style="margin-top:14px">Lỗi hay gặp</h2>${brief.common_mistakes.map((m) => html`
+        <button class="btn sm" data-act="cards" style="margin-top:10px">${icon('plus', '', 14)} Thêm ${brief.vocabulary.length} từ vào thẻ ôn</button>` : ''}
+      ${brief.common_mistakes.length ? html`<h2 class="sub" style="margin-top:16px">Lỗi hay gặp</h2>${brief.common_mistakes.map((m) => html`
         <div class="mistake small"><span>✗ <s>${m.wrong}</s></span>${m.right ? html`<span>✓ <b>${m.right}</b></span>` : ''}<span class="muted">${m.why}</span></div>`)}` : ''}
-      ${brief.personal_tip ? html`<div class="notice ok small" style="margin-top:12px">💡 ${brief.personal_tip}</div>` : ''}
-      <div class="spread small muted" style="margin-top:10px"><span>${briefModel || ''}</span>
-        <button class="btn ghost sm" data-act="brief-refresh">${briefOffline ? '↻ Nâng cấp bằng AI' : '↻ Tạo lại'}</button></div>`);
+      ${brief.personal_tip ? html`<div class="notice ok small btn-inline" style="margin-top:12px;width:100%">${icon('lightbulb', '', 15)}<span>${brief.personal_tip}</span></div>` : ''}
+      <div class="spread small muted" style="margin-top:12px"><span>${briefModel || ''}</span>
+        <button class="btn ghost sm" data-act="brief-refresh">${icon('refresh', '', 14)} ${briefOffline ? 'Nâng cấp bằng AI' : 'Tạo lại'}</button></div>`);
   };
   const loadBrief = async (btn, refresh) => {
     try {
@@ -165,17 +200,17 @@ export async function unitView(root, unitId) {
   });
   on(root, '[data-say]', 'click', (e, btn) => speak(btn.dataset.say));
 
-  // ---------------- quiz (3-tier Socratic hints + Undo/Reset + WebAudio/Juice)
-  const quizEl = root.querySelector('#quiz');
+  // ---------------- tab 2: quiz (3-tier Socratic hints + Undo/Reset + WebAudio/Juice)
+  const quizEl = root.querySelector('#panel-quiz');
   const renderQuizIdle = (result) => {
     const canMaster = ['proficient', 'mastered'].includes(state);
     mount(quizEl, html`<div class="panel-title">Luyện tập</div>
       ${result || html`<p class="muted small">Câu hỏi trích từ trang sách gốc, có <b>3 tầng gợi ý Socratic</b> và hoàn tác. Hoạt động 100% cả khi Ollama offline.</p>`}
-      <div class="row" style="margin:10px 0"><span class="small muted">Độ khó</span>
+      <div class="row" style="margin:12px 0"><span class="small muted">Độ khó</span>
         <div class="seg">${DIFF.map(([k, v]) => html`<button data-diff="${k}" aria-pressed="${String(difficulty === k)}">${v}</button>`)}</div></div>
-      <div class="row"><button class="btn primary" data-quiz="practice">🎯 Tạo bài luyện (6 câu)</button>
-        ${d.quiz_cached ? html`<button class="btn" data-quiz="reuse">↺ Làm lại bộ đã lưu</button>` : ''}</div>
-      ${canMaster ? html`<div style="margin-top:10px"><button class="btn" data-quiz="mastery">🏆 Thử thách tổng hợp (8 câu, trộn bài cũ)</button></div>` : ''}`);
+      <div class="row"><button class="btn primary" data-quiz="practice">${icon('target', '', 15)} Tạo bài luyện (6 câu)</button>
+        ${d.quiz_cached ? html`<button class="btn" data-quiz="reuse">${icon('refresh', '', 14)} Làm lại bộ đã lưu</button>` : ''}</div>
+      ${canMaster ? html`<div style="margin-top:10px"><button class="btn" data-quiz="mastery">${icon('award', '', 15)} Thử thách tổng hợp (8 câu, trộn bài cũ)</button></div>` : ''}`);
   };
   on(quizEl, '[data-diff]', 'click', (e, btn) => {
     difficulty = btn.dataset.diff;
@@ -214,15 +249,15 @@ export async function unitView(root, unitId) {
         if (quiz.checked) cls = norm(o) === norm(q.answer) ? 'right' : norm(o) === norm(quiz.given) ? 'wrong' : '';
         return html`<button class="opt ${cls}" data-opt="${o}" aria-pressed="${String(quiz.given === o)}" ${quiz.checked ? 'disabled' : ''}>${o}</button>`;
       })}</div>
-      ${!quiz.checked && quiz.undoStack.length ? html`<div class="row" style="margin-top:6px"><button class="btn ghost sm" data-act="undo">↶ Hoàn tác (Ctrl+Z)</button></div>` : ''}`;
+      ${!quiz.checked && quiz.undoStack.length ? html`<div class="row" style="margin-top:6px"><button class="btn ghost sm" data-act="undo">${icon('undo', '', 14)} Hoàn tác (Ctrl+Z)</button></div>` : ''}`;
     } else if (q.type === 'cloze') {
       input = html`<input type="text" id="cloze" autocomplete="off" spellcheck="false" placeholder="Gõ từ còn thiếu…" value="${quiz.given}" ${quiz.checked ? 'disabled' : ''} aria-label="Câu trả lời">`;
     } else {
       input = html`<div class="tiles answer" aria-label="Câu của bạn">${quiz.answer.map((t, i) => html`<button class="tile" data-untile="${i}" ${quiz.checked ? 'disabled' : ''}>${t.w}</button>`)}</div>
         <div class="tiles" style="margin-top:8px" aria-label="Các từ">${quiz.bank.map((t, i) => html`<button class="tile" data-tile="${i}" ${quiz.checked ? 'disabled' : ''}>${t.w}</button>`)}</div>
         ${quiz.checked ? '' : html`<div class="row" style="margin-top:6px">
-          <button class="btn ghost sm" data-act="undo" ${quiz.answer.length ? '' : 'disabled'}>↶ Hoàn tác (Ctrl+Z)</button>
-          <button class="btn ghost sm" data-act="reset-order" ${quiz.answer.length ? '' : 'disabled'}>↺ Xếp lại (R)</button></div>`}`;
+          <button class="btn ghost sm" data-act="undo" ${quiz.answer.length ? '' : 'disabled'}>${icon('undo', '', 14)} Hoàn tác (Ctrl+Z)</button>
+          <button class="btn ghost sm" data-act="reset-order" ${quiz.answer.length ? '' : 'disabled'}>${icon('reset', '', 14)} Xếp lại (R)</button></div>`}`;
     }
     const hintsShown = q.hints.slice(0, quiz.hints);
     mount(quizEl, html`<div class="spread">
@@ -240,13 +275,15 @@ export async function unitView(root, unitId) {
       ${quiz.checked ? html`<div class="feedback ${quiz.ok ? 'right' : 'wrong'}">
           <b>${quiz.ok ? (quiz.tries > 1 || quiz.hints ? 'Đúng rồi! Lần sau thử không cần gợi ý nhé.' : 'Chính xác! Bạn nắm chắc rồi.') : html`Chưa đúng — đáp án: <b>${q.answer}</b>`}</b>
           <div class="small" style="margin-top:4px">${q.explain}</div>
-          <button class="say small" data-say="${fillGap(q)}">🔊 Nghe câu đúng</button>
-          ${quiz.ok ? '' : html`<a class="small" href="#/tutor?unit=${u.id}&q=${encodeURIComponent(`Giải thích giúp mình câu này: "${q.prompt}" — mình trả lời "${quiz.given}", đáp án là "${q.answer}".`)}">💬 Hỏi gia sư vì sao</a>`}
+          <div class="row" style="margin-top:6px;gap:12px">
+            <button class="say small" data-say="${fillGap(q)}">${icon('volume', '', 14)} Nghe câu đúng</button>
+            ${quiz.ok ? '' : html`<a class="small btn-inline" href="#/tutor?unit=${u.id}&q=${encodeURIComponent(`Giải thích giúp mình câu này: "${q.prompt}" — mình trả lời "${quiz.given}", đáp án là "${q.answer}".`)}">${icon('message', '', 14)} Hỏi gia sư vì sao</a>`}
+          </div>
         </div>
         <div class="row" style="margin-top:12px"><button class="btn primary" data-act="next">${quiz.idx + 1 < n ? 'Câu tiếp →' : 'Xem kết quả'} <span class="small">(Enter)</span></button></div>`
       : html`<div class="row" style="margin-top:14px">
           <button class="btn primary" data-act="check">Kiểm tra <span class="small">(Enter)</span></button>
-          ${quiz.hints < q.hints.length ? html`<button class="btn" data-act="hint">💡 Gợi ý ${quiz.hints + 1}/${q.hints.length} <span class="small">(H)</span></button>`
+          ${quiz.hints < q.hints.length ? html`<button class="btn" data-act="hint">${icon('lightbulb', '', 15)} Gợi ý ${quiz.hints + 1}/${q.hints.length} <span class="small">(H)</span></button>`
             : html`<button class="btn ghost" data-act="reveal">Xem đáp án</button>`}</div>
         ${quiz.tries === 1 ? html`<p class="small" style="color:var(--bad);margin-top:8px">Gần đúng rồi — xem gợi ý rồi thử lại một lần nữa.</p>` : ''}`}
       </div>`);
@@ -311,7 +348,7 @@ export async function unitView(root, unitId) {
         <p style="margin:6px 0 0">${msg}</p>
         ${wasOfflineQuiz ? html`<p class="small muted" style="margin:4px 0 0">Bộ câu hỏi offline trích từ sách gốc — bật Ollama để tạo bài nâng cao hơn.</p>` : ''}
         ${wrong.length ? html`<p class="small muted" style="margin:4px 0 0">${wrong.length} câu sai đã vào thẻ ôn.</p>` : ''}</div>
-        ${r.gaps.length ? html`<div class="notice" style="margin-top:10px"><b>🩹 Vá lỗ hổng:</b> bạn sai “${r.gaps[0].skill}” nhiều lần gần đây.
+        ${r.gaps.length ? html`<div class="notice" style="margin-top:10px"><div class="btn-inline"><b>${icon('wrench', '', 14)} Vá lỗ hổng:</b> bạn sai “${r.gaps[0].skill}” nhiều lần gần đây.</div>
           ${r.gaps.map((g) => html`<div><a href="#/unit/${g.unit.id}">Ôn nhanh: ${g.unit.book_title} — ${g.unit.title}</a></div>`)}</div>` : ''}
         ${wrong.map((x) => html`<div class="mistake small"><span>✗ ${x.prompt}</span><span>✓ <b>${x.answer}</b></span></div>`)}`);
       api.get('/api/cards?due=1').then((c) => setDue(c.due)).catch(() => {});
@@ -379,10 +416,151 @@ export async function unitView(root, unitId) {
       renderQuestion();
     }
   });
+
+  // ---------------- tab 3: studio local book audio player (A-B shadowing loop) + extend links
+  const audioEl = root.querySelector('#panel-audio');
+  let playerNode = null;
+  const renderAudioPanel = () => {
+    const matched = audioData.matched || [];
+    const fallback = audioData.fallback_book_tracks || [];
+    const tracks = matched.length ? matched : fallback;
+    if (audioIdx >= tracks.length) audioIdx = 0;
+
+    const playerHtml = tracks.length
+      ? html`<div class="audio-player">
+          <div class="spread" style="margin-bottom:6px">
+            <div class="panel-title" style="margin:0">Audio gốc của sách</div>
+            <span class="chip ${matched.length ? 'ok' : 'warn'}">${matched.length ? `${matched.length} track khớp bài` : `${audioData.book_tracks_total} track trong sách`}</span>
+          </div>
+          ${!matched.length ? html`<p class="small muted" style="margin-bottom:6px">Chưa khớp riêng số bài — hiển thị toàn bộ track của sách.</p>` : ''}
+          <select id="track-sel" aria-label="Chọn file audio">${tracks.map((t, i) => html`<option value="${i}" ${i === audioIdx ? 'selected' : ''}>${t.name}</option>`)}</select>
+          <audio id="book-audio" controls preload="metadata" src="${tracks[audioIdx].url}"></audio>
+          <div class="audio-times"><span id="aud-cur">00:00</span><span id="aud-ab" class="muted">${loopA != null || loopB != null ? `Lặp A–B: ${loopA != null ? fmtTime(loopA) : '--'} → ${loopB != null ? fmtTime(loopB) : '--'}` : 'Lặp A–B: tắt'}</span><span id="aud-dur">00:00</span></div>
+          <div class="audio-controls">
+            <button type="button" class="btn sm primary" id="aud-play">${icon('play', '', 14)}<span>Phát</span></button>
+            <button type="button" class="btn sm" data-seek="-5">${icon('rewind', '', 14)}-5s</button>
+            <button type="button" class="btn sm" data-seek="5">${icon('forward', '', 14)}+5s</button>
+            <div class="seg" role="group" aria-label="Tốc độ phát">${SPEEDS.map((sp) => html`<button type="button" data-speed="${sp}" aria-pressed="${String(sp === 1.0)}">${sp}×</button>`)}</div>
+          </div>
+          <div class="ab-row">
+            <span class="small muted">Shadowing:</span>
+            <button type="button" class="btn sm" data-ab="a">Đặt A</button>
+            <button type="button" class="btn sm" data-ab="b">Đặt B</button>
+            <button type="button" class="btn ghost sm" data-ab="clear">Xóa A–B</button>
+          </div>
+        </div>`
+      : html`<div class="audio-player">
+          <div class="spread" style="margin-bottom:6px">
+            <div class="panel-title btn-inline" style="margin:0">${icon('headphones', '', 14)}<span>Audio gốc của sách</span></div>
+            <span class="chip">Chưa có file local</span>
+          </div>
+          <p class="small muted">Audio chính thức của DK cần tài khoản tại <code>dkefe.com/en/audio/</code>. Tải file MP3/M4A/WAV/OGG vào thư mục dưới đây rồi bấm Quét lại để phát ngay trong app (hỗ trợ tua ±5s, tốc độ &amp; lặp A–B):</p>
+          <p class="small" style="word-break:break-all"><code>${audioData.audio_dir}</code></p>
+          <div class="row">
+            ${d.audio_url ? html`<a class="btn sm primary" href="${d.audio_url}" target="_blank" rel="noopener noreferrer">${icon('external', '', 14)}<span>Mở dkefe.com</span></a>` : ''}
+            <button type="button" class="btn sm" data-act="rescan-audio">${icon('refresh', '', 14)}<span>Quét lại</span></button>
+          </div>
+        </div>`;
+
+    mount(audioEl, html`${playerHtml}
+      <div class="kp">
+        <div class="small" style="font-weight:600">Đọc máy trình duyệt (Web Speech API)</div>
+        <div class="muted small">Dùng nút biểu tượng loa cạnh từng câu ví dụ ở tab Tóm tắt để nghe giọng đọc máy khi chưa tải file audio gốc.</div>
+      </div>
+      <div class="panel-title" style="margin-top:16px">Luyện thêm với bài này</div>
+      <div class="list">
+        <a class="item" href="#/tutor?unit=${u.id}"><span class="muted">${icon('message', '', 16)}</span><span class="grow">Hỏi gia sư về bài này</span></a>
+        <a class="item" href="#/tutor?unit=${u.id}&mode=roleplay"><span class="muted">${icon('users', '', 16)}</span><span class="grow">Hội thoại nhập vai theo bài</span></a>
+        <a class="item" href="#/writing?unit=${u.id}"><span class="muted">${icon('pen', '', 16)}</span><span class="grow">Viết câu với cấu trúc của bài</span></a>
+        ${d.grammar.filter(Boolean).map((g) => html`<a class="item" href="#/unit/${g.id}"><span class="muted">${icon('book', '', 16)}</span><span class="grow">Ngữ pháp sâu hơn: ${g.title}</span><span class="muted small">${g.book_title}</span></a>`)}
+      </div>`);
+
+    playerNode = audioEl.querySelector('#book-audio');
+    if (playerNode) {
+      const playBtn = audioEl.querySelector('#aud-play');
+      const curEl = audioEl.querySelector('#aud-cur');
+      const durEl = audioEl.querySelector('#aud-dur');
+      const abEl = audioEl.querySelector('#aud-ab');
+      const syncAb = () => {
+        abEl.textContent = loopA != null || loopB != null
+          ? `Lặp A–B: ${loopA != null ? fmtTime(loopA) : '--'} → ${loopB != null ? fmtTime(loopB) : '--'}`
+          : 'Lặp A–B: tắt';
+      };
+      const syncPlay = () => {
+        const paused = playerNode.paused;
+        mount(playBtn, html`${icon(paused ? 'play' : 'pause', '', 14)}<span>${paused ? 'Phát' : 'Tạm dừng'}</span>`);
+      };
+      playBtn.addEventListener('click', () => {
+        if (playerNode.paused) playerNode.play().catch(() => {});
+        else playerNode.pause();
+      });
+      playerNode.addEventListener('play', syncPlay);
+      playerNode.addEventListener('pause', syncPlay);
+      playerNode.addEventListener('loadedmetadata', () => { durEl.textContent = fmtTime(playerNode.duration); });
+      playerNode.addEventListener('timeupdate', () => {
+        if (!root.isConnected) { playerNode.pause(); return; }
+        curEl.textContent = fmtTime(playerNode.currentTime);
+        if (loopA != null && loopB != null && loopB > loopA && playerNode.currentTime >= loopB) {
+          playerNode.currentTime = loopA;
+        }
+      });
+      audioEl.querySelector('#track-sel').addEventListener('change', (e) => {
+        audioIdx = Number(e.target.value);
+        loopA = null;
+        loopB = null;
+        playerNode.src = tracks[audioIdx].url;
+        syncAb();
+      });
+      audioEl.querySelectorAll('[data-seek]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playerNode.currentTime = Math.max(0, Math.min(playerNode.duration || 0, playerNode.currentTime + Number(btn.dataset.seek)));
+        });
+      });
+      audioEl.querySelectorAll('[data-speed]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sp = Number(btn.dataset.speed);
+          playerNode.playbackRate = sp;
+          audioEl.querySelectorAll('[data-speed]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+        });
+      });
+      audioEl.querySelectorAll('[data-ab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.ab;
+          if (mode === 'a') {
+            loopA = playerNode.currentTime;
+            if (loopB != null && loopB <= loopA) loopB = null;
+          } else if (mode === 'b') {
+            if (loopA == null) loopA = 0;
+            if (playerNode.currentTime > loopA) loopB = playerNode.currentTime;
+          } else {
+            loopA = null;
+            loopB = null;
+          }
+          syncAb();
+        });
+      });
+    }
+  };
+  on(audioEl, '[data-act="rescan-audio"]', 'click', async (e, btn) => {
+    try {
+      const fresh = await withBusy(btn, 'Đang quét…', () => api.get(`/api/units/${u.id}`));
+      audioData = fresh.audio || audioData;
+      audioIdx = 0;
+      loopA = null;
+      loopB = null;
+      renderAudioPanel();
+      toast(audioData.book_tracks_total ? `Tìm thấy ${audioData.book_tracks_total} file audio.` : 'Chưa tìm thấy file audio trong thư mục sách.');
+    } catch (err) { toast(errText(err), 4000); }
+  });
+
   const onKey = (e) => {
-    if (!root.isConnected) { removeEventListener('keydown', onKey); return; }
+    if (!root.isConnected) {
+      playerNode?.pause();
+      removeEventListener('keydown', onKey);
+      return;
+    }
     const typing = e.target.matches('input, textarea, select');
-    if (!quiz) {
+    if (!quiz || activePanel !== 'quiz') {
       if (!typing && e.key === '[' && d.prev) location.hash = `#/unit/${d.prev}`;
       else if (!typing && e.key === ']' && d.next) location.hash = `#/unit/${d.next}`;
       return;
@@ -410,4 +588,5 @@ export async function unitView(root, unitId) {
   renderPath();
   renderBrief();
   renderQuizIdle();
+  renderAudioPanel();
 }

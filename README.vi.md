@@ -52,11 +52,11 @@ primer install --skills-dir skills --targets hosts --project-dir /duong/dan/du-a
 | `primer loop` | Nhật ký bền vững `.primer/journal.json` (giữ gọn 3 pass gần nhất) + **RALPH retry max 3** |
 | `primer check-design` | Kiểm tra `DESIGN.md` 9 mục (`<= 2,400 chars`, tương phản WCAG AA `>= 4.5:1`) |
 | `primer lint-ste` | Kiểm định ASD-STE100 (`<= 20 từ` thủ tục, `<= 25 từ` mô tả, 46 từ AI slop) |
-| `primer verify-svg` | Kiểm tra SVG truy cập, cấm đường nối chéo, chống đè node/mask, tương phản CSS lồng nhau (`--paper`/`--canvas`/`--bg`) |
+| `primer verify-svg` | Kiểm tra SVG truy cập, đường nối vuông góc, chống đè node, tương phản CSS lồng nhau và **chặn emoji hệ điều hành trong UI chrome** (`.html`/`.css`/`.js`/`.ts`) |
 | `primer audit` | Chạy Google Lighthouse N lần trên Chrome headless và lấy median Performance bằng Rust thuần |
 | `primer book` | Biên dịch JSON song ngữ `en`/`vi` thành `BOOK.<lang>.md` + bản in `book-<lang>.html` |
 | `primer pack-chat` | Đóng gói Chat-Ready Pack `< 2,500 token` (`packs/primer-chat-pack.md`) |
-| `primer eval` | Kiểm định 13 skill (**0 script ngoài Rust**, **0 link chết**), **36 test định tuyến**, và **11 bài thử đột biến (mutation probes)** |
+| `primer eval` | Kiểm định 13 skill (**0 script ngoài Rust**, **0 link chết**), **36 test định tuyến**, và **12 bài thử đột biến** (gồm chặn emoji UI) |
 | `primer install` | Cài `/primer` + 12 skill con ẩn (`user-invocable: false`), dọn `primer-craft/` cũ và tạo wrapper `/primer` bản địa cho `cursor`, `codex`, `copilot`, `qwen` (`hosts`/`all`) |
 
 ---
@@ -86,7 +86,7 @@ primer install --skills-dir skills --targets hosts --project-dir /duong/dan/du-a
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Lab học cơ chế đồng hồ cơ 4 Hz (Lineage C Hybrid: SVG chuỗi năng lượng + 3D cutaway lazy-load + máy đo Timegrapher + 4 bài thực hành, Undo, Hint 3 tầng, Juice, WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Sách & Lab tương tác song ngữ EN/VI **19 chương** về PureScript + Lập trình hàm + Functional DDD (76 SVG tĩnh ưu tiên, 25 thuật ngữ, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Ứng dụng học tiếng Anh Novice→IELTS Master 4 kỹ năng dựa trên **21 sách *English for Everyone*** (`5,136` trang, `1,390` unit thật): Listening/Speaking/Reading/Writing, Sổ tay Markdown **PARA Method** có AI (`sql.js` WASM + IndexedDB), buồng lái ***Learning How to Learn*** (Focused/Diffuse, SM-2, Chunking, Interleaving), mascot Orbi kiểu Duolingo, kết nối Ollama local `gemma4:31b-cloud` + dự phòng offline, Lighthouse `95/100/100/100/75`, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).
-- **[`showcase/english-coach/`](showcase/english-coach/)** — Gia sư tiếng Anh cá nhân hóa chạy local bằng Python stdlib + PyMuPDF + SQLite FTS5 trên **21 file PDF *English for Everyone*** giữ nguyên tại `~/Documents/study-english/Books` (`1,387` bài, `5,136` trang OCR, render trang sách gốc): giao diện Friendly Treehouse Campus, SVG chu trình 5 nhịp Khan, biểu đồ 14 ngày SVG, 3 tầng gợi ý Socratic, hoàn tác/xếp lại, WebAudio/Juice tắt mặc định, tìm nhanh `⌘K` `<dialog>`, nút Dừng stream `AbortController`, tự lưu nháp viết, và fallback offline 100% từ sách gốc.
+- **[`showcase/english-coach/`](showcase/english-coach/)** — Gia sư tiếng Anh cá nhân hóa chạy local bằng Python stdlib + PyMuPDF + SQLite FTS5 trên **21 file PDF *English for Everyone*** giữ nguyên tại `~/Documents/study-english/Books` (`1,387` bài, `5,136` trang OCR, render trang sách gốc): giao diện studio Friendly Treehouse Campus **0 emoji hệ điều hành** (bộ icon SVG nét đơn `1.75px` `currentColor`), **Coach Workbench 3 tab** (`Tóm tắt | Luyện tập | Audio & Mở rộng`), **trình phát Audio sách local** (`Books/Audio/<mã-sách>/` qua HTTP Range `206`, tua `±5s`, tốc độ, **lặp A–B shadowing**), SVG 5 nhịp Khan, biểu đồ 14 ngày SVG, 3 tầng gợi ý Socratic, hoàn tác/xếp lại, WebAudio/Juice tắt mặc định, tìm nhanh `⌘K` `<dialog>`, nút Dừng stream `AbortController`, tự lưu nháp viết, Lighthouse **`96/100/100/100`** (`CLS: 0`), và fallback offline 100% từ sách gốc.
 
 ---
 
@@ -106,8 +106,7 @@ primer verify-svg showcase/horology-lab/dist/index.html
 primer verify-svg showcase/typerail-lab/dist/index.html
 primer verify-svg showcase/fluent-orbit/src/styles/tokens.css
 primer check-design showcase/english-coach/DESIGN.md
-primer verify-svg showcase/english-coach/web/styles.css
-primer verify-svg showcase/english-coach/web/index.html
+primer verify-svg showcase/english-coach/web/index.html showcase/english-coach/web/styles.css showcase/english-coach/web/js/*.js
 ```
 
 ## Giấy phép

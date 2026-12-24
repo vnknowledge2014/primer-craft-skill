@@ -12,5 +12,6 @@
   {"id": "controls", "kinds": ["workbench"], "question": "Does every control visibly alter the model and readouts (zero fake buttons or decorative toy sliders)?"},
   {"id": "mobile", "kinds": ["workbench"], "question": "At 390×844 mobile width, is there zero horizontal page overflow, readable text, and 44px tap targets?"},
   {"id": "consistency", "kinds": ["*"], "question": "Do the 2D SVG diagram, 3D cutaway, and inspector feel crafted by one hand using shared semantic tokens?"},
-  {"id": "peer-compare", "kinds": ["*"], "question": "Next to the matching dilum.dev/primers app, what looks cheapest or most cluttered—and did you fix it first?"}
+  {"id": "peer-compare", "kinds": ["*"], "question": "Next to the matching dilum.dev/primers app, what looks cheapest or most cluttered—and did you fix it first?"},
+  {"id": "icons", "kinds": ["*"], "question": "Are all UI chrome icons drawn from one 1.75px stroke SVG set (zero OS color emojis in nav, buttons, badges, or empty states)?"}
 ]

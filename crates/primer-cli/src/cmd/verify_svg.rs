@@ -381,9 +381,88 @@ pub fn verify_css_contrast(
     blocks_checked
 }
 
+pub fn is_ui_emoji(ch: char) -> bool {
+    let cp = ch as u32;
+    matches!(
+        cp,
+        0x1F300..=0x1FAFF
+            | 0x231A..=0x231B
+            | 0x23E9..=0x23F3
+            | 0x23F8..=0x23FA
+            | 0x2600
+            | 0x2601
+            | 0x2699
+            | 0x26A0
+            | 0x26A1
+            | 0x2705
+            | 0x2708
+            | 0x270D
+            | 0x270F
+            | 0x2728
+            | 0x274C
+            | 0x274E
+            | 0x2753
+            | 0x2757
+            | 0x2764
+            | 0x2795
+            | 0x2796
+    )
+}
+
+fn strip_js_line_comment(line: &str) -> &str {
+    let bytes = line.as_bytes();
+    for i in 0..bytes.len().saturating_sub(1) {
+        if bytes[i] == b'/'
+            && bytes[i + 1] == b'/'
+            && (i == 0 || bytes[i - 1].is_ascii_whitespace())
+        {
+            return &line[..i];
+        }
+    }
+    line
+}
+
+pub fn check_ui_emojis(
+    text: &str,
+    label: &str,
+    strip_line_comments: bool,
+    errors: &mut Vec<String>,
+) -> usize {
+    let cleaned = strip_css_comments(text);
+    let mut count = 0usize;
+    let mut first_line = 0usize;
+    let mut samples: Vec<char> = Vec::new();
+    for (idx, raw_line) in cleaned.lines().enumerate() {
+        let line = if strip_line_comments {
+            strip_js_line_comment(raw_line)
+        } else {
+            raw_line
+        };
+        for ch in line.chars() {
+            if is_ui_emoji(ch) {
+                if count == 0 {
+                    first_line = idx + 1;
+                }
+                count += 1;
+                if !samples.contains(&ch) && samples.len() < 8 {
+                    samples.push(ch);
+                }
+            }
+        }
+    }
+    if count > 0 {
+        let sample_str: String = samples.iter().map(|c| format!("{c} ")).collect();
+        errors.push(format!(
+            "UI emoji violation ({label}:{first_line}): found {count} OS emoji(s) [{}]; use cohesive stroke=\"currentColor\" SVG icons instead.",
+            sample_str.trim()
+        ));
+    }
+    count
+}
+
 pub fn run(args: &[String]) -> i32 {
     if args.is_empty() || args[0] == "-h" || args[0] == "--help" {
-        eprintln!("Usage: primer verify-svg <html-or-svg-or-css-file> [more-files...]");
+        eprintln!("Usage: primer verify-svg <html|svg|css|js|ts-file> [more-files...]");
         return if args.is_empty() { 2 } else { 0 };
     }
 
@@ -391,6 +470,7 @@ pub fn run(args: &[String]) -> i32 {
     let mut warnings = Vec::new();
     let mut svg_count = 0usize;
     let mut css_blocks_checked = 0usize;
+    let mut ui_emojis_found = 0usize;
 
     for arg in args {
         let path = Path::new(arg);
@@ -408,9 +488,12 @@ pub fn run(args: &[String]) -> i32 {
             .unwrap_or("")
             .to_ascii_lowercase();
         let name = path.file_name().and_then(|s| s.to_str()).unwrap_or(arg);
+        let is_script = matches!(ext.as_str(), "js" | "mjs" | "ts" | "tsx" | "jsx");
+        ui_emojis_found += check_ui_emojis(&text, name, is_script, &mut errors);
+
         if ext == "css" {
             css_blocks_checked += verify_css_contrast(&text, name, &mut errors, &mut warnings);
-        } else {
+        } else if !is_script {
             let svgs = if ext == "svg" {
                 vec![text.as_str()]
             } else {
@@ -435,6 +518,7 @@ pub fn run(args: &[String]) -> i32 {
         ("ok", Json::Bool(ok)),
         ("svgs_checked", Json::usize_val(svg_count)),
         ("css_blocks_checked", Json::usize_val(css_blocks_checked)),
+        ("ui_emojis_found", Json::usize_val(ui_emojis_found)),
         (
             "errors",
             Json::Array(errors.into_iter().map(Json::s).collect()),
@@ -508,5 +592,23 @@ mod tests {
         let blocks = verify_css_contrast(css, "wrapped.css", &mut e, &mut w);
         assert_eq!(blocks, 2);
         assert!(e.is_empty(), "{e:?}");
+    }
+
+    #[test]
+    fn catches_os_emojis_in_ui_html_and_js() {
+        let mut e = Vec::new();
+        let n = check_ui_emojis("<button>🔍 ☀️ ✨ 🎯</button>", "ui.html", false, &mut e);
+        assert_eq!(n, 4);
+        assert_eq!(e.len(), 1);
+
+        let mut ok_e = Vec::new();
+        let clean = check_ui_emojis(
+            "const s = '★ ✓ ✗ ✕ ○ ◔ ◐ ● ← → ↑ ↓ ⌘ ′ × ·'; // 🔍 comment ignored\nconst u = 'https://example.com';",
+            "app.js",
+            true,
+            &mut ok_e,
+        );
+        assert_eq!(clean, 0);
+        assert!(ok_e.is_empty(), "{ok_e:?}");
     }
 }

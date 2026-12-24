@@ -32,7 +32,7 @@ Keep **one** focal accent darkened for WCAG AA `>= 4.5:1` (at most 1–2 active 
 
 ### Step 3: Build Flat Tactile Workbench or Track Cards
 
-Use tonal surface steps (`--paper`, `--paper-raised`, `--paper-sunk`) and `1px` borders. In Campus mode, give Track cards `12–16px` radius, `6–8px` topic top strip, stage progress dots (`● ◐ ○`), duration pill (`5 min`), and `2px` tactile bottom-lip primary buttons. Skip heavy blurred shadows and neon glow.
+Use tonal surface steps (`--paper`, `--paper-raised`, `--paper-sunk`) and `1px` borders. In Campus mode, give Track cards `12–16px` radius, `6–8px` topic top strip, stage progress dots (`● ◐ ○`), duration pill (`5 min`), and `2px` tactile bottom-lip primary buttons. **Zero-Emoji UI Chrome**: use one cohesive `1.75px` `currentColor` SVG icon set (zero OS emojis in nav, buttons, badges, or empty states). Skip heavy blurred shadows and neon glow.
 
 ### Step 4: Audit With the 14-Point Craft Checklist
 
@@ -58,6 +58,7 @@ Open `references/craft-checklist.json` and check rendered crops at `1440x900` an
 - Do NOT scatter 3+ competing accent colors across one diagram or toolbar.
 - Do NOT add fake badges, marketing counters, decorative rules, or glowing hover effects.
 - Do NOT approve a UI from code alone; always inspect real rendered desktop and mobile views.
+- Do NOT use OS color emojis in UI chrome (nav, buttons, headings, empty states); ship crisp `stroke="currentColor"` SVG icons verified by `primer verify-svg`.
 
 ## Examples
 

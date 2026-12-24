@@ -15,10 +15,18 @@
     <header class="mobile-bar" aria-label="Thanh tiện ích di động">
       <a class="mobile-brand" href="#/today">English Coach</a>
       <div class="mobile-actions">
-        <button type="button" class="btn ghost mobile-ico" data-act="open-cmdk" aria-label="Tìm nhanh">🔍</button>
-        <a class="btn ghost mobile-ico" href="#/writing" aria-label="Luyện viết">✍️</a>
-        <a class="btn ghost mobile-ico" href="#/progress" aria-label="Tiến độ">📈</a>
-        <button type="button" class="btn ghost mobile-ico" data-act="toggle-theme" aria-label="Đổi giao diện sáng tối">🌓</button>
+        <button type="button" class="btn ghost mobile-ico" data-act="open-cmdk" aria-label="Tìm nhanh">
+          <svg class="ico-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <a class="btn ghost mobile-ico" href="#/writing" aria-label="Luyện viết">
+          <svg class="ico-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </a>
+        <a class="btn ghost mobile-ico" href="#/progress" aria-label="Tiến độ">
+          <svg class="ico-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </a>
+        <button type="button" class="btn ghost mobile-ico" data-act="toggle-theme" aria-label="Đổi giao diện sáng tối">
+          <svg class="ico-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
       </div>
     </header>
     <nav class="nav" aria-label="Điều hướng chính">
@@ -26,21 +34,45 @@
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="6" fill="var(--accent)"/><path d="M10 12h8M10 16h12M10 20h6" stroke="var(--on-accent)" stroke-width="2.4" stroke-linecap="round"/><circle cx="23" cy="20" r="3" fill="var(--on-accent)"/></svg>
         <span>English Coach</span>
       </div>
-      <a href="#/today" data-nav="today"><span class="ico" aria-hidden="true">☀️</span><span>Hôm nay</span></a>
-      <a href="#/roadmap" data-nav="roadmap"><span class="ico" aria-hidden="true">🧭</span><span>Lộ trình</span></a>
-      <a href="#/library" data-nav="library"><span class="ico" aria-hidden="true">📚</span><span>Thư viện</span></a>
-      <a href="#/review" data-nav="review"><span class="ico" aria-hidden="true">🔁</span><span>Ôn tập</span><span class="badge hidden" id="due-badge"></span></a>
-      <a href="#/tutor" data-nav="tutor"><span class="ico" aria-hidden="true">💬</span><span>Gia sư AI</span></a>
-      <a href="#/writing" data-nav="writing" class="secondary"><span class="ico" aria-hidden="true">✍️</span><span>Luyện viết</span></a>
-      <a href="#/progress" data-nav="progress" class="secondary"><span class="ico" aria-hidden="true">📈</span><span>Tiến độ</span></a>
-      <a href="#/settings" data-nav="settings"><span class="ico" aria-hidden="true">⚙️</span><span>Cài đặt</span></a>
+      <a href="#/today" data-nav="today">
+        <span class="ico"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+        <span>Hôm nay</span>
+      </a>
+      <a href="#/roadmap" data-nav="roadmap">
+        <span class="ico"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+        <span>Lộ trình</span>
+      </a>
+      <a href="#/library" data-nav="library">
+        <span class="ico"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        <span>Thư viện</span>
+      </a>
+      <a href="#/review" data-nav="review">
+        <span class="ico"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
+        <span>Ôn tập</span><span class="badge hidden" id="due-badge"></span>
+      </a>
+      <a href="#/tutor" data-nav="tutor">
+        <span class="ico"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <span>Gia sư AI</span>
+      </a>
+      <a href="#/writing" data-nav="writing" class="secondary">
+        <span class="ico"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+        <span>Luyện viết</span>
+      </a>
+      <a href="#/progress" data-nav="progress" class="secondary">
+        <span class="ico"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span>Tiến độ</span>
+      </a>
+      <a href="#/settings" data-nav="settings">
+        <span class="ico"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span>Cài đặt</span>
+      </a>
       <div class="nav-tools">
         <button type="button" class="btn sm cmdk-trigger" data-act="open-cmdk" aria-label="Tìm nhanh sách và bài học">
-          <span>🔍 Tìm nhanh</span><kbd class="keycap">⌘K</kbd>
+          <span class="btn-inline"><svg class="ico-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Tìm nhanh</span></span><kbd class="keycap">⌘K</kbd>
         </button>
         <div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap">
-          <button type="button" class="btn sm ghost" id="theme-btn" data-act="toggle-theme" aria-label="Đổi giao diện sáng tối" style="flex:1">🌓 Tối</button>
-          <button type="button" class="btn sm ghost" id="sound-btn" data-act="toggle-sound" aria-label="Bật tắt âm thanh" aria-pressed="false" style="flex:1">🔇 Âm</button>
+          <button type="button" class="btn sm ghost" id="theme-btn" data-act="toggle-theme" aria-label="Đổi giao diện sáng tối" style="flex:1">Tối</button>
+          <button type="button" class="btn sm ghost" id="sound-btn" data-act="toggle-sound" aria-label="Bật tắt âm thanh" aria-pressed="false" style="flex:1">Âm</button>
         </div>
       </div>
       <div class="nav-foot muted" id="ai-status"><span class="ai-dot"></span>AI: đang kiểm tra…</div>

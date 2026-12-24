@@ -82,7 +82,7 @@ export function md(src, allowedUnits = null) {
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
     .replace(/\[\[unit:([\w-]+)\|([^\]]+)\]\]/g, (m, id, title) =>
-      (!allowedUnits || allowedUnits.includes(id) ? `<a href="#/unit/${id}">📖 ${title}</a>` : title));
+      (!allowedUnits || allowedUnits.includes(id) ? `<a href="#/unit/${id}">${title}</a>` : title));
   let out = '';
   let inList = false;
   for (const line of esc(src || '').split('\n')) {

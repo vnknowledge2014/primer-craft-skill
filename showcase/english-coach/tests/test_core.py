@@ -16,11 +16,12 @@ from coach import ai, offline  # noqa: E402
 from coach.learner import LearnerStore, build_roadmap, next_state, plan_today, sm2  # noqa: E402
 
 try:
-    from coach.library import DEFAULT_STUDY_BOOKS_DIR, Library, resolve_books_dir
+    from coach.library import DEFAULT_STUDY_BOOKS_DIR, Library, resolve_audio_dir, resolve_books_dir
     from build_library import merge_text  # needs PyMuPDF
 except ImportError:  # pragma: no cover
     DEFAULT_STUDY_BOOKS_DIR = None
     Library = None
+    resolve_audio_dir = None
     resolve_books_dir = None
     merge_text = None
 
@@ -208,6 +209,35 @@ class BooksResolutionTests(unittest.TestCase):
         self.assertEqual(status["books_found"], 21, f"Missing books: {status['missing_books']}")
         img = lib.page_image("l1", 14, 600)
         self.assertTrue(img.startswith(b"\xff\xd8\xff"))
+
+
+@unittest.skipIf(resolve_audio_dir is None, "PyMuPDF not installed")
+class BookAudioTests(unittest.TestCase):
+    @unittest.skipUnless((APP / "data" / "library.db").is_file(), "library.db missing")
+    def test_audio_matching_and_traversal_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            books_root = Path(tmp) / "Books"
+            audio_l1 = books_root / "Audio" / "l1"
+            audio_l1.mkdir(parents=True)
+            (audio_l1 / "01.1_intro.mp3").write_bytes(b"ID3" + b"\x00" * 32)
+            (audio_l1 / "Level_1_Unit_01_dialogue.wav").write_bytes(b"RIFF" + b"\x00" * 32)
+            (audio_l1 / "10.1_other.mp3").write_bytes(b"ID3" + b"\x00" * 32)
+            (audio_l1 / "notes.txt").write_text("ignore")
+            secret = books_root / "secret.mp3"
+            secret.write_bytes(b"SECRET")
+
+            with mock.patch.dict(os.environ, {"AUDIO_DIR": ""}):
+                self.assertEqual(resolve_audio_dir(books_root), (books_root / "Audio").resolve())
+                lib = Library(APP / "data" / "library.db", books_root, Path(tmp) / "cache")
+                res = lib.unit_audio_tracks({"book_id": "l1", "num": 1})
+                names = [t["name"] for t in res["matched"]]
+                self.assertEqual(names, ["01.1_intro.mp3", "Level_1_Unit_01_dialogue.wav"])
+                self.assertEqual(res["book_tracks_total"], 3)
+                self.assertTrue(lib.resolve_audio_file("l1", "01.1_intro.mp3").is_file())
+                with self.assertRaises(FileNotFoundError):
+                    lib.resolve_audio_file("l1", "../../secret.mp3")
+                with self.assertRaises(FileNotFoundError):
+                    lib.resolve_audio_file("l1", "notes.txt")
 
 
 class StoreTests(unittest.TestCase):
