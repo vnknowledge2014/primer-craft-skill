@@ -320,26 +320,75 @@ def r_precompile_status(h, m, body):
 @route("POST", r"/api/precompile")
 def r_precompile_start(h, m, body):
     scope = str(body.get("scope") or "roadmap").lower()
-    limit = max(1, min(80, int(body.get("limit") or 15)))
-    include_pairs = bool(body.get("include_pairs", True))
+    raw_limit = body.get("limit")
     refresh = bool(body.get("refresh", False))
     offline_only = bool(body.get("offline", False))
+    lang = store.profile().get("explain_lang", "vi")
+    cached_ids = set() if refresh else store.cached_unit_ids("interactive", lang)
 
     targets: list[str] = []
+    scope_label = ""
+    include_pairs = bool(body.get("include_pairs", scope == "roadmap"))
+
     if scope == "roadmap":
-        targets = [s["unit_id"] for s in roadmap_steps(limit)]
+        limit = 15 if raw_limit is None else int(raw_limit)
+        cap = 200 if limit <= 0 else max(1, min(200, limit))
+        targets = [s["unit_id"] for s in roadmap_steps(cap)]
+        scope_label = "Toàn bộ lộ trình hiện tại" if limit <= 0 else f"Lộ trình ({cap} bài đầu)"
     elif scope == "book":
         bid = str(body.get("book_id") or "")
         if bid not in lib.books:
             raise HTTPError(404, "Không có sách này")
-        targets = [u["id"] for u in lib.units(bid)[:limit]]
+        limit = 0 if raw_limit is None else max(0, min(500, int(raw_limit)))
+        all_u = [u["id"] for u in lib.units(bid)]
+        if limit > 0:
+            pool = [uid for uid in all_u if refresh or uid not in cached_ids]
+            targets = pool[:limit]
+            scope_label = f"{lib.books[bid]['title']} ({len(targets)} bài tiếp theo)"
+        else:
+            targets = all_u
+            scope_label = f"Trọn cuốn {lib.books[bid]['title']} ({len(all_u)} bài)"
+    elif scope == "track":
+        tr = str(body.get("track") or "")
+        if tr not in TRACK_LABEL:
+            raise HTTPError(400, "track không hợp lệ")
+        limit = 0 if raw_limit is None else max(0, min(1500, int(raw_limit)))
+        all_u: list[str] = []
+        for bid in compiler.PRIORITY_BOOKS + list(lib.books.keys()):
+            if bid in lib.books and lib.books[bid]["track"] == tr:
+                all_u.extend(u["id"] for u in lib.units(bid))
+        all_u = list(dict.fromkeys(all_u))
+        if limit > 0:
+            pool = [uid for uid in all_u if refresh or uid not in cached_ids]
+            targets = pool[:limit]
+            scope_label = f"Nhóm {TRACK_LABEL[tr]} ({len(targets)} bài tiếp theo)"
+        else:
+            targets = all_u
+            scope_label = f"Nhóm {TRACK_LABEL[tr]} ({len(all_u)} bài)"
+    elif scope == "all":
+        limit = 0 if raw_limit is None else max(0, min(2000, int(raw_limit)))
+        all_u = []
+        seen_b: set[str] = set()
+        for bid in compiler.PRIORITY_BOOKS + list(lib.books.keys()):
+            if bid in lib.books and bid not in seen_b:
+                seen_b.add(bid)
+                all_u.extend(u["id"] for u in lib.units(bid))
+        if limit > 0:
+            pool = [uid for uid in all_u if refresh or uid not in cached_ids]
+            targets = pool[:limit]
+            scope_label = f"Toàn bộ thư viện ({len(targets)} bài tiếp theo)"
+        else:
+            targets = all_u
+            scope_label = f"Toàn bộ 21 cuốn ({len(all_u)} bài)"
+        include_pairs = False
     elif scope == "units":
         raw_ids = body.get("unit_ids") or []
         if not isinstance(raw_ids, list):
             raise HTTPError(400, "unit_ids phải là danh sách")
-        targets = [str(x) for x in raw_ids[:limit]]
+        targets = [str(x) for x in raw_ids[:500]]
+        scope_label = f"Danh sách chọn ({len(targets)} bài)"
     else:
-        raise HTTPError(400, "scope không hợp lệ (roadmap | book | units)")
+        raise HTTPError(400, "scope không hợp lệ (roadmap | book | track | all | units)")
 
     if include_pairs:
         targets = _expand_with_pairs(targets)
@@ -349,9 +398,11 @@ def r_precompile_start(h, m, body):
         offline_only=offline_only,
         source="manual",
         reset_progress=True,
+        scope=scope,
+        scope_label=scope_label,
     )
     rm_ids = [s["unit_id"] for s in roadmap_steps(15)]
-    return {"enqueued": added, "targets": targets, **precompiler.status(roadmap_ids=rm_ids)}
+    return {"enqueued": added, "targets_count": len(targets), **precompiler.status(roadmap_ids=rm_ids)}
 
 
 @route("POST", r"/api/precompile/stop")

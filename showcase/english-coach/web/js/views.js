@@ -157,10 +157,19 @@ export async function onboardingView(root) {
 }
 
 // --------------------------------------------------------------- roadmap
-function precompileBarHtml(st, labelText, btnLabel) {
+function fmtEta(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  if (s <= 0) return '';
+  if (s >= 3600) return `~${Math.floor(s / 3600)}g${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}p`;
+  if (s >= 60) return `~${Math.floor(s / 60)}p${String(s % 60).padStart(2, '0')}s`;
+  return `~${s}s`;
+}
+
+function precompileBarHtml(st, labelText, btnLabel, options, selectedIdx) {
   const running = !!st.running;
   const doneTotal = (st.done || 0) + (st.cached_skipped || 0);
   const pct = st.total > 0 ? Math.min(100, Math.round(((st.done || 0) + (st.failed || 0)) / st.total * 100)) : 0;
+  const eta = running ? fmtEta(st.eta_seconds) : '';
   const curLabel = st.current_unit_id
     ? `Đang biên dịch ${st.current_unit_id}${st.current_chunks_total > 1 ? ` (phần ${st.current_chunk}/${st.current_chunks_total})` : ''} · ${st.current_title || ''}`
     : '';
@@ -170,24 +179,33 @@ function precompileBarHtml(st, labelText, btnLabel) {
         <span class="chip ${running ? 'warn' : 'ok'}">${running ? 'Đang chạy nền' : 'Sẵn sàng'}</span>
         <span class="small"><b>${labelText}</b>${st.cached_total != null ? html` · <span class="muted">Tổng cache: ${st.cached_total}/${st.units_total}</span>` : ''}</span>
       </div>
-      <div class="row" style="gap:6px">
+      <div class="pc-controls">
+        ${!running && options && options.length ? html`<select class="pc-select" data-pc="scope" aria-label="Chọn phạm vi biên dịch">${options.map((opt, idx) =>
+          html`<option value="${idx}" ${idx === selectedIdx ? 'selected' : ''}>${opt.label}</option>`)}</select>` : ''}
         ${running
           ? html`<button type="button" class="btn sm" data-pc="stop">${icon('stop', '', 13)}<span>Dừng</span></button>`
           : html`<button type="button" class="btn sm primary" data-pc="start">${icon('sparkles', '', 13)}<span>${btnLabel}</span></button>`}
       </div>
     </div>
     ${running ? html`
-      <div class="small muted" style="margin-top:6px">${curLabel} · xong ${doneTotal}, lỗi ${st.failed || 0}, chờ ${st.queue_len || 0}</div>
+      <div class="small muted" style="margin-top:6px">${st.scope_label ? `${st.scope_label} · ` : ''}${curLabel} · xong ${doneTotal}, lỗi ${st.failed || 0}, chờ ${st.queue_len || 0}${eta ? ` · còn ${eta}` : ''}</div>
       <div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div>` : (st.last_error ? html`<div class="small muted" style="margin-top:4px">Ghi chú gần nhất: ${st.last_error}</div>` : '')}`;
 }
 
-function attachPrecompilePolling(root, barEl, initialStatus, { labelFn, btnLabel, payload, onSettled }) {
+function attachPrecompilePolling(root, barEl, initialStatus, { labelFn, btnLabel, payload, options, onSettled }) {
   let timer = null;
   let wasRunning = !!(initialStatus && initialStatus.running);
+  let selectedIdx = 0;
   const paint = (st) => {
-    mount(barEl, precompileBarHtml(st, labelFn(st), btnLabel));
+    mount(barEl, precompileBarHtml(st, labelFn(st), btnLabel, options, selectedIdx));
   };
   paint(initialStatus || {});
+
+  barEl.addEventListener('change', (e) => {
+    if (e.target.matches('[data-pc="scope"]')) {
+      selectedIdx = Number(e.target.value) || 0;
+    }
+  });
 
   const stopTimer = () => {
     if (timer) {
@@ -222,15 +240,16 @@ function attachPrecompilePolling(root, barEl, initialStatus, { labelFn, btnLabel
   if (wasRunning) ensureTimer();
 
   on(barEl, '[data-pc="start"]', 'click', async (e, b) => {
+    const activePayload = options && options[selectedIdx] ? options[selectedIdx].payload : payload;
     try {
-      const st = await withBusy(b, 'Đang xếp hàng…', () => api.post('/api/precompile', payload));
+      const st = await withBusy(b, 'Đang xếp hàng…', () => api.post('/api/precompile', activePayload));
       paint(st);
       if (st.running) {
         wasRunning = true;
         ensureTimer();
-        toast(`Đã xếp hàng ${st.enqueued} bài để biên dịch nền.`);
+        toast(`Đã xếp hàng ${st.enqueued} bài (${st.scope_label || 'biên dịch nền'}).`);
       } else {
-        toast('Các bài này đã được biên dịch sẵn.');
+        toast('Các bài trong phạm vi này đã được biên dịch sẵn.');
       }
     } catch (err) {
       toast(errText(err), 4000);
@@ -287,8 +306,13 @@ export async function roadmapView(root) {
       <div class="list">${d.done.map((u) => html`<a class="item" href="#/unit/${u.id}">${dot(u.state)}<span class="grow">${unitLabel(u)}</span><span class="muted small">${u.book_title}</span></a>`)}</div></details>` : ''}`);
   attachPrecompilePolling(root, root.querySelector('#rm-precompile'), d.precompile || {}, {
     labelFn: (st) => `Đã biên dịch sẵn ${st.roadmap_cached ?? top15Compiled}/${st.roadmap_total || top15Count} bài đầu`,
-    btnLabel: 'Biên dịch sẵn 15 bài đầu',
-    payload: { scope: 'roadmap', limit: 15, include_pairs: true },
+    btnLabel: 'Bắt đầu biên dịch',
+    options: [
+      { label: 'Một phần: 15 bài đầu lộ trình (+ Practice)', payload: { scope: 'roadmap', limit: 15, include_pairs: true } },
+      { label: 'Một phần: 30 bài đầu lộ trình (+ Practice)', payload: { scope: 'roadmap', limit: 30, include_pairs: true } },
+      { label: 'Một phần: Toàn bộ lộ trình hiện tại', payload: { scope: 'roadmap', limit: 0, include_pairs: true } },
+      { label: 'Tất cả: Toàn bộ 21 cuốn (1.387 bài)', payload: { scope: 'all', limit: 0, include_pairs: false } },
+    ],
     onSettled: () => roadmapView(root),
   });
 }
@@ -356,10 +380,18 @@ export async function bookView(root, bookId) {
       <h1 style="margin-top:8px">${b.title}</h1><p class="muted">${b.title_vi} · ${d.units.length} bài · đã thành thạo ${done} · đã biên dịch sẵn ${compiledN}/${d.units.length}</p></div>
     <section class="card sunk precompile-bar" id="bk-precompile"></section>
     <section class="card"><div class="list">${rows}</div></section>`);
+  const bookOpts = [
+    { label: 'Một phần: 15 bài chưa biên dịch tiếp theo', payload: { scope: 'book', book_id: b.id, limit: 15, include_pairs: false } },
+    { label: `Một phần: Toàn bộ cuốn này (${d.units.length} bài)`, payload: { scope: 'book', book_id: b.id, limit: 0, include_pairs: false } },
+  ];
+  if (b.pair_id) {
+    bookOpts.push({ label: 'Một phần: Cuốn này + sách song hành', payload: { scope: 'book', book_id: b.id, limit: 0, include_pairs: true } });
+  }
+  bookOpts.push({ label: 'Tất cả: Toàn bộ 21 cuốn (1.387 bài)', payload: { scope: 'all', limit: 0, include_pairs: false } });
   attachPrecompilePolling(root, root.querySelector('#bk-precompile'), pc, {
     labelFn: () => `Sách này: đã biên dịch sẵn ${compiledN}/${d.units.length} bài`,
-    btnLabel: 'Biên dịch sẵn cuốn này',
-    payload: { scope: 'book', book_id: b.id, limit: 15, include_pairs: false },
+    btnLabel: 'Bắt đầu biên dịch',
+    options: bookOpts,
     onSettled: () => bookView(root, bookId),
   });
 }
@@ -482,9 +514,20 @@ export async function progressView(root) {
 
 // -------------------------------------------------------------- settings
 export async function settingsView(root) {
-  const [boot, models] = await Promise.all([refreshBoot(), api.get('/api/ai/models')]);
+  const [boot, models, pcInit] = await Promise.all([
+    refreshBoot(),
+    api.get('/api/ai/models'),
+    api.get('/api/precompile/status').catch(() => ({ cached_total: 0, units_total: 1387, by_book: {}, by_track: {} })),
+  ]);
   const p = boot.profile;
   const cfg = models.config;
+  const TRACK_NAME = {
+    core: 'Giáo trình chính', grammar: 'Ngữ pháp', vocabulary: 'Từ vựng',
+    idioms: 'Thành ngữ & Cụm ĐT', business: 'Công việc', junior: 'Thiếu nhi', guide: 'Giáo viên',
+  };
+  const pcTotal = pcInit.units_total || boot.units_total || 1387;
+  const pcCached = pcInit.cached_total ?? boot.compiled_units ?? 0;
+  const pcPct = pcTotal ? Math.round((pcCached / pcTotal) * 100) : 0;
   const opts = (sel) => {
     const list = models.models.length ? models.models : [{ name: sel, cloud: sel.includes('cloud') }];
     const has = list.some((m) => m.name === sel);
@@ -554,8 +597,38 @@ export async function settingsView(root) {
             <span class="chip ${boot.audio_files_found > 0 ? 'ok' : 'warn'}" style="margin-top:4px">${boot.audio_files_found.toLocaleString('vi-VN')} file audio (${boot.audio_books_ready || 0}/18 cuốn)</span>
             <button type="button" class="btn sm" data-act="rescan-all-audio" style="margin-left:6px">${icon('refresh', '', 13)} Quét lại audio</button></p>
           <p class="small"><b>Bài tương tác 1:1 đã cache:</b>
-            <span class="chip ok" style="margin-left:4px">${(boot.compiled_units || 0).toLocaleString('vi-VN')}/${(boot.units_total || 1387).toLocaleString('vi-VN')} bài</span>
-            <button type="button" class="btn sm" data-act="precompile-roadmap" style="margin-left:6px">${icon('sparkles', '', 13)} Biên dịch sẵn 15 bài lộ trình</button></p>
+            <span class="chip ok" id="st-pc-chip" style="margin-left:4px">${pcCached.toLocaleString('vi-VN')}/${pcTotal.toLocaleString('vi-VN')} bài (${pcPct}%)</span></p>
+          <div class="bar" style="margin:6px 0 10px"><i id="st-pc-bar" style="width:${pcPct}%"></i></div>
+          <div class="pc-tracks" id="st-pc-tracks">${Object.entries(pcInit.by_track || {}).map(([tr, info]) =>
+            html`<span class="chip ${info.cached === info.total && info.total > 0 ? 'ok' : ''}">${TRACK_NAME[tr] || tr}: ${info.cached}/${info.total}</span>`)}</div>
+          <div class="card sunk" style="padding:12px;margin:10px 0">
+            <div class="panel-title" style="margin-bottom:8px">Biên dịch tương tác 1:1 (Tất cả / Một phần)</div>
+            <label class="field" style="margin-bottom:8px"><span>Phạm vi</span>
+              <select id="pc-mode">
+                <option value="roadmap15">Một phần: 15 bài đầu lộ trình</option>
+                <option value="roadmap30">Một phần: 30 bài đầu lộ trình</option>
+                <option value="track">Một phần: Theo nhóm sách (track)</option>
+                <option value="book">Một phần: Theo 1 cuốn sách cụ thể</option>
+                <option value="all">Tất cả: Toàn bộ 21 cuốn (${pcTotal.toLocaleString('vi-VN')} bài)</option>
+              </select></label>
+            <label class="field hidden" id="pc-track-wrap" style="margin-bottom:8px"><span>Nhóm sách</span>
+              <select id="pc-track">${Object.entries(TRACK_NAME).map(([k, v]) => html`<option value="${k}">${v}</option>`)}</select></label>
+            <label class="field hidden" id="pc-book-wrap" style="margin-bottom:8px"><span>Cuốn sách</span>
+              <select id="pc-book">${boot.books.map((bk) => {
+                const info = (pcInit.by_book || {})[bk.id] || { cached: 0, total: bk.units };
+                return html`<option value="${bk.id}">${bk.title} (${info.cached}/${info.total})</option>`;
+              })}</select></label>
+            <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:10px">
+              <label class="chip"><input type="checkbox" id="pc-pairs" checked> Gồm sách song hành (Practice)</label>
+              <label class="chip"><input type="checkbox" id="pc-refresh"> Biên dịch lại bài đã có</label>
+              <label class="chip"><input type="checkbox" id="pc-offline"> Chế độ offline</label>
+            </div>
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn primary sm" data-act="pc-run">${icon('sparkles', '', 13)}<span>Bắt đầu biên dịch</span></button>
+              <button type="button" class="btn sm hidden" data-act="pc-stop">${icon('stop', '', 13)}<span>Dừng</span></button>
+            </div>
+            <div id="st-pc-live" class="small muted" style="margin-top:6px"></div>
+          </div>
           <p class="small muted">Tiến độ, thẻ, bài viết và lịch sử chat nằm trong <code>data/learner.db</code> trên máy này. Không gửi đi đâu ngoài model AI bạn chọn.</p>
           <div class="row"><a class="btn" href="/api/export" download>${icon('download', '', 15)} Sao lưu (.db)</a>
             <label class="btn">${icon('upload', '', 15)} Khôi phục<input type="file" id="import" accept=".db" class="sr-only"></label></div></section>
@@ -604,10 +677,87 @@ export async function settingsView(root) {
       settingsView(root);
     } catch (err) { toast(errText(err), 4000); }
   });
-  on(root, '[data-act="precompile-roadmap"]', 'click', async (e, b) => {
+  const pcModeEl = root.querySelector('#pc-mode');
+  const pcTrackWrap = root.querySelector('#pc-track-wrap');
+  const pcBookWrap = root.querySelector('#pc-book-wrap');
+  const pcRunBtn = root.querySelector('[data-act="pc-run"]');
+  const pcStopBtn = root.querySelector('[data-act="pc-stop"]');
+  const pcLive = root.querySelector('#st-pc-live');
+  const pcChip = root.querySelector('#st-pc-chip');
+  const pcBar = root.querySelector('#st-pc-bar');
+  const pcTracksEl = root.querySelector('#st-pc-tracks');
+  let pcTimer = null;
+
+  const syncPcMode = () => {
+    const mode = pcModeEl.value;
+    pcTrackWrap.classList.toggle('hidden', mode !== 'track');
+    pcBookWrap.classList.toggle('hidden', mode !== 'book');
+  };
+  pcModeEl.addEventListener('change', syncPcMode);
+  syncPcMode();
+
+  const renderPcStatus = (st) => {
+    const tot = st.units_total || pcTotal;
+    const c = st.cached_total ?? 0;
+    const pct = tot ? Math.round((c / tot) * 100) : 0;
+    if (pcChip) pcChip.textContent = `${c.toLocaleString('vi-VN')}/${tot.toLocaleString('vi-VN')} bài (${pct}%)`;
+    if (pcBar) pcBar.style.width = `${pct}%`;
+    if (pcTracksEl && st.by_track) {
+      mount(pcTracksEl, html`${Object.entries(st.by_track).map(([tr, info]) =>
+        html`<span class="chip ${info.cached === info.total && info.total > 0 ? 'ok' : ''}">${TRACK_NAME[tr] || tr}: ${info.cached}/${info.total}</span>`)}`);
+    }
+    const running = !!st.running;
+    pcRunBtn.classList.toggle('hidden', running);
+    pcStopBtn.classList.toggle('hidden', !running);
+    if (running) {
+      const eta = fmtEta(st.eta_seconds);
+      pcLive.textContent = `${st.scope_label ? `${st.scope_label} · ` : ''}Đang biên dịch ${st.current_unit_id || ''} · xong ${(st.done || 0) + (st.cached_skipped || 0)}, lỗi ${st.failed || 0}, chờ ${st.queue_len || 0}${eta ? ` · còn ${eta}` : ''}`;
+    } else {
+      pcLive.textContent = st.last_error ? `Ghi chú gần nhất: ${st.last_error}` : '';
+    }
+  };
+  const stopPcTimer = () => { if (pcTimer) { clearInterval(pcTimer); pcTimer = null; } };
+  const pollPc = async () => {
+    if (!root.isConnected) { stopPcTimer(); return; }
     try {
-      const st = await withBusy(b, 'Đang xếp hàng…', () => api.post('/api/precompile', { scope: 'roadmap', limit: 15, include_pairs: true }));
-      toast(st.running ? `Đã xếp hàng ${st.enqueued} bài biên dịch nền.` : '15 bài đầu lộ trình đã sẵn sàng.');
+      const st = await api.get('/api/precompile/status');
+      renderPcStatus(st);
+      if (!st.running) stopPcTimer();
+    } catch { stopPcTimer(); }
+  };
+  const ensurePcTimer = () => { if (!pcTimer && root.isConnected) pcTimer = setInterval(pollPc, 2200); };
+  renderPcStatus(pcInit);
+  if (pcInit.running) ensurePcTimer();
+
+  on(root, '[data-act="pc-run"]', 'click', async (e, b) => {
+    const mode = pcModeEl.value;
+    const body = {
+      include_pairs: root.querySelector('#pc-pairs').checked,
+      refresh: root.querySelector('#pc-refresh').checked,
+      offline: root.querySelector('#pc-offline').checked,
+    };
+    if (mode === 'roadmap15') { body.scope = 'roadmap'; body.limit = 15; }
+    else if (mode === 'roadmap30') { body.scope = 'roadmap'; body.limit = 30; }
+    else if (mode === 'track') { body.scope = 'track'; body.track = root.querySelector('#pc-track').value; body.limit = 0; }
+    else if (mode === 'book') { body.scope = 'book'; body.book_id = root.querySelector('#pc-book').value; body.limit = 0; }
+    else { body.scope = 'all'; body.limit = 0; body.include_pairs = false; }
+    try {
+      const st = await withBusy(b, 'Đang xếp hàng…', () => api.post('/api/precompile', body));
+      renderPcStatus(st);
+      if (st.running) {
+        ensurePcTimer();
+        toast(`Đã xếp hàng ${st.enqueued} bài (${st.scope_label || ''}).`);
+      } else {
+        toast('Các bài trong phạm vi này đã được biên dịch sẵn.');
+      }
+    } catch (err) { toast(errText(err), 4000); }
+  });
+  on(root, '[data-act="pc-stop"]', 'click', async (e, b) => {
+    try {
+      const st = await withBusy(b, 'Đang dừng…', () => api.post('/api/precompile/stop'));
+      stopPcTimer();
+      renderPcStatus(st);
+      toast('Đã dừng hàng đợi biên dịch nền.');
     } catch (err) { toast(errText(err), 4000); }
   });
   on(root, '[data-theme]', 'click', (e, b) => {

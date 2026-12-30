@@ -433,6 +433,25 @@ def run_qa() -> dict[str, Any]:
             not pc_st.get("running") and (int(pc_st.get("done") or 0) + int(pc_st.get("cached_skipped") or 0)) >= 2,
             str(pc_st),
         )
+        _, _, pc_tr, _ = req_json("POST", "/api/precompile", {
+            "scope": "track",
+            "track": "guide",
+            "limit": 2,
+            "include_pairs": False,
+            "offline": True,
+        })
+        for _ in range(30):
+            _, _, pc_tr, _ = req_json("GET", "/api/precompile/status")
+            if not pc_tr.get("running"):
+                break
+            time.sleep(0.2)
+        f13.check(
+            "precompile_track_and_telemetry",
+            pc_tr.get("scope") == "track"
+            and isinstance(pc_tr.get("by_book"), dict) and len(pc_tr.get("by_book") or {}) == 21
+            and isinstance(pc_tr.get("by_track"), dict) and "guide" in (pc_tr.get("by_track") or {}),
+            f"scope={pc_tr.get('scope')},books={len(pc_tr.get('by_book') or {})}",
+        )
         _, _, pc_stop, _ = req_json("POST", "/api/precompile/stop", {})
         f13.check("precompile_stop_ok", pc_stop.get("stopped") is True, str(pc_stop))
         f13.metrics = {

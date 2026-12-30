@@ -152,7 +152,7 @@ class AIClient:
             has_images = any(isinstance(m, dict) and m.get("images") for m in messages)
             payload: dict[str, Any] = {
                 "model": model, "messages": messages, "stream": True, "think": False,
-                "options": {"temperature": temp, "num_ctx": 16384 if has_images else 8192, "num_predict": max_tokens},
+                "options": {"temperature": temp, "num_ctx": 24576 if has_images else 8192, "num_predict": max_tokens},
             }
             if json_schema is not None:
                 payload["format"] = json_schema

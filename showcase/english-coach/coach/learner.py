@@ -246,9 +246,10 @@ class LearnerStore:
             con.execute("INSERT OR IGNORE INTO settings VALUES('schema_version', ?)", (str(SCHEMA_VERSION),))
 
     def connect(self) -> sqlite3.Connection:
-        con = sqlite3.connect(self.path, timeout=10)
+        con = sqlite3.connect(self.path, timeout=30)
         con.row_factory = sqlite3.Row
         con.execute("PRAGMA journal_mode=WAL")
+        con.execute("PRAGMA busy_timeout=30000")
         return con
 
     @contextlib.contextmanager

@@ -742,9 +742,58 @@ class InteractiveLessonTests(unittest.TestCase):
                 mgr._worker.join(timeout=2)
             # Offline fallback is NOT permanently cached, so re-enqueue sees 0 cached
             st_db.cache_put("interactive:dict-005:vi", "interactive", "dict-005", "test-model", {"headline": "Family"})
-            added2 = mgr.enqueue(["dict-005"], offline_only=True, source="manual", reset_progress=True)
+            added2 = mgr.enqueue(["dict-005"], offline_only=True, source="manual", reset_progress=True, scope="units", scope_label="Test")
             self.assertEqual(added2, 0)
-            self.assertEqual(mgr.status(["dict-005"])["cached_skipped"], 1)
+            st2 = mgr.status(["dict-005"])
+            self.assertEqual(st2["cached_skipped"], 1)
+            self.assertIn("dict", st2["by_book"])
+            self.assertIn("core", st2["by_track"])
+            self.assertEqual(st2["scope"], "units")
+            self.assertEqual(st2["scope_label"], "Test")
+            self.assertIn("eta_seconds", st2)
+
+    @unittest.skipUnless((APP / "data" / "library.db").is_file(), "library.db missing")
+    @unittest.skipIf(resolve_books_dir is None, "PyMuPDF not installed")
+    def test_compile_unit_full_auto_bisection(self):
+        import json as _json
+
+        books_dir = resolve_books_dir(APP)
+        lib = Library(APP / "data" / "library.db", books_dir, APP / "data" / "cache")
+        self.addCleanup(lib.close)
+        calls = []
+
+        def fake_chat(self_cli, msgs, *, model, json_schema=None, max_tokens=2048, **kw):
+            imgs = msgs[1].get("images") or []
+            calls.append(len(imgs))
+            # First call on 4-page slice simulates truncation at max_tokens
+            if len(imgs) >= 4:
+                return '{"headline":"cut', {"tokens": max_tokens}
+            n = len(calls)
+            payload = {
+                "headline": "Making conversation",
+                "intro_vi": "Giới thiệu câu hỏi đuôi.",
+                "concepts": [{"section": f"1.{n}", "title": f"Lab {n}", "widget": "slot_builder", "explanation_vi": "Test", "slots": [{"label": "S", "options": ["I"]}]}],
+                "exercises": [{"section": f"1.{n + 2}", "title": f"Ex {n}", "type": "fill_blank", "items": [{"num": n, "prompt": "She ___ tall.", "answer": "is"}]}],
+                "checklist": ["Tags"],
+            }
+            return _json.dumps(payload), {"tokens": 200, "seconds": 0.1}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            st_db = LearnerStore(Path(tmp) / "bi.db")
+            with mock.patch.object(ai.AIClient, "chat", fake_chat):
+                res = compiler.compile_unit_full(
+                    lib,
+                    st_db,
+                    {"provider": "ollama", "base_url": "http://127.0.0.1:11434", "model_content": "mock-vision"},
+                    "l3p-001",
+                    refresh=True,
+                    profile={"explain_lang": "vi"},
+                )
+            self.assertFalse(res.get("offline"))
+            self.assertFalse(res.get("partial"))
+            self.assertGreaterEqual(res["stats"]["bisections"], 1)
+            self.assertEqual(res["interactive"]["meta"]["pages_total"], 4)
+            self.assertIn("l3p-001", st_db.cached_unit_ids("interactive", "vi"))
 
 
 class StoreTests(unittest.TestCase):

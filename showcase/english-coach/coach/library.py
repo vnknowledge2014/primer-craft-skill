@@ -664,6 +664,8 @@ class Library:
             zoom = width / pg.rect.width
             pix = pg.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
             data = pix.tobytes("jpeg", jpg_quality=82)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
+            tmp.write_bytes(data)
+            os.replace(tmp, path)
         return data
