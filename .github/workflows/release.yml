@@ -21,7 +21,7 @@ jobs:
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
 
@@ -64,11 +64,11 @@ jobs:
             ext: tar.gz
             bin: primer
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-latest
             ext: tar.gz
             bin: primer
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-latest
             ext: tar.gz
             bin: primer
           - target: x86_64-pc-windows-msvc
@@ -76,7 +76,7 @@ jobs:
             ext: zip
             bin: primer.exe
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.verify.outputs.tag }}
 
@@ -112,7 +112,7 @@ jobs:
           Copy-Item "LICENSE", "README.md", "README.vi.md", "packs/primer-chat-pack.md" "dist/$pkg/"
           Compress-Archive -Path "dist/$pkg" -DestinationPath "dist/$pkg.zip" -Force
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.target }}
           path: dist/*.${{ matrix.ext }}
@@ -123,11 +123,11 @@ jobs:
     needs: [verify, build]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.verify.outputs.tag }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: release-assets
           pattern: release-*
