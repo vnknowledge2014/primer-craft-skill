@@ -91,5 +91,8 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install PyMuPDF for library module import
+        run: python3 -m pip install --no-cache-dir pymupdf
+
       - name: Run unittest suite
         run: python3 -m unittest discover -s showcase/english-coach/tests -v
