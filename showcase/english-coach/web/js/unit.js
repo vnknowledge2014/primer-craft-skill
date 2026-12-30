@@ -4,6 +4,7 @@ import {
 } from './core.js';
 import { playCue, triggerJuice } from './feedback.js';
 import { icon } from './icons.js';
+import { renderInteractiveStudio } from './interactive_lab.js';
 import { setDue } from './app.js';
 
 const DIFF = [['easy', 'Dễ'], ['normal', 'Vừa'], ['hard', 'Khó']];
@@ -33,25 +34,39 @@ export async function unitView(root, unitId) {
   let brief = d.brief;
   let briefModel = d.brief_model;
   let briefOffline = !!(brief && brief.offline_fallback);
-  let audioData = d.audio || { matched: [], fallback_book_tracks: [], book_tracks_total: 0, audio_dir: '' };
+  let audioData = d.audio || { matched: [], fallback_book_tracks: [], book_tracks_total: 0, audio_dir: '', accents: [] };
   let difficulty = 'normal';
   let activePanel = 'brief';
   let quiz = null;
   let loopA = null;
   let loopB = null;
   let audioIdx = 0;
+  let audioAccent = localStorage.getItem('audio_accent') || 'all';
+  if (!['all', 'uk', 'us'].includes(audioAccent)) audioAccent = 'all';
+  let audioAutoNext = localStorage.getItem('audio_autonext') === '1';
 
-  const tabs = [{ id: 'main', label: b.kind === 'practice' ? 'Trang bài tập' : 'Trang sách', book: u.book_id, s: u.start_page, e: u.end_page }];
+  const pdfTabs = [{ id: 'main', label: b.kind === 'practice' ? 'Bài tập PDF' : 'Giáo trình PDF', book: u.book_id, s: u.start_page, e: u.end_page }];
   if (d.pair) {
     const isPractice = /practice/i.test(d.pair.book_title);
-    tabs.push({ id: 'pair', label: isPractice ? 'Bài tập tương ứng' : 'Giáo trình tương ứng', book: d.pair.book_id, s: d.pair.start_page, e: d.pair.end_page });
+    pdfTabs.push({ id: 'pair', label: isPractice ? 'Bài tập tương ứng' : 'Giáo trình tương ứng', book: d.pair.book_id, s: d.pair.start_page, e: d.pair.end_page });
   }
   if (d.answers) {
     const end = Math.min(d.answers.end, d.answers.start + 3);
-    tabs.push({ id: 'ans', label: 'Đáp án', book: d.answers.book_id, s: d.answers.start, e: end, section: d.answers.section });
+    pdfTabs.push({ id: 'ans', label: 'Đáp án PDF', book: d.answers.book_id, s: d.answers.start, e: end, section: d.answers.section });
   }
-  let tab = tabs[0];
+  let pdfTab = pdfTabs[0];
+  let stageMode = 'interactive'; // interactive | pair | pdf
   let zoom = false;
+  let activeStudio = null;
+  const compiledCache = {};
+  const exStateCache = { [u.id]: d.exercise_state || {} };
+  if (d.interactive) {
+    compiledCache[u.id] = {
+      interactive: d.interactive,
+      model: d.interactive_model || '',
+      offline: !!d.interactive.offline_fallback,
+    };
+  }
 
   mount(root, html`
     <p class="small"><a href="#/book/${b.id}" class="btn-inline">${icon('arrowLeft', '', 14)}<span>${b.title}</span></a></p>
@@ -65,13 +80,25 @@ export async function unitView(root, unitId) {
         ${d.next ? html`<a class="btn sm" href="#/unit/${d.next}" title="Phím ]">Bài sau ${icon('arrowRight', '', 15)}</a>` : ''}</div>
     </div>
     <div class="unit-layout">
-      <section class="book-stage">
-        <div class="spread" style="margin-bottom:8px">
-          <div class="seg" role="tablist">${tabs.map((t) => html`<button role="tab" data-tab="${t.id}" aria-selected="${String(t === tab)}">${t.label}</button>`)}</div>
-          <div class="row"><button class="btn sm" data-act="zoom">${icon('zoomIn', '', 15)} <span>Phóng to</span></button>
-            ${d.audio_url ? html`<button class="btn sm" data-act="goto-audio">${icon('headphones', '', 15)} <span>Audio</span></button>` : ''}</div>
+      <section class="book-stage is-studio" id="book-stage">
+        <div class="spread" style="margin-bottom:10px;gap:8px;flex-wrap:wrap">
+          <div class="seg stage-tabs" role="tablist" aria-label="Chế độ học">
+            <button role="tab" data-stage="interactive" aria-selected="true">${icon('sparkles', '', 14)}<span>Bài học tương tác 1:1</span></button>
+            ${d.pair ? html`<button role="tab" data-stage="pair" aria-selected="false">${icon('checkSquare', '', 14)}<span>${/practice/i.test(d.pair.book_title) ? 'Bài tập Practice 1:1' : 'Giáo trình tương tác'}</span></button>` : ''}
+            <button role="tab" data-stage="pdf" aria-selected="false">${icon('book', '', 14)}<span>Trang sách gốc (PDF)</span></button>
+          </div>
+          <div class="row">
+            ${d.audio_url ? html`<button class="btn sm" data-act="goto-audio">${icon('headphones', '', 15)} <span>Audio</span></button>` : ''}
+          </div>
         </div>
-        <div class="pages" id="pages"></div>
+        <div id="studio-pane" class="studio-wrap"></div>
+        <div id="pdf-pane" class="hidden">
+          <div class="spread" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">
+            <div class="seg" role="tablist" aria-label="Trang PDF">${pdfTabs.map((t) => html`<button role="tab" data-tab="${t.id}" aria-selected="${String(t === pdfTab)}">${t.label}</button>`)}</div>
+            <button class="btn sm" data-act="zoom">${icon('zoomIn', '', 15)} <span>Phóng to</span></button>
+          </div>
+          <div class="pages" id="pages"></div>
+        </div>
       </section>
       <aside class="coach-panel">
         <section class="card path-card" id="path"></section>
@@ -106,16 +133,100 @@ export async function unitView(root, unitId) {
     setPanel('audio');
   });
 
+  const stageEl = root.querySelector('#book-stage');
+  const studioPane = root.querySelector('#studio-pane');
+  const pdfPane = root.querySelector('#pdf-pane');
   const pagesEl = root.querySelector('#pages');
   const renderPages = () => {
-    const nums = range(tab.s, tab.e);
-    mount(pagesEl, html`${tab.section ? html`<p class="notice small">Chưa xác định được trang đáp án riêng của bài này — đây là phần đầu mục Answers. Tìm số bài <b>${u.num ?? ''}</b>.</p>` : ''}
-      ${nums.map((n, i) => html`<img loading="${i ? 'lazy' : 'eager'}" fetchpriority="${i ? 'auto' : 'high'}" decoding="async" src="/api/page/${tab.book}/${n}.jpg?w=${zoom ? 1600 : 1000}" alt="Trang ${n}" width="1000" height="1190">`)}`);
+    const nums = range(pdfTab.s, pdfTab.e);
+    mount(pagesEl, html`${pdfTab.section ? html`<p class="notice small">Chưa xác định được trang đáp án riêng của bài này — đây là phần đầu mục Answers. Tìm số bài <b>${u.num ?? ''}</b>.</p>` : ''}
+      ${nums.map((n, i) => html`<img loading="${i ? 'lazy' : 'eager'}" fetchpriority="${i ? 'auto' : 'high'}" decoding="async" src="/api/page/${pdfTab.book}/${n}.jpg?w=${zoom ? 1600 : 1000}" alt="Trang ${n}" width="1000" height="1190">`)}`);
     pagesEl.classList.toggle('zoom', zoom);
     pagesEl.scrollTop = 0;
   };
+
+  async function loadStudio(targetUnit, forceRefresh = false) {
+    const tid = targetUnit.id;
+    activeStudio?.destroy();
+    activeStudio = null;
+    if (forceRefresh || !compiledCache[tid]) {
+      mount(studioPane, html`<div class="card sunk">
+        <p class="row" style="gap:8px;margin:0"><span class="spinner"></span><b>Coach đang biên dịch bài “${targetUnit.title}” sang bài học tương tác 1:1…</b></p>
+        <p class="small muted" style="margin:6px 0 0">Đọc trang sách gốc, đối chiếu đáp án và gắn audio DK tự động (~2–5 giây, chỉ chạy 1 lần rồi lưu cache vĩnh viễn).</p>
+      </div>`);
+      try {
+        const res = await api.post(`/api/units/${tid}/compile`, { refresh: forceRefresh });
+        compiledCache[tid] = { interactive: res.interactive, model: res.model, offline: !!res.offline };
+        if (tid !== u.id && !exStateCache[tid]) {
+          const td = await api.get(`/api/units/${tid}`);
+          exStateCache[tid] = td.exercise_state || {};
+        }
+      } catch (err) {
+        mount(studioPane, html`<div class="notice bad"><b>Không biên dịch được bài tương tác:</b> ${errText(err)}</div>`);
+        return;
+      }
+    }
+    if (!root.isConnected || stageMode === 'pdf') return;
+    const entry = compiledCache[tid];
+    activeStudio = renderInteractiveStudio(studioPane, {
+      unit: targetUnit,
+      compiled: entry.interactive,
+      exerciseState: exStateCache[tid] || {},
+      model: entry.model,
+      offline: entry.offline,
+      onRefresh: () => loadStudio(targetUnit, true),
+      onSubmitSection: async (payload) => {
+        try {
+          const r = await api.post(`/api/units/${tid}/exercise-progress`, payload);
+          exStateCache[tid] = r.exercise_state || exStateCache[tid];
+          if (typeof r.due === 'number') setDue(r.due);
+          if (tid === u.id && r.attempt?.state) {
+            state = r.attempt.state;
+            renderPath();
+          }
+          toast(payload.score >= 80
+            ? `Đúng ${payload.correct}/${payload.total}! Đã cập nhật tiến độ.`
+            : `Đúng ${payload.correct}/${payload.total}. Câu sai đã thêm vào thẻ ôn SM-2.`);
+        } catch (err) {
+          toast(errText(err), 4000);
+        }
+      },
+      onSaveVocab: async (words, btn) => {
+        try {
+          const r = await withBusy(btn, 'Đang lưu…', () => api.post(`/api/units/${tid}/cards`, { words }));
+          toast(`Đã thêm ${r.added} thẻ từ mới vào Ôn tập.`);
+          api.get('/api/cards?due=1').then((c) => setDue(c.due)).catch(() => {});
+        } catch (err) {
+          toast(errText(err), 4000);
+        }
+      },
+    });
+  }
+
+  const switchStage = (mode) => {
+    stageMode = mode;
+    root.querySelectorAll('[data-stage]').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(btn.dataset.stage === mode));
+    });
+    const isPdf = mode === 'pdf';
+    studioPane.classList.toggle('hidden', isPdf);
+    pdfPane.classList.toggle('hidden', !isPdf);
+    stageEl.classList.toggle('is-studio', !isPdf);
+    if (isPdf) {
+      activeStudio?.destroy();
+      renderPages();
+    } else if (mode === 'pair' && d.pair) {
+      loadStudio({ ...d.pair, id: d.pair.id, num: u.num, title: d.pair.title, book_title: d.pair.book_title });
+    } else {
+      loadStudio(u);
+    }
+  };
+  on(root, '[data-stage]', 'click', (e, btn) => {
+    playCue('click');
+    switchStage(btn.dataset.stage);
+  });
   on(root, '[data-tab]', 'click', (e, btn) => {
-    tab = tabs.find((t) => t.id === btn.dataset.tab);
+    pdfTab = pdfTabs.find((t) => t.id === btn.dataset.tab);
     root.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === btn)));
     playCue('click');
     renderPages();
@@ -125,7 +236,7 @@ export async function unitView(root, unitId) {
     mount(btn, html`${icon(zoom ? 'zoomOut' : 'zoomIn', '', 15)} <span>${zoom ? 'Thu nhỏ' : 'Phóng to'}</span>`);
     renderPages();
   });
-  renderPages();
+  switchStage('interactive');
 
   // ---------------- learning path (compact Khan 5-beat SVG + collapsible legend)
   const pathEl = root.querySelector('#path');
@@ -421,46 +532,83 @@ export async function unitView(root, unitId) {
   const audioEl = root.querySelector('#panel-audio');
   let playerNode = null;
   const renderAudioPanel = () => {
+    if (playerNode) {
+      playerNode.pause();
+      playerNode = null;
+    }
     const matched = audioData.matched || [];
     const fallback = audioData.fallback_book_tracks || [];
-    const tracks = matched.length ? matched : fallback;
+    const baseTracks = matched.length ? matched : fallback;
+    const accents = audioData.accents || [];
+    const showAccentFilter = accents.includes('uk') && accents.includes('us');
+    const filtered = showAccentFilter && audioAccent !== 'all'
+      ? baseTracks.filter((t) => !t.accent || t.accent === 'both' || t.accent === audioAccent)
+      : baseTracks;
+    const tracks = filtered.length ? filtered : baseTracks;
     if (audioIdx >= tracks.length) audioIdx = 0;
+    const current = tracks[audioIdx];
+    const hasNoGrammarAudio = b.track === 'grammar' && !audioData.book_tracks_total;
 
     const playerHtml = tracks.length
       ? html`<div class="audio-player">
-          <div class="spread" style="margin-bottom:6px">
+          <div class="spread" style="margin-bottom:6px;gap:6px">
             <div class="panel-title" style="margin:0">Audio gốc của sách</div>
-            <span class="chip ${matched.length ? 'ok' : 'warn'}">${matched.length ? `${matched.length} track khớp bài` : `${audioData.book_tracks_total} track trong sách`}</span>
+            <div class="row" style="gap:6px">
+              <span class="chip ${matched.length ? 'ok' : 'warn'}">${matched.length ? `${tracks.length} track khớp bài` : `${audioData.book_tracks_total} track trong sách`}</span>
+              <button type="button" class="btn ghost sm" data-act="rescan-audio" aria-label="Quét lại audio" title="Quét lại audio">${icon('refresh', '', 14)}</button>
+            </div>
           </div>
           ${!matched.length ? html`<p class="small muted" style="margin-bottom:6px">Chưa khớp riêng số bài — hiển thị toàn bộ track của sách.</p>` : ''}
-          <select id="track-sel" aria-label="Chọn file audio">${tracks.map((t, i) => html`<option value="${i}" ${i === audioIdx ? 'selected' : ''}>${t.name}</option>`)}</select>
-          <audio id="book-audio" controls preload="metadata" src="${tracks[audioIdx].url}"></audio>
-          <div class="audio-times"><span id="aud-cur">00:00</span><span id="aud-ab" class="muted">${loopA != null || loopB != null ? `Lặp A–B: ${loopA != null ? fmtTime(loopA) : '--'} → ${loopB != null ? fmtTime(loopB) : '--'}` : 'Lặp A–B: tắt'}</span><span id="aud-dur">00:00</span></div>
+          ${showAccentFilter ? html`<div class="spread" style="margin-bottom:8px;gap:6px">
+            <span class="small muted">Giọng đọc:</span>
+            <div class="seg" role="group" aria-label="Lọc giọng đọc">${[['all', 'Tất cả'], ['uk', 'UK'], ['us', 'US']].map(([k, lbl]) =>
+              html`<button type="button" data-accent="${k}" aria-pressed="${String(audioAccent === k)}">${lbl}</button>`)}</div>
+          </div>` : ''}
+          <div class="row" style="gap:6px;flex-wrap:nowrap;align-items:center">
+            <button type="button" class="btn sm" id="aud-prev" aria-label="Track trước" title="Track trước" ${audioIdx <= 0 ? 'disabled' : ''}>${icon('arrowLeft', '', 14)}</button>
+            <select id="track-sel" aria-label="Chọn file audio" style="flex:1;min-width:0">${tracks.map((t, i) => html`<option value="${i}" title="${t.name}" ${i === audioIdx ? 'selected' : ''}>${t.label || t.name}</option>`)}</select>
+            <button type="button" class="btn sm" id="aud-next" aria-label="Track tiếp theo" title="Track tiếp theo" ${audioIdx >= tracks.length - 1 ? 'disabled' : ''}>${icon('arrowRight', '', 14)}</button>
+          </div>
+          <audio id="book-audio" controls preload="none" src="${current.url}"></audio>
+          <div class="audio-times"><span id="aud-cur">00:00</span><span id="aud-ab" class="muted">${loopA != null || loopB != null ? `Lặp A–B: ${loopA != null ? fmtTime(loopA) : '--'} → ${loopB != null ? fmtTime(loopB) : '--'}` : 'Lặp A–B: tắt'}</span><span id="aud-pos" class="muted">${audioIdx + 1}/${tracks.length}</span><span id="aud-dur">00:00</span></div>
           <div class="audio-controls">
             <button type="button" class="btn sm primary" id="aud-play">${icon('play', '', 14)}<span>Phát</span></button>
             <button type="button" class="btn sm" data-seek="-5">${icon('rewind', '', 14)}-5s</button>
             <button type="button" class="btn sm" data-seek="5">${icon('forward', '', 14)}+5s</button>
             <div class="seg" role="group" aria-label="Tốc độ phát">${SPEEDS.map((sp) => html`<button type="button" data-speed="${sp}" aria-pressed="${String(sp === 1.0)}">${sp}×</button>`)}</div>
           </div>
-          <div class="ab-row">
-            <span class="small muted">Shadowing:</span>
-            <button type="button" class="btn sm" data-ab="a">Đặt A</button>
-            <button type="button" class="btn sm" data-ab="b">Đặt B</button>
-            <button type="button" class="btn ghost sm" data-ab="clear">Xóa A–B</button>
+          <div class="ab-row spread">
+            <div class="row" style="gap:6px">
+              <span class="small muted">Shadowing:</span>
+              <button type="button" class="btn sm" data-ab="a">Đặt A</button>
+              <button type="button" class="btn sm" data-ab="b">Đặt B</button>
+              <button type="button" class="btn ghost sm" data-ab="clear">Xóa A–B</button>
+            </div>
+            <label class="chip small" style="cursor:pointer"><input type="checkbox" id="aud-auto" ${audioAutoNext ? 'checked' : ''}> Tự chuyển</label>
           </div>
         </div>`
-      : html`<div class="audio-player">
-          <div class="spread" style="margin-bottom:6px">
-            <div class="panel-title btn-inline" style="margin:0">${icon('headphones', '', 14)}<span>Audio gốc của sách</span></div>
-            <span class="chip">Chưa có file local</span>
-          </div>
-          <p class="small muted">Audio chính thức của DK cần tài khoản tại <code>dkefe.com/en/audio/</code>. Tải file MP3/M4A/WAV/OGG vào thư mục dưới đây rồi bấm Quét lại để phát ngay trong app (hỗ trợ tua ±5s, tốc độ &amp; lặp A–B):</p>
-          <p class="small" style="word-break:break-all"><code>${audioData.audio_dir}</code></p>
-          <div class="row">
-            ${d.audio_url ? html`<a class="btn sm primary" href="${d.audio_url}" target="_blank" rel="noopener noreferrer">${icon('external', '', 14)}<span>Mở dkefe.com</span></a>` : ''}
-            <button type="button" class="btn sm" data-act="rescan-audio">${icon('refresh', '', 14)}<span>Quét lại</span></button>
-          </div>
-        </div>`;
+      : hasNoGrammarAudio
+        ? html`<div class="audio-player">
+            <div class="spread" style="margin-bottom:6px">
+              <div class="panel-title btn-inline" style="margin:0">${icon('headphones', '', 14)}<span>Audio gốc của sách</span></div>
+              <span class="chip">Không kèm audio</span>
+            </div>
+            <p class="small muted">Bộ sách DK Grammar không phát hành file audio kèm theo. Bạn có thể bấm biểu tượng loa cạnh từng câu ví dụ trong tab <b>Tóm tắt</b> để nghe bằng Web Speech API.</p>
+          </div>`
+        : html`<div class="audio-player">
+            <div class="spread" style="margin-bottom:6px">
+              <div class="panel-title btn-inline" style="margin:0">${icon('headphones', '', 14)}<span>Audio gốc của sách</span></div>
+              <span class="chip">${audioData.book_tracks_total ? 'Bài này không có audio' : 'Chưa có file local'}</span>
+            </div>
+            ${audioData.book_tracks_total
+              ? html`<p class="small muted">Sách này đã có ${audioData.book_tracks_total} file audio local nhưng mục này là phần giới thiệu hoặc bảng tham khảo không có track riêng.</p>`
+              : html`<p class="small muted">Tải file MP3/M4A/WAV/OGG vào thư mục dưới đây rồi bấm Quét lại để phát ngay trong app (hỗ trợ tua ±5s, tốc độ &amp; lặp A–B):</p>
+                  <p class="small" style="word-break:break-all"><code>${audioData.audio_dir}</code></p>`}
+            <div class="row">
+              ${d.audio_url && !audioData.book_tracks_total ? html`<a class="btn sm primary" href="${d.audio_url}" target="_blank" rel="noopener noreferrer">${icon('external', '', 14)}<span>Mở dkefe.com</span></a>` : ''}
+              <button type="button" class="btn sm" data-act="rescan-audio">${icon('refresh', '', 14)}<span>Quét lại</span></button>
+            </div>
+          </div>`;
 
     mount(audioEl, html`${playerHtml}
       <div class="kp">
@@ -478,8 +626,12 @@ export async function unitView(root, unitId) {
     playerNode = audioEl.querySelector('#book-audio');
     if (playerNode) {
       const playBtn = audioEl.querySelector('#aud-play');
+      const prevBtn = audioEl.querySelector('#aud-prev');
+      const nextBtn = audioEl.querySelector('#aud-next');
+      const selEl = audioEl.querySelector('#track-sel');
       const curEl = audioEl.querySelector('#aud-cur');
       const durEl = audioEl.querySelector('#aud-dur');
+      const posEl = audioEl.querySelector('#aud-pos');
       const abEl = audioEl.querySelector('#aud-ab');
       const syncAb = () => {
         abEl.textContent = loopA != null || loopB != null
@@ -490,12 +642,35 @@ export async function unitView(root, unitId) {
         const paused = playerNode.paused;
         mount(playBtn, html`${icon(paused ? 'play' : 'pause', '', 14)}<span>${paused ? 'Phát' : 'Tạm dừng'}</span>`);
       };
+      const selectTrack = (nextIdx, autoplay = false) => {
+        const idx = Math.max(0, Math.min(tracks.length - 1, nextIdx));
+        const rate = playerNode.playbackRate || 1.0;
+        playerNode.pause();
+        audioIdx = idx;
+        loopA = null;
+        loopB = null;
+        selEl.value = String(idx);
+        prevBtn.disabled = idx <= 0;
+        nextBtn.disabled = idx >= tracks.length - 1;
+        posEl.textContent = `${idx + 1}/${tracks.length}`;
+        durEl.textContent = '00:00';
+        curEl.textContent = '00:00';
+        playerNode.src = tracks[idx].url;
+        playerNode.playbackRate = rate;
+        syncAb();
+        if (autoplay) playerNode.play().catch(() => {});
+      };
       playBtn.addEventListener('click', () => {
         if (playerNode.paused) playerNode.play().catch(() => {});
         else playerNode.pause();
       });
+      prevBtn.addEventListener('click', () => selectTrack(audioIdx - 1, !playerNode.paused));
+      nextBtn.addEventListener('click', () => selectTrack(audioIdx + 1, !playerNode.paused));
       playerNode.addEventListener('play', syncPlay);
       playerNode.addEventListener('pause', syncPlay);
+      playerNode.addEventListener('ended', () => {
+        if (audioAutoNext && audioIdx < tracks.length - 1) selectTrack(audioIdx + 1, true);
+      });
       playerNode.addEventListener('loadedmetadata', () => { durEl.textContent = fmtTime(playerNode.duration); });
       playerNode.addEventListener('timeupdate', () => {
         if (!root.isConnected) { playerNode.pause(); return; }
@@ -504,12 +679,21 @@ export async function unitView(root, unitId) {
           playerNode.currentTime = loopA;
         }
       });
-      audioEl.querySelector('#track-sel').addEventListener('change', (e) => {
-        audioIdx = Number(e.target.value);
-        loopA = null;
-        loopB = null;
-        playerNode.src = tracks[audioIdx].url;
-        syncAb();
+      selEl.addEventListener('change', (e) => selectTrack(Number(e.target.value), false));
+      audioEl.querySelector('#aud-auto').addEventListener('change', (e) => {
+        audioAutoNext = e.target.checked;
+        localStorage.setItem('audio_autonext', audioAutoNext ? '1' : '0');
+      });
+      audioEl.querySelectorAll('[data-accent]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          audioAccent = btn.dataset.accent;
+          localStorage.setItem('audio_accent', audioAccent);
+          audioIdx = 0;
+          loopA = null;
+          loopB = null;
+          playerNode?.pause();
+          renderAudioPanel();
+        });
       });
       audioEl.querySelectorAll('[data-seek]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -543,19 +727,20 @@ export async function unitView(root, unitId) {
   };
   on(audioEl, '[data-act="rescan-audio"]', 'click', async (e, btn) => {
     try {
-      const fresh = await withBusy(btn, 'Đang quét…', () => api.get(`/api/units/${u.id}`));
+      const fresh = await withBusy(btn, 'Đang quét…', () => api.get(`/api/units/${u.id}?rescan=1`));
       audioData = fresh.audio || audioData;
       audioIdx = 0;
       loopA = null;
       loopB = null;
       renderAudioPanel();
-      toast(audioData.book_tracks_total ? `Tìm thấy ${audioData.book_tracks_total} file audio.` : 'Chưa tìm thấy file audio trong thư mục sách.');
+      toast(audioData.book_tracks_total ? `Tìm thấy ${audioData.book_tracks_total.toLocaleString('vi-VN')} file audio.` : 'Chưa tìm thấy file audio trong thư mục sách.');
     } catch (err) { toast(errText(err), 4000); }
   });
 
   const onKey = (e) => {
     if (!root.isConnected) {
       playerNode?.pause();
+      activeStudio?.destroy();
       removeEventListener('keydown', onKey);
       return;
     }

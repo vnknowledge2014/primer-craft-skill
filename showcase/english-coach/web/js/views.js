@@ -1,7 +1,7 @@
 // Views: onboarding, today, roadmap, library/book, review, progress, settings.
 import {
   api, html, mount, on, toast, dot, trackStyle, PHASE_LABEL, STATE_LABEL, errText, withBusy, speak,
-  unitLabel, englishVoices, studyChartSvg,
+  unitLabel, englishVoices, studyChartSvg, skillProfileSvg,
 } from './core.js';
 import { isSoundOn, setSoundOn, isJuiceOn, setJuiceOn, playCue } from './feedback.js';
 import { icon, spotIllustration } from './icons.js';
@@ -21,7 +21,6 @@ const GOAL_DESC = {
   travel: 'Hỏi đường, gọi món, đặt phòng.',
 };
 const FOCUS = { grammar: 'Ngữ pháp', vocab: 'Từ vựng', speaking: 'Nói', writing: 'Viết', listening: 'Nghe' };
-const KIND_ICON = { review: 'repeat', gap: 'wrench', unit: 'book', writing: 'pen' };
 
 // 12-question placement check, A1 -> B2 (offline, pre-authored)
 const PLACEMENT = [
@@ -157,66 +156,29 @@ export async function onboardingView(root) {
   render();
 }
 
-// ----------------------------------------------------------------- today
-export async function todayView(root) {
-  const d = await api.get('/api/today');
-  setDue(d.due);
-  const p = d.profile;
-  const pct = Math.min(100, Math.round((d.minutes_today / (d.daily_minutes || 20)) * 100));
-  const link = (t) => (t.kind === 'review' ? '#/review' : t.kind === 'writing' ? '#/writing' : t.unit_id ? `#/unit/${t.unit_id}` : '#/roadmap');
-  const ins = d.insight;
-  mount(root, html`
-    <div class="page-head spread">
-      <div><h1>Chào ${p.name || 'bạn'}</h1>
-        <p class="muted">${p.level_label} · ${p.goal_label} · mục tiêu ${d.daily_minutes} phút/ngày</p></div>
-      <div class="row"><div class="goal-ring" style="--p:${pct}" role="img" aria-label="Đã học ${d.minutes_today} trên ${d.daily_minutes} phút hôm nay">
-        <div>${d.minutes_today}<br><span class="small muted">/${d.daily_minutes}′</span></div></div></div>
-    </div>
-    <div class="two-col">
-      <section class="card">
-        <div class="panel-title">Kế hoạch hôm nay</div>
-        ${d.tasks.length ? html`<div class="list">${d.tasks.map((t) => html`
-          <a class="item" href="${link(t)}">
-            <span class="muted">${icon(KIND_ICON[t.kind] || 'book', '', 19)}</span>
-            <div class="grow"><div class="title">${t.title}${t.unit ? html` · ${unitLabel(t.unit)}` : ''}</div>
-              <div class="muted small">${t.unit ? `${t.unit.book_title} · ` : ''}${t.detail || ''}</div></div>
-            <span class="chip">${t.minutes}′</span></a>`)}</div>`
-          : html`<p class="muted">Không có việc gì đến hạn. Hãy mở <a href="#/roadmap">lộ trình</a> để học bài mới.</p>`}
-      </section>
-      <aside class="stack">
-        <section class="card">
-          <div class="panel-title">Coach nhận xét</div>
-          ${ins ? html`<p>${ins.summary}</p>
-            ${(ins.focus || []).map((f) => html`<div class="kp"><b>${f.area}</b>
-              <div class="small muted">${f.evidence}</div><div class="small">${f.action}</div>
-              ${(f.units || []).filter(Boolean).map((u) => html`<a class="small btn-inline" href="#/unit/${u.id}">${icon('book', '', 13)} ${u.book_title}: ${u.title}</a><br>`)}</div>`)}
-            ${ins.week_plan?.length ? html`<details><summary class="small">Kế hoạch tuần</summary><ul class="small">${ins.week_plan.map((x) => html`<li>${x}</li>`)}</ul></details>` : ''}`
-          : html`<p class="muted small">Sau vài bài luyện tập, Coach sẽ phân tích điểm mạnh, điểm yếu và gợi ý bài cần vá.</p>`}
-          <button class="btn sm" data-act="insight">${icon('search', '', 14)} ${ins ? 'Phân tích lại' : 'Phân tích tiến độ bằng AI'}</button>
-        </section>
-        ${d.weak.length ? html`<section class="card"><div class="panel-title">Lỗ hổng cần vá</div>
-          ${d.weak.map((w) => html`<div class="spread small" style="padding:4px 0"><span class="btn-inline">${icon('wrench', '', 14)} <b>${w.skill}</b> · sai ${w.misses} lần</span>
-            ${w.unit ? html`<a href="#/unit/${w.unit.id}">${w.unit.title}</a>` : ''}</div>`)}</section>` : ''}
-      </aside>
-    </div>`);
-  on(root, '[data-act="insight"]', 'click', async (e, b) => {
-    try {
-      await withBusy(b, 'Coach đang phân tích…', () => api.post('/api/ai/insight'));
-      todayView(root);
-    } catch (err) { toast(errText(err), 4000); }
-  });
-}
-
 // --------------------------------------------------------------- roadmap
 export async function roadmapView(root) {
   const d = await api.get('/api/roadmap');
   const p = d.profile;
+  const diag = d.diagnostic;
   const firstOpen = d.steps.findIndex((s) => s.state !== 'proficient' && s.state !== 'mastered');
   mount(root, html`
     <div class="page-head spread"><div><h1>Lộ trình của bạn</h1>
       <p class="muted">${p.level_label} · ${p.goal_label} · tập trung: ${(p.focus || []).map((f) => FOCUS[f]).join(', ') || '—'}</p></div>
-      <a class="btn" href="#/settings">Đổi mục tiêu</a></div>
-    <p class="muted small">Lộ trình đi theo giáo trình chính, chèn bài ngữ pháp liên quan và bài bổ trợ cho mục tiêu của bạn.
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <a class="btn primary" href="#/diagnostic">${icon('sparkles', '', 15)}<span>Phỏng vấn AI &amp; Test trình độ</span></a>
+        <a class="btn" href="#/settings">Đổi mục tiêu</a>
+      </div></div>
+    ${diag ? html`<section class="card skill-summary" style="margin-bottom:14px">
+      <div class="spread" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <div class="panel-title" style="margin:0">Hồ sơ năng lực gần nhất</div>
+        <div class="row" style="gap:6px"><span class="chip ok">CEFR ${String(diag.recommended_level || '').toUpperCase()}</span><span class="small muted">${diag.created_at || ''}</span></div>
+      </div>
+      ${skillProfileSvg(diag.skills || [])}
+      <p class="small" style="margin:8px 0 6px">${diag.coach_summary || ''}</p>
+      ${(diag.weak_skills || []).length ? html`<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small muted">Đang ưu tiên vá:</span>${diag.weak_skills.map((w) => html`<span class="chip warn">${w}</span>`)}</div>` : ''}
+    </section>` : ''}
+    <p class="muted small">Lộ trình đi theo giáo trình chính, chèn bài vá lỗ hổng từ bài chẩn đoán, chủ đề mục tiêu và bài ngữ pháp liên quan.
       Bài được tính là xong khi đạt <b>Thành thạo</b> (làm đúng ≥ 80% mà không cần gợi ý).</p>
     <section class="card"><div class="list">${d.steps.map((s, i) => html`
       <a class="item" href="#/unit/${s.unit.id}" style="${trackStyle(s.unit.track)}">
@@ -246,7 +208,8 @@ export async function libraryView(root, arg, params) {
         return html`<a class="card track" href="#/book/${b.id}" style="${trackStyle(b.track)};color:inherit;text-decoration:none">
           <div class="spread"><span class="chip track">${b.cefr}</span>
             <span class="row" style="gap:6px"><span class="track-dots" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => html`<i class="${i < lit ? 'on' : ''}"></i>`)}</span><span class="muted small num">${b.done}/${b.units}</span></span></div>
-          <h3 style="margin-top:10px">${b.title}</h3><p class="muted small">${b.title_vi} · ${b.page_count} trang</p>
+          <h3 style="margin-top:10px">${b.title}</h3>
+          <p class="muted small">${b.title_vi} · ${b.page_count} trang${b.audio_count > 0 ? html` · <span class="btn-inline" style="vertical-align:middle">${icon('headphones', '', 13)} ${b.audio_count.toLocaleString('vi-VN')} audio</span>` : ''}</p>
           <div class="bar"><i style="width:${pct}%"></i></div></a>`;
       })}</div>`)}</div>`);
   const q = root.querySelector('#q');
@@ -438,7 +401,12 @@ export async function settingsView(root) {
         <label class="field"><span>Sở thích</span><input type="text" name="interests" maxlength="200" value="${p.interests || ''}"></label>
         <label class="field"><span>Ngôn ngữ giải thích</span><select name="explain_lang">
           ${[['vi', 'Tiếng Việt'], ['mix', 'Song ngữ'], ['en', 'English']].map(([k, v]) => html`<option value="${k}" ${p.explain_lang === k ? 'selected' : ''}>${v}</option>`)}</select></label>
-        <button class="btn primary">Lưu hồ sơ</button></form>
+        <label class="field"><span>Giọng audio ưu tiên</span><select name="preferred_accent">
+          ${[['all', 'Tất cả (UK & US)'], ['uk', 'Anh-Anh (UK)'], ['us', 'Anh-Mỹ (US)']].map(([k, v]) => html`<option value="${k}" ${(p.preferred_accent || 'all') === k ? 'selected' : ''}>${v}</option>`)}</select></label>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn primary">Lưu hồ sơ</button>
+          <a class="btn" href="#/diagnostic">${icon('sparkles', '', 15)}<span>Phỏng vấn AI &amp; Test lại trình độ</span></a>
+        </div></form>
       <div class="stack">
         <form class="card" id="ai"><div class="panel-title">AI (Ollama hoặc OpenAI-compatible)</div>
           ${models.ok ? html`<div class="notice ok small">Đã kết nối ${cfg.base_url} · ${models.models.length} model.</div>`
@@ -474,7 +442,8 @@ export async function settingsView(root) {
           <p class="small"><b>Thư mục sách PDF:</b> <code>${boot.books_dir}</code><br>
             <span class="chip ${boot.books_found === boot.books_total ? 'ok' : 'bad'}" style="margin-top:4px">${boot.books_found}/${boot.books_total} PDF sẵn sàng</span></p>
           <p class="small"><b>Thư mục Audio gốc:</b> <code>${boot.audio_dir}</code><br>
-            <span class="chip ${boot.audio_files_found > 0 ? 'ok' : 'warn'}" style="margin-top:4px">${boot.audio_files_found} file audio local</span></p>
+            <span class="chip ${boot.audio_files_found > 0 ? 'ok' : 'warn'}" style="margin-top:4px">${boot.audio_files_found.toLocaleString('vi-VN')} file audio (${boot.audio_books_ready || 0}/18 cuốn)</span>
+            <button type="button" class="btn sm" data-act="rescan-all-audio" style="margin-left:6px">${icon('refresh', '', 13)} Quét lại audio</button></p>
           <p class="small muted">Tiến độ, thẻ, bài viết và lịch sử chat nằm trong <code>data/learner.db</code> trên máy này. Không gửi đi đâu ngoài model AI bạn chọn.</p>
           <div class="row"><a class="btn" href="/api/export" download>${icon('download', '', 15)} Sao lưu (.db)</a>
             <label class="btn">${icon('upload', '', 15)} Khôi phục<input type="file" id="import" accept=".db" class="sr-only"></label></div></section>
@@ -486,6 +455,7 @@ export async function settingsView(root) {
     body.focus = f.getAll('focus');
     body.daily_minutes = Number(body.daily_minutes);
     await api.put('/api/profile', body);
+    if (body.preferred_accent) localStorage.setItem('audio_accent', body.preferred_accent);
     await refreshBoot();
     toast('Đã lưu hồ sơ. Lộ trình đã cập nhật.');
   });
@@ -514,6 +484,14 @@ export async function settingsView(root) {
   root.querySelector('#voice').addEventListener('change', (e) => localStorage.setItem('voice', e.target.value));
   root.querySelector('#rate').addEventListener('change', (e) => localStorage.setItem('rate', e.target.value));
   on(root, '[data-act="say"]', 'click', () => speak('Hello! Nice to meet you. My name is Coach.'));
+  on(root, '[data-act="rescan-all-audio"]', 'click', async (e, b) => {
+    try {
+      const st = await withBusy(b, 'Đang quét…', () => api.post('/api/audio/rescan'));
+      await refreshBoot();
+      toast(`Đã quét lại: ${st.audio_files_found.toLocaleString('vi-VN')} file audio (${st.audio_books_ready}/18 cuốn).`);
+      settingsView(root);
+    } catch (err) { toast(errText(err), 4000); }
+  });
   on(root, '[data-theme]', 'click', (e, b) => {
     localStorage.setItem('theme', b.dataset.theme);
     applyTheme(b.dataset.theme);

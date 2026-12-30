@@ -9,6 +9,8 @@ back to cached content or returns 503 with a friendly message.
 """
 from __future__ import annotations
 
+import base64
+import gzip
 import json
 import mimetypes
 import os
@@ -26,7 +28,7 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent
 sys.path.insert(0, str(APP))
 
-from coach import ai, offline  # noqa: E402
+from coach import ai, diagnostic, interactive, offline  # noqa: E402
 from coach.learner import GOALS, LEVELS, LearnerStore, build_roadmap, plan_today, rank, skill_to_query, today  # noqa: E402
 from coach.library import Library, resolve_books_dir  # noqa: E402
 
@@ -88,7 +90,7 @@ def profile_for_ai() -> dict:
     return p
 
 
-def ai_json(messages: list[dict], schema: dict, model: str, cleaner, max_tokens: int = 3000):
+def ai_json(messages: list[dict], schema: dict | str | None, model: str, cleaner, max_tokens: int = 3000):
     client = ai_client()
     last: Exception | None = None
     for _ in range(2):
@@ -120,11 +122,49 @@ def gap_units(skill: str, limit: int = 1) -> list[dict]:
     return [lib.unit_brief(uid) for uid in ids]
 
 
+def diagnostic_priority_units(diag: dict | None) -> list[dict]:
+    if not diag:
+        return []
+    out: list[dict] = []
+    seen: set[str] = set()
+    for sk in (diag.get("weak_skills") or [])[:4]:
+        for g in gap_units(str(sk), limit=1):
+            if g and g["id"] not in seen:
+                seen.add(g["id"])
+                out.append({
+                    "unit_id": g["id"],
+                    "phase": "gap",
+                    "reason": f"Vá lỗ hổng từ bài test: {sk}",
+                })
+    topic_books = ["biz1p", "biz2", "vocab", "phrasal", "idioms", "l2", "l3"]
+    for topic in (diag.get("target_topics") or [])[:3]:
+        q = str(topic or "").strip()
+        if not q:
+            continue
+        for uid in lib.best_units(q, topic_books, limit=1):
+            if uid not in seen:
+                seen.add(uid)
+                out.append({
+                    "unit_id": uid,
+                    "phase": "topic",
+                    "reason": f"Khớp chủ đề mục tiêu: {q}",
+                })
+    return out
+
+
 def roadmap_steps(limit: int = 40) -> list[dict]:
     profile = store.profile()
     if not profile.get("level"):
         return []
-    return build_roadmap(profile, lib.units_by_book(), store.mastery_map(), lib.grammar_links(), limit=limit)
+    prio = diagnostic_priority_units(store.diagnostic())
+    return build_roadmap(
+        profile,
+        lib.units_by_book(),
+        store.mastery_map(),
+        lib.grammar_links(),
+        limit=limit,
+        priority_units=prio,
+    )
 
 
 # ------------------------------------------------------------------ routes
@@ -146,17 +186,26 @@ def r_health(h, m, body):
 @route("GET", r"/api/bootstrap")
 def r_bootstrap(h, m, body):
     mastery = store.mastery_map()
+    audio_st = lib.audio_status()
     books = []
     for b in lib.books.values():
         units = lib.units_by_book().get(b["id"], [])
         done = sum(1 for u in units if rank(mastery.get(u["id"])) >= rank("proficient"))
         books.append({k: b[k] for k in ("id", "title", "title_vi", "track", "cefr", "kind", "page_count")} |
-                     {"units": len(units), "done": done, "track_label": TRACK_LABEL.get(b["track"], b["track"])})
+                     {"units": len(units), "done": done, "track_label": TRACK_LABEL.get(b["track"], b["track"]),
+                      "audio_count": audio_st["audio_by_book"].get(b["id"], 0)})
     profile = store.profile()
+    diag = store.diagnostic()
     return {"profile": profile, "onboarded": bool(profile.get("level")), "ai": masked_ai(), "books": books,
             "levels": {k: v["label"] for k, v in LEVELS.items()}, "goals": GOALS,
             "due": store.count_due(), "minutes_today": store.minutes_today(),
-            **lib.books_status(), **lib.audio_status()}
+            "has_diagnostic": bool(diag),
+            "diagnostic_cefr": (diag or {}).get("recommended_level", ""),
+            "diagnostic_date": (diag or {}).get("created_at", ""),
+            **lib.books_status(),
+            "audio_dir": audio_st["audio_dir"],
+            "audio_files_found": audio_st["audio_files_found"],
+            "audio_books_ready": audio_st["audio_books_ready"]}
 
 
 @route("GET", r"/api/books/(?P<bid>[\w-]+)")
@@ -191,13 +240,102 @@ def r_unit(h, m, body):
         grammar = [lib.unit_brief(uid) for uid in lib.match_titles(u["new_language"], ["gram"], limit=2)]
     lang = store.profile().get("explain_lang", "vi")
     brief = store.cache_get(f"lesson:{u['id']}:{lang}")
+    icached = store.cache_get(f"interactive:{u['id']}:{lang}")
+    if icached and isinstance(icached.get("content"), dict):
+        interactive_content = interactive.attach_audio_to_lesson(dict(icached["content"]), lib.map_section_audio(u))
+        interactive_model = icached["model"]
+    else:
+        interactive_content = None
+        interactive_model = None
     mastery = store.mastery_map()
+    rescan = (h.query.get("rescan") or [""])[0] == "1"
     return {"unit": u, "book": book, "state": mastery.get(u["id"], "not_started"), "pair": pair,
             "answers": answers, "grammar": grammar, "prev": prev_id, "next": next_id,
             "brief": brief["content"] if brief else None, "brief_model": brief["model"] if brief else None,
+            "interactive": interactive_content, "interactive_model": interactive_model,
+            "exercise_state": store.get(f"ex_state:{u['id']}", {}) or {},
             "quiz_cached": len(store.cache_like(f"quiz:{u['id']}:")),
-            "audio_url": "https://www.dkefe.com/en/audio/" if book["track"] != "guide" else None,
-            "audio": lib.unit_audio_tracks(u)}
+            "audio_url": "https://www.dkefe.com/en/audio/" if book["track"] not in ("guide", "grammar") else None,
+            "audio": lib.unit_audio_tracks(u, rescan=rescan)}
+
+
+@route("POST", r"/api/units/(?P<uid>[\w-]+)/compile")
+def r_unit_compile(h, m, body):
+    u = unit_or_404(m["uid"])
+    profile = profile_for_ai()
+    lang = profile.get("explain_lang", "vi")
+    key = f"interactive:{u['id']}:{lang}"
+    audio_map = lib.map_section_audio(u)
+    cached = store.cache_get(key)
+    if cached and not body.get("refresh") and isinstance(cached.get("content"), dict):
+        lesson = interactive.attach_audio_to_lesson(dict(cached["content"]), audio_map)
+        return {"interactive": lesson, "model": cached["model"], "cached": True, "offline": False}
+
+    ocr = lib.unit_text(u, 6000)
+    pair = lib.pair_unit(u)
+    ans = lib.answer_text(u, 4000, pair_unit=pair)
+    if body.get("offline"):
+        lesson = interactive.offline_compile_unit(u, ocr, ans, audio_map, profile)
+        return {"interactive": lesson, "model": "offline-book", "cached": False, "offline": True, "offline_fallback": True}
+
+    page_end = min(int(u["end_page"]), int(u["start_page"]) + 3)
+    imgs_b64: list[str] = []
+    for pno in range(int(u["start_page"]), page_end + 1):
+        try:
+            imgs_b64.append(base64.b64encode(lib.page_image(u["book_id"], pno, 720)).decode("ascii"))
+        except (KeyError, FileNotFoundError):
+            break
+
+    model = ai_settings()["model_content"]
+    msgs = interactive.compile_messages(u, imgs_b64, ocr, ans, sorted(audio_map["by_section"]), profile)
+    try:
+        lesson, stats = ai_json(
+            msgs,
+            "json",
+            model,
+            lambda d: interactive.clean_interactive_lesson(d, u, audio_map),
+            max_tokens=4096,
+        )
+    except ai.AIUnavailable:
+        if cached and isinstance(cached.get("content"), dict):
+            lesson = interactive.attach_audio_to_lesson(dict(cached["content"]), audio_map)
+            return {"interactive": lesson, "model": cached["model"], "cached": True, "offline": True}
+        lesson = interactive.offline_compile_unit(u, ocr, ans, audio_map, profile)
+        return {"interactive": lesson, "model": "offline-book", "cached": False, "offline": True, "offline_fallback": True}
+
+    store.cache_put(key, "interactive", u["id"], model, lesson)
+    return {"interactive": lesson, "model": model, "cached": False, "offline": False, "stats": stats}
+
+
+@route("POST", r"/api/units/(?P<uid>[\w-]+)/exercise-progress")
+def r_unit_ex_progress(h, m, body):
+    u = unit_or_404(m["uid"])
+    section = str(body.get("section") or "").strip()[:40]
+    state_map = store.get(f"ex_state:{u['id']}", {}) or {}
+    if not isinstance(state_map, dict):
+        state_map = {}
+    if section:
+        state_map[section] = {
+            "answers": body.get("answers") if isinstance(body.get("answers"), (dict, list)) else {},
+            "correct": int(body.get("correct") or 0),
+            "total": int(body.get("total") or 0),
+            "score": int(body.get("score") or 0),
+            "checked": bool(body.get("checked", True)),
+            "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        store.put(f"ex_state:{u['id']}", state_map)
+
+    items = [i for i in (body.get("items") or []) if isinstance(i, dict)][:20]
+    attempt = None
+    if items:
+        attempt = store.record_attempt(u["id"], "quiz", items, int(body.get("seconds") or 0))
+    return {"exercise_state": state_map, "attempt": attempt, "due": store.count_due()}
+
+
+@route("POST", r"/api/audio/rescan")
+def r_audio_rescan(h, m, body):
+    lib.refresh_audio_index()
+    return lib.audio_status()
 
 
 @route("POST", r"/api/units/(?P<uid>[\w-]+)/open")
@@ -235,11 +373,240 @@ def r_profile_put(h, m, body):
         p["focus"] = [f for f in body["focus"] if f in FOCUS]
     if "explain_lang" in body:
         p["explain_lang"] = body["explain_lang"] if body["explain_lang"] in ("vi", "en", "mix") else "vi"
+    if "preferred_accent" in body:
+        p["preferred_accent"] = body["preferred_accent"] if body["preferred_accent"] in ("all", "uk", "us") else "all"
     for key, n in (("name", 40), ("interests", 200), ("job", 100)):
         if key in body:
             p[key] = str(body[key] or "")[:n]
     store.put("profile", p)
     return store.profile()
+
+
+@route("GET", r"/api/diagnostic")
+def r_diagnostic_get(h, m, body):
+    return {"diagnostic": store.diagnostic()}
+
+
+@route("POST", r"/api/diagnostic/interview")
+def r_diagnostic_interview(h, m, body):
+    history = [
+        {"role": str(x.get("role")), "content": str(x.get("content") or "")[:500]}
+        for x in (body.get("history") or [])
+        if isinstance(x, dict) and x.get("role") in ("user", "assistant")
+    ][-12:]
+    user_turns = sum(1 for x in history if x["role"] == "user")
+    name = str(body.get("name") or store.profile().get("name") or "")[:40]
+    lang_pref = body.get("explain_lang") if body.get("explain_lang") in ("vi", "en", "mix") else (
+        store.profile().get("explain_lang") or "vi"
+    )
+    if body.get("offline"):
+        return diagnostic.offline_interview_step(history, lang_pref)
+    model = ai_settings()["model_chat"]
+    try:
+        turn, stats = ai_json(
+            ai.interview_messages(history, name, lang_pref),
+            ai.INTERVIEW_SCHEMA,
+            model,
+            lambda d: ai.clean_interview_turn(d, user_turns),
+            max_tokens=900,
+        )
+        turn["mode"] = "ai"
+        turn["model"] = model
+        turn["stats"] = stats
+        return turn
+    except ai.AIUnavailable:
+        fb = diagnostic.offline_interview_step(history, lang_pref)
+        fb["model"] = "offline-grill-me"
+        return fb
+
+
+@route("GET", r"/api/diagnostic/placement")
+def r_diagnostic_placement(h, m, body):
+    goal = (h.query.get("goal") or [store.profile().get("goal") or "general"])[0]
+    job = (h.query.get("job") or [store.profile().get("job") or ""])[0]
+    prompts = diagnostic.contextual_prompts({"goal": goal, "job": job})
+    listening = []
+    for item in diagnostic.LISTENING_BANK:
+        audio_url = None
+        try:
+            lib.resolve_audio_file(item["book_id"], item["rel"])
+            audio_url = f"/api/audio/{item['book_id']}/{urllib.parse.quote(item['rel'], safe='/')}"
+        except FileNotFoundError:
+            audio_url = None
+        listening.append({
+            "id": item["id"],
+            "cefr": item["cefr"],
+            "skill": item["skill"],
+            "prompt": item["prompt"],
+            "options": list(item["options"]),
+            "audio_url": audio_url,
+            "tts_text": item["tts_text"],
+        })
+    return {
+        "cat_total": 8,
+        "first_cat": diagnostic.next_cat_item([], max_items=8),
+        "listening": listening,
+        "writing_prompt": prompts["writing_prompt"],
+        "speaking_prompt": prompts["speaking_prompt"],
+    }
+
+
+@route("POST", r"/api/diagnostic/placement/step")
+def r_diagnostic_placement_step(h, m, body):
+    item_id = str(body.get("item_id") or "")
+    chosen_idx = int(body.get("chosen_idx", -1))
+    answered = [x for x in (body.get("answered") or []) if isinstance(x, dict)][:12]
+    max_items = max(4, min(12, int(body.get("max_items") or 8)))
+    try:
+        graded = diagnostic.grade_cat_answer(item_id, chosen_idx)
+    except KeyError as e:
+        raise HTTPError(404, str(e)) from None
+    updated = [x for x in answered if str(x.get("id") or "") != item_id] + [graded]
+    nxt = diagnostic.next_cat_item(updated, max_items=max_items)
+    return {
+        "graded": graded,
+        "answered": updated,
+        "next_item": nxt,
+        "done": nxt is None,
+        "answered_count": len(updated),
+        "total_cat": max_items,
+    }
+
+
+@route("POST", r"/api/diagnostic/evaluate")
+def r_diagnostic_evaluate(h, m, body):
+    raw_ext = body.get("extracted") if isinstance(body.get("extracted"), dict) else {}
+    existing_profile = store.get("profile", {}) or {}
+    goal = raw_ext.get("goal") if raw_ext.get("goal") in GOALS else (existing_profile.get("goal") or "general")
+    valid_focus = FOCUS
+    focus = [str(f) for f in (raw_ext.get("focus") or []) if str(f) in valid_focus][:4] or list(existing_profile.get("focus") or ["grammar", "speaking"])
+    accent = raw_ext.get("preferred_accent") if raw_ext.get("preferred_accent") in ("all", "uk", "us") else (
+        existing_profile.get("preferred_accent") or "all"
+    )
+    try:
+        daily_minutes = max(5, min(180, int(raw_ext.get("daily_minutes") or existing_profile.get("daily_minutes") or 20)))
+    except (TypeError, ValueError):
+        daily_minutes = 20
+    extracted = {
+        "goal": goal,
+        "focus": focus,
+        "job": str(raw_ext.get("job") or existing_profile.get("job") or "")[:100],
+        "interests": str(raw_ext.get("interests") or existing_profile.get("interests") or "")[:200],
+        "preferred_accent": accent,
+        "daily_minutes": daily_minutes,
+        "pain_points": [str(x)[:160] for x in (raw_ext.get("pain_points") or []) if str(x).strip()][:4],
+        "target_topics": [str(x)[:60] for x in (raw_ext.get("target_topics") or []) if str(x).strip()][:4],
+        "self_level": "junior" if str(raw_ext.get("self_level") or "").lower() == "junior" else "",
+    }
+
+    # Grade CAT & listening strictly server-side
+    cat_graded: list[dict] = []
+    seen_cat: set[str] = set()
+    for a in (body.get("cat_answers") or [])[:12]:
+        if not isinstance(a, dict):
+            continue
+        iid = str(a.get("id") or "")
+        if not iid or iid in seen_cat:
+            continue
+        seen_cat.add(iid)
+        try:
+            cat_graded.append(diagnostic.grade_cat_answer(iid, int(a.get("chosen_idx", -1))))
+        except KeyError:
+            continue
+    listening_graded = diagnostic.grade_listening_answers(body.get("listening_answers") or [])
+
+    writing_text = str(body.get("writing_text") or "").strip()[:2000]
+    writing_task = str(body.get("writing_task") or "diagnostic writing")[:300]
+    writing_fb = None
+    ai_mode = "offline"
+    model_used = "offline-diagnostic"
+    if len(writing_text) >= 3:
+        if body.get("offline"):
+            writing_fb = offline.offline_writing_check(writing_text, writing_task)
+        else:
+            def clean_w(d):
+                if not isinstance(d, dict) or "corrected" not in d:
+                    raise ValueError("missing corrected")
+                d["errors"] = [e for e in (d.get("errors") or []) if isinstance(e, dict) and e.get("original")]
+                return d
+            try:
+                writing_fb, _ = ai_json(
+                    ai.writing_messages(writing_text, writing_task, {**existing_profile, **extracted}),
+                    ai.WRITING_SCHEMA,
+                    ai_settings()["model_content"],
+                    clean_w,
+                    max_tokens=1600,
+                )
+                ai_mode = "ai"
+                model_used = ai_settings()["model_content"]
+            except ai.AIUnavailable:
+                writing_fb = offline.offline_writing_check(writing_text, writing_task)
+
+    speaking_text = str(body.get("speaking_text") or "").strip()[:1000]
+    report = diagnostic.evaluate_diagnostic(extracted, cat_graded, listening_graded, writing_fb, speaking_text)
+    report["created_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    report["mode"] = ai_mode
+    report["model"] = model_used
+
+    if not body.get("offline"):
+        try:
+            summary_in = (
+                f"Recommended level: {report['recommended_level']}. "
+                f"Skills: {json.dumps(report['skills'], ensure_ascii=False)}. "
+                f"Weak skills: {report['weak_skills']}. "
+                f"Topics: {report['target_topics']}. "
+                f"Goal: {goal}, daily minutes: {daily_minutes}."
+            )
+            ai_sum, _ = ai_json(
+                ai.diagnostic_summary_messages(summary_in, {**existing_profile, **extracted}),
+                ai.DIAGNOSTIC_SUMMARY_SCHEMA,
+                ai_settings()["model_chat"],
+                ai.clean_diagnostic_summary,
+                max_tokens=450,
+            )
+            report["coach_summary"] = ai_sum["coach_summary"]
+            if ai_sum.get("focus_note"):
+                report["focus_note"] = ai_sum["focus_note"]
+            report["mode"] = "ai"
+            report["model"] = ai_settings()["model_chat"]
+        except ai.AIUnavailable:
+            pass
+
+    # Persist updated profile + diagnostic
+    new_profile = dict(existing_profile)
+    name = str(body.get("name") or "").strip()[:40]
+    if name:
+        new_profile["name"] = name
+    lang_pref = body.get("explain_lang")
+    if lang_pref in ("vi", "en", "mix"):
+        new_profile["explain_lang"] = lang_pref
+    override_level = str(body.get("level_override") or "").strip()
+    new_profile.update({
+        "level": override_level if override_level in LEVELS else report["recommended_level"],
+        "goal": goal,
+        "focus": focus,
+        "job": extracted["job"],
+        "interests": extracted["interests"],
+        "preferred_accent": accent,
+        "daily_minutes": daily_minutes,
+    })
+    store.put("profile", new_profile)
+    store.put("diagnostic", report)
+
+    preview_raw = build_roadmap(
+        store.profile(),
+        lib.units_by_book(),
+        store.mastery_map(),
+        lib.grammar_links(),
+        limit=8,
+        priority_units=diagnostic_priority_units(report),
+    )
+    preview = []
+    for s in preview_raw:
+        b = lib.unit_brief(s["unit_id"])
+        if b:
+            preview.append(s | {"unit": b})
+    return {"diagnostic": report, "profile": store.profile(), "roadmap_preview": preview}
 
 
 @route("GET", r"/api/roadmap")
@@ -252,7 +619,7 @@ def r_roadmap(h, m, body):
             steps.append(s | {"unit": b, "state": mastery.get(s["unit_id"], "not_started")})
     done = [lib.unit_brief(uid) | {"state": st} for uid, st in mastery.items()
             if rank(st) >= rank("proficient") and lib.unit_brief(uid)]
-    return {"profile": store.profile(), "steps": steps, "done": done[-30:]}
+    return {"profile": store.profile(), "steps": steps, "done": done[-30:], "diagnostic": store.diagnostic()}
 
 
 @route("GET", r"/api/today")
@@ -737,6 +1104,216 @@ def r_audio(h, m, body):
     return None
 
 
+# ----------------------------------------------------------------- static optimization & ARD
+_REGEX_PREV_KEYWORDS = {
+    "return", "throw", "case", "delete", "void", "typeof", "yield", "await",
+    "in", "instanceof", "new", "of", "else", "do",
+}
+_STRICT_404_EXTS = {
+    ".json", ".js", ".mjs", ".css", ".svg", ".png", ".jpg", ".jpeg",
+    ".ico", ".txt", ".map", ".xml", ".woff2",
+}
+_STATIC_LONG_CACHE = {"favicon.svg", "llms.txt", "robots.txt"}
+_STATIC_CACHE: dict[tuple, tuple[bytes, str]] = {}
+
+
+def _minify_css(src: str) -> str:
+    out: list[str] = []
+    i, n = 0, len(src)
+    while i < n:
+        ch = src[i]
+        if ch in ("'", '"'):
+            quote = ch
+            out.append(ch)
+            i += 1
+            while i < n:
+                c = src[i]
+                out.append(c)
+                if c == "\\" and i + 1 < n:
+                    out.append(src[i + 1])
+                    i += 2
+                    continue
+                i += 1
+                if c == quote:
+                    break
+            continue
+        if ch == "/" and i + 1 < n and src[i + 1] == "*":
+            end = src.find("*/", i + 2)
+            i = n if end < 0 else end + 2
+            continue
+        if ch.isspace():
+            while i < n and src[i].isspace():
+                i += 1
+            if out and out[-1] not in "{};,>:(":
+                if i < n and src[i] not in "{};,>):":
+                    out.append(" ")
+            continue
+        if ch in "{};,>" and out and out[-1] == " ":
+            out.pop()
+        if ch == "}" and out and out[-1] == ";":
+            out.pop()
+        out.append(ch)
+        i += 1
+    return "".join(out).strip()
+
+
+def _can_start_regex(out: list[str]) -> bool:
+    j = len(out) - 1
+    while j >= 0 and out[j] in (" ", "\t", "\n", "\r"):
+        j -= 1
+    if j < 0:
+        return True
+    ch = out[j]
+    if ch in "([{,;:!?=+-*%^~<>&|":
+        return True
+    if ch.isalnum() or ch in ("_", "$"):
+        k = j
+        while k >= 0 and (out[k].isalnum() or out[k] in ("_", "$")):
+            k -= 1
+        word = "".join(out[k + 1 : j + 1])
+        return word in _REGEX_PREV_KEYWORDS
+    return False
+
+
+def _minify_js(src: str) -> str:
+    """Token-aware JS stripper preserving strings, template literals, regexes, and newlines (ASI-safe)."""
+    out: list[str] = []
+    i, n = 0, len(src)
+    # Stack tracks template literal brace nesting (depth > 0 when inside ${...})
+    tpl_stack: list[int] = []
+
+    def read_template_chunk(start: int) -> int:
+        idx = start
+        while idx < n:
+            c = src[idx]
+            out.append(c)
+            if c == "\\" and idx + 1 < n:
+                out.append(src[idx + 1])
+                idx += 2
+                continue
+            if c == "`":
+                return idx + 1
+            if c == "$" and idx + 1 < n and src[idx + 1] == "{":
+                out.append("{")
+                tpl_stack.append(1)
+                return idx + 2
+            idx += 1
+        return idx
+
+    while i < n:
+        ch = src[i]
+        if ch in ("'", '"'):
+            quote = ch
+            out.append(ch)
+            i += 1
+            while i < n:
+                c = src[i]
+                out.append(c)
+                if c == "\\" and i + 1 < n:
+                    out.append(src[i + 1])
+                    i += 2
+                    continue
+                i += 1
+                if c == quote:
+                    break
+            continue
+        if ch == "`":
+            out.append("`")
+            i = read_template_chunk(i + 1)
+            continue
+        if tpl_stack:
+            if ch == "{":
+                tpl_stack[-1] += 1
+                out.append(ch)
+                i += 1
+                continue
+            if ch == "}":
+                tpl_stack[-1] -= 1
+                out.append(ch)
+                i += 1
+                if tpl_stack[-1] == 0:
+                    tpl_stack.pop()
+                    i = read_template_chunk(i)
+                continue
+        if ch == "/" and i + 1 < n:
+            nxt = src[i + 1]
+            if nxt == "/":
+                end = src.find("\n", i + 2)
+                i = n if end < 0 else end
+                continue
+            if nxt == "*":
+                end = src.find("*/", i + 2)
+                i = n if end < 0 else end + 2
+                out.append(" ")
+                continue
+            if _can_start_regex(out):
+                out.append("/")
+                i += 1
+                in_cls = False
+                while i < n:
+                    c = src[i]
+                    out.append(c)
+                    if c == "\\" and i + 1 < n:
+                        out.append(src[i + 1])
+                        i += 2
+                        continue
+                    if c == "[":
+                        in_cls = True
+                    elif c == "]":
+                        in_cls = False
+                    elif c == "/" and not in_cls:
+                        i += 1
+                        while i < n and src[i].isalpha():
+                            out.append(src[i])
+                            i += 1
+                        break
+                    elif c == "\n":
+                        i += 1
+                        break
+                    i += 1
+                continue
+        out.append(ch)
+        i += 1
+
+    lines = []
+    for line in "".join(out).splitlines():
+        s = line.strip()
+        if s:
+            lines.append(s)
+    return "\n".join(lines)
+
+
+def _ard_manifest_bytes(host: str) -> bytes:
+    payload = {
+        "specVersion": "0.9",
+        "entries": [
+            {
+                "identifier": "urn:air:english-coach:local:app",
+                "displayName": "English Coach — Local DK Study Studio",
+                "type": "text/markdown",
+                "url": f"http://{host}/llms.txt",
+                "description": (
+                    "Local personal English learning app grounded in 21 DK English for Everyone books, "
+                    "49,102 local audio tracks, AI diagnostic interview, adaptive placement, and SM-2 flashcards."
+                ),
+                "representativeQueries": [
+                    "Take an AI diagnostic interview and multi-skill placement test",
+                    "Study English for Everyone units with local DK audio shadowing",
+                    "Practice English writing and review SM-2 flashcards",
+                ],
+                "capabilities": [
+                    "ai-diagnostic-interview",
+                    "adaptive-placement",
+                    "local-audio-shadowing",
+                    "sm2-flashcards",
+                    "ai-tutor",
+                ],
+            }
+        ],
+    }
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
 # ----------------------------------------------------------------- server
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
@@ -759,14 +1336,26 @@ class Handler(BaseHTTPRequestHandler):
         if os.environ.get("COACH_DEBUG"):
             super().log_message(fmt, *args)
 
-    def _json(self, status: int, payload) -> None:
-        data = json.dumps(payload, ensure_ascii=False).encode()
+    def _accepts_gzip(self) -> bool:
+        return "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
+
+    def _send_bytes(self, status: int, data: bytes, ctype: str, cache_ctrl: str, compress: bool = True) -> None:
+        use_gz = compress and len(data) >= 512 and self._accepts_gzip()
+        body = gzip.compress(data, compresslevel=6) if use_gz else data
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", cache_ctrl)
+        if compress:
+            self.send_header("Vary", "Accept-Encoding")
+        if use_gz:
+            self.send_header("Content-Encoding", "gzip")
         self.end_headers()
-        self.wfile.write(data)
+        self.wfile.write(body)
+
+    def _json(self, status: int, payload) -> None:
+        data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self._send_bytes(status, data, "application/json; charset=utf-8", "no-store", compress=True)
 
     def _guard(self) -> bool:
         if self.headers.get("Host", "") not in ALLOWED_HOSTS:
@@ -818,20 +1407,70 @@ class Handler(BaseHTTPRequestHandler):
         self._json(404, {"error": "Không có API này"})
 
     def _static(self, path: str) -> None:
-        rel = "index.html" if path in ("", "/") else urllib.parse.unquote(path).lstrip("/")
+        norm_path = urllib.parse.unquote(path)
+        if norm_path in ("/.well-known/ard.json", "/.well-known/ai-catalog.json"):
+            host = self.headers.get("Host") or f"{HOST}:{PORT}"
+            raw = _ard_manifest_bytes(host)
+            self._send_bytes(200, raw, "application/json; charset=utf-8", "public, max-age=3600", compress=True)
+            return
+
+        rel = "index.html" if norm_path in ("", "/") else norm_path.lstrip("/")
+        web_root = WEB.resolve()
         target = (WEB / rel).resolve()
-        if not str(target).startswith(str(WEB.resolve())) or not target.is_file():
+        in_root = str(target).startswith(str(web_root))
+        if not in_root or not target.is_file():
+            if norm_path.startswith("/.well-known/") or Path(rel).suffix.lower() in _STRICT_404_EXTS:
+                self._send_bytes(404, b"Not Found", "text/plain; charset=utf-8", "no-store", compress=False)
+                return
             target = WEB / "index.html"
-        data = target.read_bytes()
-        ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
-        if target.suffix in (".js", ".mjs"):
-            ctype = "text/javascript"
+
+        use_gz = self._accepts_gzip()
+        is_index = target.name == "index.html"
+        core_css = WEB / "styles-core.css"
+        st = target.stat()
+        core_mtime = core_css.stat().st_mtime if (is_index and core_css.is_file()) else 0.0
+        cache_key = (str(target), st.st_mtime, core_mtime, use_gz)
+        cached = _STATIC_CACHE.get(cache_key)
+        if cached is None:
+            suffix = target.suffix.lower()
+            ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+            if suffix in (".js", ".mjs"):
+                ctype = "text/javascript"
+            full_ctype = ctype + ("; charset=utf-8" if ctype.startswith("text") or suffix == ".svg" else "")
+            if is_index:
+                html_text = target.read_text(encoding="utf-8")
+                if core_css.is_file():
+                    inline_css = _minify_css(core_css.read_text(encoding="utf-8"))
+                    html_text = html_text.replace("<!--INLINE_CORE_CSS-->", inline_css)
+                data = html_text.encode("utf-8")
+            elif suffix == ".css":
+                data = _minify_css(target.read_text(encoding="utf-8")).encode("utf-8")
+            elif suffix in (".js", ".mjs"):
+                data = _minify_js(target.read_text(encoding="utf-8")).encode("utf-8")
+            else:
+                data = target.read_bytes()
+            compressible = suffix in (".html", ".css", ".js", ".mjs", ".svg", ".txt", ".json")
+            if use_gz and compressible and len(data) >= 512:
+                cached = (gzip.compress(data, compresslevel=6), full_ctype + "\x01")
+            else:
+                cached = (data, full_ctype)
+            if len(_STATIC_CACHE) > 64:
+                _STATIC_CACHE.clear()
+            _STATIC_CACHE[cache_key] = cached
+
+        body, ctype_tag = cached
+        is_gz = ctype_tag.endswith("\x01")
+        full_ctype = ctype_tag[:-1] if is_gz else ctype_tag
+        cache_ctrl = "public, max-age=3600" if target.name in _STATIC_LONG_CACHE else "no-cache"
         self.send_response(200)
-        self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text") else ""))
-        self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Content-Type", full_ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", cache_ctrl)
+        self.send_header("Vary", "Accept-Encoding")
+        if is_gz:
+            self.send_header("Content-Encoding", "gzip")
         self.end_headers()
-        self.wfile.write(data)
+        self.wfile.write(body)
 
     do_GET = do_POST = do_PUT = do_DELETE = _dispatch
 

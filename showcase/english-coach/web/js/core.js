@@ -157,7 +157,7 @@ export const dot = (s) => {
   return html`<span class="dot ${st}" role="img" aria-label="${STATE_LABEL[st]}" title="${STATE_LABEL[st]}"></span>`;
 };
 export const trackStyle = (t) => `--track: var(--t-${t || 'core'})`;
-export const PHASE_LABEL = { core: 'Bài chính', grammar: 'Ngữ pháp', supplement: 'Bổ trợ' };
+export const PHASE_LABEL = { core: 'Bài chính', grammar: 'Ngữ pháp', supplement: 'Bổ trợ', gap: 'Vá lỗ hổng', topic: 'Theo mục tiêu' };
 export const errText = (e) => (e.offline ? `AI chưa sẵn sàng — ${e.message}` : e.message);
 
 export async function withBusy(btn, label, fn) {
@@ -234,5 +234,35 @@ export function studyChartSvg(days, goal) {
     <text x="44" y="144" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-2)">${esc(startLbl)}</text>
     <text x="232" y="144" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-2)">${esc(midLbl)}</text>
     <text x="432" y="144" text-anchor="end" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-2)">Hôm nay</text>
+  </svg>`);
+}
+
+/** Multi-skill CEFR horizontal bar profile SVG (4px grid, accessible, zero emojis). */
+export function skillProfileSvg(skills) {
+  const list = Array.isArray(skills) ? skills : [];
+  if (!list.length) return raw('');
+  const rowH = 36;
+  const height = 24 + list.length * rowH;
+  const barX = 128;
+  const barW = 216;
+  const rows = list.map((s, idx) => {
+    const y = 20 + idx * rowH;
+    const pct = Math.max(0, Math.min(100, Number(s.score_pct) || 0));
+    const fillW = Math.max(6, Math.round((pct / 100) * barW));
+    const color = s.status === 'strong' ? 'var(--ok)' : s.status === 'developing' ? 'var(--link)' : 'var(--warn)';
+    const cefr = String(s.cefr || 'a2').toUpperCase();
+    return `<g>
+      <text x="4" y="${y + 16}" font-size="12" font-weight="600" fill="var(--ink)">${esc(s.label || s.key)}</text>
+      <rect x="${barX}" y="${y + 4}" width="${barW}" height="16" rx="8" fill="var(--paper-sunk)"/>
+      <rect x="${barX}" y="${y + 4}" width="${fillW}" height="16" rx="8" fill="${color}"/>
+      <text x="${barX + barW + 10}" y="${y + 16}" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">${esc(cefr)}</text>
+      <text x="416" y="${y + 16}" text-anchor="end" font-size="11" font-family="var(--font-mono)" fill="var(--ink-2)">${pct}%</text>
+    </g>`;
+  }).join('');
+  const summary = list.map((s) => `${s.label}: ${String(s.cefr || '').toUpperCase()} (${s.score_pct}%)`).join(', ');
+  return raw(`<svg class="svg-card" viewBox="0 0 420 ${height}" role="img" aria-label="Hồ sơ năng lực theo kỹ năng: ${esc(summary)}">
+    <title>Biểu đồ năng lực đa kỹ năng</title>
+    <desc>${esc(summary)}</desc>
+    ${rows}
   </svg>`);
 }

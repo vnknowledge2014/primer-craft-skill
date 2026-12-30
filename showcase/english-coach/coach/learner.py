@@ -109,11 +109,13 @@ SUPPLEMENTS = {
 
 
 def build_roadmap(profile: dict, units_by_book: dict[str, list[dict]], mastery: dict[str, str],
-                  grammar_links: dict[str, str] | None = None, limit: int = 40) -> list[dict]:
-    """Deterministic personal path: course spine + goal supplements + grammar links.
+                  grammar_links: dict[str, str] | None = None, limit: int = 40,
+                  priority_units: list[dict] | None = None) -> list[dict]:
+    """Deterministic personal path: course spine + diagnostic gaps/topics + goal supplements + grammar links.
 
     units_by_book: book_id -> ordered units (dicts with id, kind, title).
     grammar_links: course unit id -> best grammar unit id.
+    priority_units: optional list of {"unit_id", "phase": "gap"|"topic", "reason"} placed early.
     Returns upcoming steps (done ones skipped, at most `limit`).
     """
     level = profile.get("level") or "a1"
@@ -131,6 +133,32 @@ def build_roadmap(profile: dict, units_by_book: dict[str, list[dict]], mastery: 
     used: set[str] = set()
     steps: list[dict] = []
     core_count = 0
+    valid_ids = {u["id"] for items in units_by_book.values() for u in items}
+    prio_queue: list[dict] = []
+    prio_seen: set[str] = set()
+    for p in (priority_units or []):
+        if not isinstance(p, dict):
+            continue
+        uid = str(p.get("unit_id") or "")
+        if uid and uid in valid_ids and uid not in prio_seen and not done(uid):
+            prio_seen.add(uid)
+            prio_queue.append({
+                "unit_id": uid,
+                "phase": "topic" if p.get("phase") == "topic" else "gap",
+                "reason": str(p.get("reason") or "Ưu tiên từ bài chẩn đoán"),
+            })
+        if len(prio_queue) >= 6:
+            break
+    prio_idx = 0
+
+    def pop_priority() -> dict | None:
+        nonlocal prio_idx
+        while prio_idx < len(prio_queue):
+            cand = prio_queue[prio_idx]
+            prio_idx += 1
+            if cand["unit_id"] not in used and not done(cand["unit_id"]):
+                return cand
+        return None
 
     def take_supplement(book: str) -> dict | None:
         items = units_by_book.get(book, [])
@@ -149,6 +177,11 @@ def build_roadmap(profile: dict, units_by_book: dict[str, list[dict]], mastery: 
             if not done(u["id"]):
                 steps.append({"unit_id": u["id"], "phase": "core", "reason": "Bài chính của giáo trình"})
                 used.add(u["id"])
+                if core_count == 1 or (core_count > 1 and core_count % 2 == 1):
+                    pr = pop_priority()
+                    if pr and len(steps) < limit:
+                        used.add(pr["unit_id"])
+                        steps.append(pr)
                 g = grammar_links.get(u["id"])
                 if g and g not in used and not done(g) and ("grammar" in focus or goal == "exam"):
                     steps.append({"unit_id": g, "phase": "grammar",
@@ -157,10 +190,15 @@ def build_roadmap(profile: dict, units_by_book: dict[str, list[dict]], mastery: 
             for book_s, every in supplements:
                 if core_count % every == 0:
                     s = take_supplement(book_s)
-                    if s:
+                    if s and len(steps) < limit:
                         used.add(s["id"])
                         steps.append({"unit_id": s["id"], "phase": "supplement",
                                       "reason": f"Bổ trợ cho mục tiêu: {GOALS.get(goal, goal)}"})
+    while prio_idx < len(prio_queue) and len(steps) < limit:
+        pr = pop_priority()
+        if pr:
+            used.add(pr["unit_id"])
+            steps.append(pr)
     return steps[:limit]
 
 
@@ -229,6 +267,10 @@ class LearnerStore:
         if p.get("goal"):
             p["goal_label"] = GOALS.get(p["goal"], p["goal"])
         return p
+
+    def diagnostic(self) -> dict | None:
+        d = self.get("diagnostic")
+        return d if isinstance(d, dict) else None
 
     # mastery -----------------------------------------------------------
     def mastery_map(self) -> dict[str, str]:

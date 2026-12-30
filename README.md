@@ -85,7 +85,7 @@ primer install --skills-dir skills --targets hosts --project-dir /path/to/app
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Mechanical 4 Hz watch primer (Lineage C Hybrid: 2D energy chain + lazy 3D cutaway + Witschi-style Timegrapher + 4 Bench Cases, Undo, 3-tier Hints, Juice, adaptive WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Bilingual EN/VI PureScript + FP + Functional DDD **19-chapter interactive Book & Lab** (76 static-first SVGs, 25 glossary terms, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Novice→IELTS Master 4-Skill English workbench grounded in **21 *English for Everyone* books** (`5,136` pages, `1,390` TOC units): Listening/Speaking/Reading/Writing labs, PARA Method AI Markdown notebook (`sql.js` WASM + IndexedDB), *Learning How to Learn* cockpit (Focused/Diffuse, SM-2, Chunking, Interleaving), Orbi mascot, live local Ollama `gemma4:31b-cloud` + offline fallback, Lighthouse `95/100/100/100/75`, and [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).
-- **[`showcase/english-coach/`](showcase/english-coach/)** — Local-first personal English tutor powered by Python stdlib + PyMuPDF + SQLite FTS5 over the **21 *English for Everyone* PDFs** kept in `~/Documents/study-english/Books` (`1,387` units, `5,136` OCR pages, real PDF rendering): Studio Friendly Treehouse Campus UI with **0 OS emojis** (`1.75px` `currentColor` SVG icon set), **3-tab Coach Workbench** (`Summary | Practice | Audio & Extend`), **local Book Audio player** (`Books/Audio/<book_id>/` via HTTP Range `206`, `±5s`, speed, **A–B shadowing loop**), 5-beat Khan Mastery Arc SVG, 14-day study chart SVG, 3-tier Socratic hints, Undo/Reset, muted-by-default WebAudio/Juice, `⌘K` `<dialog>` search, `AbortController` Stop, writing draft persistence, Lighthouse **`96/100/100/100`** (`CLS: 0`), and 100% offline book-grounded fallbacks.
+- **[`showcase/english-coach/`](showcase/english-coach/)** — Local-first personal English tutor powered by Python stdlib + PyMuPDF + SQLite FTS5 over the **21 *English for Everyone* PDFs** kept in `~/Documents/study-english/Books` (`1,387` units, `5,136` OCR pages): **1:1 Interactive Lesson Studio** compiled from book pages via Vision AI (`gemma4:31b-cloud`) or deterministic offline fallback (5 animated Concept Labs + 6 directly solvable exercise types + secondary PDF reference tab), **AI `/grill-me` interview + multi-skill adaptive placement** (CEFR A1–B2 CAT, 4 real DK audio clips, Roadmap v2), **APFS local DK audio importer** (`49,102` active tracks across `18/18` audio-backed books, UK/US filter, auto-next, HTTP Range `206`, A–B shadowing loop), Studio Friendly Treehouse Campus UI with **0 OS emojis**, **ARD v0.9** (`/.well-known/ard.json`), inlined core CSS + lazy view CSS + dynamic imports + gzip minification, and Google Lighthouse **`100/100/100/100/98`** (`LCP 1.5s`, `CLS 0`).
 
 ---
 
@@ -105,7 +105,7 @@ primer verify-svg showcase/horology-lab/dist/index.html
 primer verify-svg showcase/typerail-lab/dist/index.html
 primer verify-svg showcase/fluent-orbit/src/styles/tokens.css
 primer check-design showcase/english-coach/DESIGN.md
-primer verify-svg showcase/english-coach/web/index.html showcase/english-coach/web/styles.css showcase/english-coach/web/js/*.js
+primer verify-svg showcase/english-coach/web/index.html showcase/english-coach/web/styles-*.css showcase/english-coach/web/js/*.js
 ```
 
 ## License

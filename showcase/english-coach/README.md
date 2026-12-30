@@ -21,10 +21,13 @@ Model cloud (`…:cloud`) cần đăng nhập Ollama một lần: `ollama signin
 
 ## Dùng thế nào (mỗi ngày ~20–30 phút)
 
-1. **Lần đầu** trả lời 4 câu hỏi (có bài kiểm tra xếp lớp 12 câu nếu chưa chắc trình độ).
+1. **Lần đầu — Phỏng vấn AI `/grill-me` & Kiểm tra xếp lớp thích ứng (`#/diagnostic`)**: trả lời phỏng vấn AI 4 lượt (hoặc offline xác định), làm bài CAT A1–B2, nghe **4 đoạn audio DK thật**, luyện viết/nói ngắn để nhận hồ sơ CEFR từng kỹ năng (biểu đồ SVG) và tự động dựng lộ trình cá nhân hóa (**Roadmap v2**).
 2. **Hôm nay** — kế hoạch vừa đủ số phút của bạn: ôn thẻ đến hạn → vá lỗ hổng → bài mới → viết.
-3. **Trong mỗi bài**: đọc trang sách gốc (có tab *Bài tập tương ứng* và *Đáp án*) → xem **Chu trình 5 nhịp Khan SVG** gọn phía trên → chuyển 3 tab **Coach Workbench** (`Tóm tắt` | `Luyện tập` | `Audio & Mở rộng`). Trong tab *Luyện tập*: **3 tầng gợi ý Socratic** (`H`), hoàn tác (`Ctrl+Z`), xếp lại (`R`), phím `[` / `]` chuyển bài.
-4. **Audio gốc của sách (tùy chọn)**: tải gói MP3/M4A/WAV/OGG từ `dkefe.com/en/audio/` (cần tài khoản DK) và đặt vào `~/Documents/study-english/Books/Audio/<mã-sách>/` (ví dụ `l1/`, `l2/`, `l3/`, `l4/`, `gram/`, `biz2/`). Tab *Audio & Mở rộng* tự quét, ghép theo số bài (`01.1`, `Unit 01`…), phát qua **HTTP Range (`206`)**, hỗ trợ tua `±5s`, tốc độ `0.75×–1.25×` và **lặp A–B shadowing**.
+3. **Trong mỗi bài — Bài học tương tác 1:1 (mặc định)**: sách PDF chỉ là **nguồn** biên dịch thành bài học tương tác qua Vision AI (`gemma4:31b-cloud`, `num_ctx=16384`) hoặc fallback offline xác định và lưu vĩnh viễn trong `ai_cache`. Gồm tab chính **Bài học tương tác 1:1**, tab **Bài tập Practice 1:1** (nếu sách có workbook đi kèm) và tab tham chiếu phụ **Trang sách gốc (PDF)**, tích hợp:
+   - **5 Concept Lab có animation**: `polarity_flip` (Jigsaw lật cực tính), `slot_builder`, `contrast_matrix`, `timeline_machine` SVG, `vocab_deck` lật thẻ 3D.
+   - **6 dạng bài tập làm trực tiếp**: `fill_blank`, `true_false` (kèm audio section DK), `word_bank`, `mcq`, `reorder`, `speak_aloud` (micro Web Speech).
+   - **Chu trình 5 nhịp Khan SVG** (tự nâng mức thành thạo & lưu thẻ SM-2 khi nộp bài), **3 tầng gợi ý Socratic** (`H`), hoàn tác (`Ctrl+Z`), xếp lại (`R`), phím `[` / `]` chuyển bài.
+4. **Audio gốc của sách (`tools/import_audio.py`)**: tổ chức thư viện audio DK cục bộ bằng macOS APFS copy-on-write (`clonefile`, ~0 GB dung lượng phụ) tại `~/Documents/study-english/Books/Audio/<mã-sách>/` (**49.102 track đang hoạt động trên 18/18 sách có audio**). Studio Audio Player hỗ trợ lọc giọng **UK/US**, Prev/Next, `Tự chuyển`, `preload="none"`, **HTTP Range (`206`)**, tua `±5s`, tốc độ `0.75×–1.25×` và **lặp A–B shadowing**.
 5. **Ôn tập** — thẻ SM-2: phím Space lật thẻ, 1–4 để chấm (kèm âm thanh WebAudio nhẹ, mặc định tắt).
 6. **Gia sư AI** — hỏi đáp, *nhập vai* hội thoại theo bài (có nút nói micro, nghe TTS và **Dừng** `AbortController`), *sửa câu*.
 7. **Luyện viết** — tự lưu nháp trên máy; Coach chấm (hoặc kiểm tra lỗi ESL cơ bản offline mà không làm sai lệch thống kê), chỉ từng lỗi và gợi ý bài cần ôn.
@@ -61,25 +64,36 @@ Mức độ bài: ○ chưa học → ◔ đã mở → ◐ quen (≥60%) → �
 ```bash
 python3 tools/build_library.py               # dựng lại thư viện (resumable; OCR ~15 phút)
 python3 tools/build_library.py --stage index # chỉ dựng lại chỉ mục tìm kiếm
-python3 -m unittest discover -s tests -v     # unit test + kiểm tra 21 PDF & render JPEG
+python3 tools/import_audio.py --src /path/to/e4e_audio # sắp xếp audio DK (APFS clonefile)
+python3 tools/qa_site.py                     # kiểm thử lượng hóa toàn bộ tính năng F1–F12
+python3 -m unittest discover -s tests -v     # 35 unit test + node --check JS minified
 python3 tools/eval_ai.py --ping              # model nào đang trả lời
 ```
 Biến môi trường: `PORT`, `BOOKS_DIR` (mặc định `~/Documents/study-english/Books`), `AUDIO_DIR` (mặc định `<BOOKS_DIR>/Audio`), `OLLAMA_HOST`, `COACH_LEARNER_DB`.
 
+Tối ưu & kiểm định: CSS tách `styles-core.css` (minify + inline) & `styles-views.css` (lazy-load), route dynamic `import()`, gzip mtime-cache, manifest **ARD v0.9** (`/.well-known/ard.json` & `/.well-known/ai-catalog.json`). Điểm **Google Lighthouse 13.9.1 (mobile median-of-3)**: Performance **100** · Accessibility **100** · Best Practices **100** · SEO **100** · Agentic Browsing **98** (`LCP 1.5s`, `CLS 0`).
+
 ## Cấu trúc
 
 ```
-server.py            HTTP server (stdlib) + API + HTTP Range audio + offline fallbacks
-coach/library.py     đọc library.db, resolve_books_dir(), quét & kiểm tra audio an toàn
-coach/learner.py     hồ sơ, thang thành thạo, SM-2, lộ trình, kế hoạch hôm nay
-coach/ai.py          client Ollama/OpenAI-compat, prompt 3-tier hints, <untrusted>, JSON
-coach/offline.py     fallback offline 100% từ sách gốc (brief, 3-hint quiz, ESL check)
-web/js/icons.js      bộ icon SVG nét đơn 1.75px & minh họa hình học (0 emoji)
-web/                 giao diện studio (3-tab Workbench, Audio A–B loop, SVG, WebAudio, ⌘K)
-tools/               build_library.py, eval_ai.py
-DESIGN.md            token thiết kế (primer-design-md)
-docs/adr-001-…       quyết định kiến trúc (Proposed)
-.primer/             đặc tả + nhật ký của skill primer-craft
+server.py                 HTTP server (stdlib) + API + minify/gzip + ARD v0.9 + Range audio
+coach/library.py          đọc library.db, scandir audio cache (18/18 sách), NFC/NFD resolve
+coach/learner.py          hồ sơ, thang thành thạo, SM-2, Roadmap v2, kế hoạch hôm nay
+coach/diagnostic.py       phỏng vấn /grill-me, CAT A1–B2, 4 clip DK thật, chấm CEFR
+coach/interactive.py      Vision compiler 1:1, validator gắn audio, chấm bài & offline fallback
+coach/ai.py               client Ollama/OpenAI-compat, Vision num_ctx=16384, <untrusted>, JSON
+coach/offline.py          fallback offline 100% từ sách gốc (brief, 3-hint quiz, ESL check)
+web/styles-core.css       CSS lõi (inline vào index.html)
+web/styles-views.css      CSS màn hình phụ (lazy-load theo route)
+web/js/interactive_lab.js 5 Concept Lab animation + 6 dạng bài tập 1:1 trực tiếp
+web/js/diagnostic.js      luồng phỏng vấn AI + xếp lớp thích ứng + hồ sơ CEFR SVG
+web/js/today.js           màn hình Hôm nay (tách riêng cho tải nhanh)
+web/js/icons.js           bộ icon SVG nét đơn 1.75px & minh họa hình học (0 emoji)
+web/                      giao diện studio (Workbench, Audio UK/US A–B loop, SVG, WebAudio, ⌘K)
+tools/                    build_library.py, import_audio.py, qa_site.py, eval_ai.py
+DESIGN.md                 token thiết kế (primer-design-md)
+docs/adr-001-…            quyết định kiến trúc (Proposed)
+.primer/                  đặc tả + nhật ký của skill primer-craft
 ```
 
 ## Hạn chế đã biết

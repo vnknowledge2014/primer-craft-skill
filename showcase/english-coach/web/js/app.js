@@ -1,23 +1,48 @@
-// App shell: hash router, theme, sound toggle, Cmd+K search dialog, AI status, study-time heartbeat.
+// App shell: hash router (lazy route chunks + deferred view CSS), theme, sound toggle, Cmd+K dialog, AI status.
 import { api, html, mount, on, trackStyle } from './core.js';
 import { isSoundOn, setSoundOn } from './feedback.js';
 import { icon } from './icons.js';
-import * as V from './views.js';
-import { unitView } from './unit.js';
-import { tutorView, writingView } from './coach.js';
 
 export const state = { boot: null, ai: null };
 const viewEl = document.getElementById('view');
 
+let viewCssPromise = null;
+function ensureViewCss() {
+  if (viewCssPromise) return viewCssPromise;
+  viewCssPromise = new Promise((resolve) => {
+    const existing = document.querySelector('link[href="/styles-views.css"]');
+    if (existing) { resolve(); return; }
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/styles-views.css';
+    link.addEventListener('load', resolve, { once: true });
+    link.addEventListener('error', resolve, { once: true });
+    document.head.appendChild(link);
+  });
+  return viewCssPromise;
+}
+
 const ROUTES = {
-  today: V.todayView, roadmap: V.roadmapView, library: V.libraryView, book: V.bookView, unit: unitView,
-  review: V.reviewView, tutor: tutorView, writing: writingView, progress: V.progressView,
-  settings: V.settingsView, welcome: V.onboardingView,
+  today: () => import('./today.js').then((m) => m.todayView),
+  roadmap: () => import('./views.js').then((m) => m.roadmapView),
+  library: () => import('./views.js').then((m) => m.libraryView),
+  book: () => import('./views.js').then((m) => m.bookView),
+  unit: () => import('./unit.js').then((m) => m.unitView),
+  review: () => import('./views.js').then((m) => m.reviewView),
+  tutor: () => import('./coach.js').then((m) => m.tutorView),
+  writing: () => import('./coach.js').then((m) => m.writingView),
+  progress: () => import('./views.js').then((m) => m.progressView),
+  settings: () => import('./views.js').then((m) => m.settingsView),
+  diagnostic: () => import('./diagnostic.js').then((m) => m.diagnosticView),
+  welcome: (params) => (params.get('quick') === '1'
+    ? import('./views.js').then((m) => m.onboardingView)
+    : import('./diagnostic.js').then((m) => m.diagnosticView)),
 };
-const NAV_OF = { book: 'library', unit: 'library', welcome: 'settings' };
+const NAV_OF = { book: 'library', unit: 'library', welcome: 'settings', diagnostic: 'roadmap' };
 const QUICK_ROUTES = [
   ['#/today', 'sun', 'Hôm nay', 'Kế hoạch học tập vừa ngân sách phút'],
   ['#/roadmap', 'compass', 'Lộ trình', 'Thứ tự bài học cá nhân hóa'],
+  ['#/diagnostic', 'target', 'Phỏng vấn AI & Test trình độ', 'Chẩn đoán 4 kỹ năng & tối ưu lộ trình'],
   ['#/library', 'library', 'Thư viện', '21 cuốn sách English for Everyone'],
   ['#/review', 'repeat', 'Ôn tập', 'Thẻ SM-2 đến hạn'],
   ['#/tutor', 'message', 'Gia sư AI', 'Hỏi đáp, nhập vai, sửa câu'],
@@ -73,9 +98,12 @@ async function router() {
   }
   viewEl.replaceChildren(root);
   mount(body, html`<p class="muted"><span class="spinner"></span> Đang tải…</p>`);
-  const fn = ROUTES[name] || V.todayView;
+  const isToday = name === 'today' || !ROUTES[name];
+  const loader = ROUTES[name] || ROUTES.today;
+  const params = new URLSearchParams(qs || '');
   try {
-    await fn(body, arg ? decodeURIComponent(arg) : null, new URLSearchParams(qs || ''));
+    const [fn] = await Promise.all([loader(params), isToday ? Promise.resolve() : ensureViewCss()]);
+    await fn(body, arg ? decodeURIComponent(arg) : null, params);
   } catch (e) {
     console.error(e);
     mount(body, html`<div class="notice bad"><b>Có lỗi khi tải trang.</b> ${e.message}</div>`);
