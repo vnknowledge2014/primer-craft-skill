@@ -8,3 +8,6 @@ __pycache__/
 *.pyc
 target/
 .taste-skill/
+video/*/.hyperframes/
+video/*/out/
+video/*/node_modules/

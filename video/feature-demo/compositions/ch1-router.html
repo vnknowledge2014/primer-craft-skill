@@ -1,0 +1,237 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #eef0f3;
+      font-family: "Inter", sans-serif;
+      color: #0b0c0e;
+    }
+    #ch1-bg { position: absolute; inset: 0; background: #eef0f3; }
+    #ch1-header {
+      position: absolute;
+      top: 86px;
+      left: 140px;
+      right: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #ch1-chapter {
+      font-size: 28px;
+      font-weight: 600;
+      color: #1f2de6;
+      letter-spacing: -0.01em;
+    }
+    #ch1-title {
+      font-size: 56px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      color: #0b0c0e;
+      position: absolute;
+      top: 138px;
+      left: 140px;
+    }
+    #ch1-bar {
+      position: absolute;
+      top: 248px;
+      left: 140px;
+      right: 140px;
+      height: 112px;
+      background: #0b0c0e;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px 0 40px;
+      gap: 24px;
+    }
+    #ch1-cmd {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      color: #eef0f3;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    #ch1-run-btn {
+      background: #1f2de6;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 18px 36px;
+      font-size: 28px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    #ch1-panel {
+      position: absolute;
+      top: 404px;
+      left: 140px;
+      right: 140px;
+      background: #ffffff;
+      border: 1px solid rgba(11, 12, 14, 0.14);
+      border-radius: 18px;
+      padding: 44px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    #ch1-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 48px;
+    }
+    .ch1-k {
+      font-size: 28px;
+      color: #4b525e;
+      margin-bottom: 6px;
+    }
+    .ch1-v {
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #0b0c0e;
+    }
+    #ch1-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(11, 12, 14, 0.1);
+    }
+    .ch1-chip {
+      background: #e2e5ea;
+      color: #0b0c0e;
+      font-size: 28px;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 10px;
+    }
+    .ch1-chip-active {
+      background: #1f2de6;
+      color: #ffffff;
+    }
+    #ch1-grill {
+      font-size: 28px;
+      color: #4b525e;
+    }
+    #ch1-grill strong {
+      color: #0b0c0e;
+    }
+    #ch1-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 64px;
+      height: 64px;
+      pointer-events: none;
+      z-index: 20;
+    }
+    #ch1-ring {
+      position: absolute;
+      left: 1620px;
+      top: 274px;
+      width: 60px;
+      height: 60px;
+      border-radius: 99px;
+      border: 4px solid #ffffff;
+      pointer-events: none;
+      z-index: 15;
+    }
+  </style>
+
+  <div id="root" data-composition-id="ch1" data-width="1920" data-height="1080">
+    <div id="ch1-bg"></div>
+    <div id="ch1-content" class="clip" data-start="0" data-duration="9" data-track-index="0">
+      <div id="ch1-header">
+        <div id="ch1-chapter">Chapter 1 of 4 · /primer Auto-Router</div>
+      </div>
+      <div id="ch1-title">One brief produces the exact plan</div>
+
+      <div id="ch1-bar">
+        <div id="ch1-cmd">&gt; primer plan "Mechanical watch escapement" --dir ./my-primer</div>
+        <div id="ch1-run-btn">Run plan</div>
+      </div>
+
+      <div id="ch1-panel">
+        <div id="ch1-grid">
+          <div id="ch1-m1">
+            <div class="ch1-k">Architecture lineage</div>
+            <div class="ch1-v">Lineage C (Hybrid 2D + lazy Three.js)</div>
+          </div>
+          <div id="ch1-m2">
+            <div class="ch1-k">OpenSpec sizing</div>
+            <div class="ch1-v">Full-Depth (proposal + delta specs)</div>
+          </div>
+          <div id="ch1-m3">
+            <div class="ch1-k">TEA risk tier</div>
+            <div class="ch1-v">P1 high · 3-dimension verify</div>
+          </div>
+          <div id="ch1-m4">
+            <div class="ch1-k">/grill-me gap check</div>
+            <div class="ch1-v">1 question max (recommended default first)</div>
+          </div>
+        </div>
+        <div id="ch1-skills">
+          <span class="ch1-chip ch1-chip-active" id="cs-1">primer-spec</span>
+          <span class="ch1-chip" id="cs-2">primer-architect</span>
+          <span class="ch1-chip" id="cs-3">primer-sim-3d</span>
+          <span class="ch1-chip" id="cs-4">primer-play</span>
+          <span class="ch1-chip" id="cs-5">primer-verify</span>
+        </div>
+        <div id="ch1-grill">Output: <strong>PLAN.md</strong> + <strong>.primer/workflow.json</strong> — 12 specialist skills load automatically.</div>
+      </div>
+    </div>
+
+    <div id="ch1-ring" class="clip" data-start="2.0" data-duration="0.8" data-track-index="2"></div>
+    <svg id="ch1-cursor" class="clip" data-start="1.0" data-duration="3.0" data-track-index="3" data-layout-allow-occlusion viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M7 4l18 11-8.2 1.8L13.5 25z" fill="#0b0c0e" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#ch1-chapter", { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 0);
+    tl.fromTo("#ch1-title", { opacity: 1, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0);
+    tl.fromTo("#ch1-bar", { opacity: 1, y: 18, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "expo.out" }, 0);
+    tl.fromTo("#ch1-cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.05, ease: "power2.out" }, 0.35);
+
+    // Oversized cursor enters and clicks "Run plan" on frame
+    tl.fromTo(
+      "#ch1-cursor",
+      { x: 1820, y: 540, opacity: 0 },
+      { x: 1640, y: 294, opacity: 1, duration: 0.95, ease: "expo.out" },
+      1.08
+    );
+    tl.to("#ch1-run-btn", { scale: 0.93, backgroundColor: "#1723ba", duration: 0.1, ease: "power2.in" }, 2.02);
+    tl.to("#ch1-run-btn", { scale: 1.0, backgroundColor: "#1f2de6", duration: 0.22, ease: "power3.out" }, 2.12);
+    tl.fromTo("#ch1-ring", { scale: 0.4, opacity: 0.9 }, { scale: 2.3, opacity: 0, duration: 0.52, ease: "expo.out" }, 2.05);
+    tl.to("#ch1-cursor", { x: 1760, y: 520, opacity: 0, duration: 0.6, ease: "power3.in" }, 2.95);
+
+    // Route card populates immediately after click
+    tl.fromTo("#ch1-panel", { opacity: 0, y: 42 }, { opacity: 1, y: 0, duration: 0.52, ease: "expo.out" }, 2.15);
+    ["#ch1-m1", "#ch1-m2", "#ch1-m3", "#ch1-m4"].forEach((sel, idx) => {
+      tl.fromTo(
+        sel,
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.36, ease: "power4.out" },
+        2.4 + idx * 0.16
+      );
+    });
+    ["#cs-1", "#cs-2", "#cs-3", "#cs-4", "#cs-5"].forEach((sel, idx) => {
+      tl.fromTo(
+        sel,
+        { opacity: 0, scale: 0.88, y: 14 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "expo.out" },
+        3.25 + idx * 0.12
+      );
+    });
+    tl.fromTo("#ch1-grill", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 4.1);
+
+    // Clean slide exit into Chapter 2
+    tl.to("#ch1-content", { x: -120, opacity: 0, duration: 0.36, ease: "power3.in" }, 8.58);
+
+    window.__timelines["ch1"] = tl;
+  </script>
+</template>

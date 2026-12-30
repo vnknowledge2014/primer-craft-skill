@@ -1,216 +1,272 @@
-// Primer Craft v3.1 product site — live Hero chips, deterministic /primer router, motion reveals.
-document.documentElement.classList.add('is-js');
-
-const HERO_TARGETS = [
-  { label: 'Web PWA', detail: 'Cloudflare Pages + SQLite WASM at $0/month' },
-  { label: 'Tauri v2', detail: '5 MB desktop binary calling Ollama with no CORS' },
-  { label: 'Smart TV', detail: '10-foot D-pad layout for Android TV, webOS, Tizen' },
-];
-
-const HERO_H1 = document.getElementById('hero-title');
-const TARGET_BTN = document.getElementById('chip-target-btn');
-const TARGET_VAL = document.getElementById('chip-target-val');
-const WEIGHT_INPUT = document.getElementById('chip-weight-input');
-const WEIGHT_VAL = document.getElementById('chip-weight-val');
-const CLOUD_BTN = document.getElementById('chip-cloud-btn');
-const CLOUD_VAL = document.getElementById('chip-cloud-val');
-const HERO_READOUT = document.getElementById('hero-readout');
-
-let targetIdx = 0;
-let offlineMode = false;
-
-function updateHeroReadout() {
-  if (!HERO_READOUT || !WEIGHT_INPUT) return;
-  const w = Number(WEIGHT_INPUT.value) || 360;
-  const tier = w >= 460 ? 'Frontier (2 skills/step)' : 'Flash (1 skill/step)';
-  const storage = offlineMode ? 'Local Ollama + offline SQLite fallback' : 'Static host $0/month + BYOK proxy';
-  HERO_READOUT.textContent = `${HERO_TARGETS[targetIdx].label}: ${HERO_TARGETS[targetIdx].detail}. ${tier}. ${storage}.`;
-}
-
-if (TARGET_BTN && TARGET_VAL) {
-  TARGET_BTN.addEventListener('click', () => {
-    targetIdx = (targetIdx + 1) % HERO_TARGETS.length;
-    TARGET_VAL.textContent = HERO_TARGETS[targetIdx].label;
-    TARGET_BTN.textContent = `Next: ${HERO_TARGETS[(targetIdx + 1) % HERO_TARGETS.length].label}`;
-    updateHeroReadout();
-  });
-}
-
-if (WEIGHT_INPUT && WEIGHT_VAL && HERO_H1) {
-  const applyWeight = () => {
-    const w = Number(WEIGHT_INPUT.value) || 360;
-    HERO_H1.style.setProperty('--hero-wght', String(w));
-    WEIGHT_VAL.textContent = w >= 460 ? `Frontier (${w})` : `Flash (${w})`;
-    updateHeroReadout();
+/* Primer Craft v3.1 — Launch Film Controls, Feature Demo Chapters, GSAP/Lenis Stage & Live /primer Router */
+(() => {
+  const announce = (msg) => {
+    const live = document.getElementById('live-status');
+    if (live) {
+      live.textContent = '';
+      window.setTimeout(() => { live.textContent = msg; }, 30);
+    }
   };
-  WEIGHT_INPUT.addEventListener('input', applyWeight);
-  applyWeight();
-}
 
-if (CLOUD_BTN && CLOUD_VAL) {
-  CLOUD_BTN.addEventListener('click', () => {
-    offlineMode = !offlineMode;
-    CLOUD_BTN.setAttribute('aria-pressed', String(offlineMode));
-    CLOUD_VAL.textContent = offlineMode ? 'Offline SQLite' : '$0 Tier 0';
-    CLOUD_BTN.textContent = offlineMode ? 'Switch to $0 static' : 'Switch to offline';
-    updateHeroReadout();
-  });
-}
-
-// ---------- Deterministic /primer router (mirrors crates/primer-cli/src/cmd/plan.rs) ----------
-function hasAny(hay, terms) {
-  return terms.some((t) => hay.includes(t));
-}
-
-function routeIdea(rawPrompt) {
-  const clean = (rawPrompt || '').trim() || 'Mechanical watch escapement';
-  const lower = clean.toLowerCase();
-
-  let intent = 'interactive_primer';
-  let lineage = 'Lineage A (Editorial 2D SVG)';
-  let sizing = 'Fast-Lane (skip specs)';
-  let tea = 'P2 standard';
-  let skills = ['primer-architect', 'primer-design-md', 'primer-diagrams', 'primer-play', 'primer-verify'];
-  let grill = 'Clear brief. Skips interview and builds directly.';
-
-  if (hasAny(lower, ['book', 'pdf', 'chapter', 'purescript', 'ddd', 'english', 'dictionary', 'sach'])) {
-    intent = 'book_primer';
-    lineage = 'Lineage A (Bilingual Book + SVG)';
-    sizing = 'Full-Depth (OpenSpec delta)';
-    tea = 'P1 high';
-    skills = ['primer-spec', 'primer-architect', 'primer-copy-ste', 'primer-diagrams', 'primer-zero-cost', 'primer-verify'];
-    grill = '1 question if target language or book source path is missing.';
-  } else if (hasAny(lower, ['watch', 'engine', 'gear', 'circuit', 'robot', '3d', 'cutaway', 'motor', 'anatomy', 'escapement'])) {
-    intent = 'physical_sim_3d';
-    lineage = 'Lineage C (Hybrid 2D + lazy Three.js)';
-    sizing = 'Full-Depth (OpenSpec delta)';
-    tea = 'P1 high';
-    skills = ['primer-spec', 'primer-architect', 'primer-sim-3d', 'primer-play', 'primer-verify'];
-    grill = '1 question only if low-power fallback preference is unclear.';
-  } else if (hasAny(lower, ['ollama', 'local ai', 'ai tutor', 'ielts', 'diagnostic', 'interview', 'byok'])) {
-    intent = 'local_ai_tutor';
-    lineage = 'Lineage A (2D + Local AI Workbench)';
-    sizing = 'Full-Depth (OpenSpec delta)';
-    tea = 'P0 critical';
-    skills = ['primer-spec', 'primer-architect', 'primer-local-ai', 'primer-zero-cost', 'primer-play', 'primer-verify'];
-    grill = 'Asks offline fallback + preferred local model before scaffolding.';
-  } else if (hasAny(lower, ['tv', 'tvos', 'webos', 'tizen', 'd-pad', '10-foot', 'desktop', 'tauri', 'mobile'])) {
-    intent = 'multi_platform';
-    lineage = 'Lineage B (ActionIntent pure core)';
-    sizing = 'Full-Depth (OpenSpec delta)';
-    tea = 'P1 high';
-    skills = ['primer-spec', 'primer-architect', 'primer-platforms', 'primer-taste', 'primer-verify'];
-    grill = 'Confirms Apple TV tvOS (Flutter branch) vs Android TV/webOS/Tizen.';
-  } else if (clean.split(/\s+/).length <= 3) {
-    sizing = 'Full-Depth (needs scope check)';
-    grill = 'Brief is short. Runs 1-question /grill-me gap check first.';
+  /* 1. Initialize Taste Skill Stage (GSAP 3.15 + ScrollTrigger + Lenis 1.3.26) */
+  if (window.Stage) {
+    try {
+      window.Stage.smooth({ lerp: 0.12 });
+      window.Stage.init();
+    } catch (err) {
+      console.warn('Stage initialization fell back to static layout:', err);
+    }
   }
 
-  const targetFlag = hasAny(lower, ['tv', 'tvos', 'webos', 'tizen'])
-    ? ' --target tv'
-    : hasAny(lower, ['tauri', 'desktop'])
-      ? ' --target desktop'
-      : '';
+  /* 2. Launch Film theater controls (Play/Pause, Restart, Fullscreen) */
+  const launchVideo = document.getElementById('launch-video');
+  const launchToggle = document.getElementById('launch-toggle');
+  const launchRestart = document.getElementById('launch-restart');
+  const launchFs = document.getElementById('launch-fs');
 
-  const safePrompt = clean.replaceAll('"', "'");
-  return {
-    intent,
-    lineage,
-    sizing,
-    tea,
-    skills,
-    grill,
-    cmd: `primer plan "${safePrompt}"${targetFlag} --dir ./my-primer`,
-  };
-}
-
-const ROUTER_INPUT = document.getElementById('router-input');
-const R_LINEAGE = document.getElementById('r-lineage');
-const R_SIZING = document.getElementById('r-sizing');
-const R_TEA = document.getElementById('r-tea');
-const R_GRILL = document.getElementById('r-grill');
-const R_SKILLS = document.getElementById('r-skills');
-const R_CMD = document.getElementById('r-cmd');
-const PRESET_BTNS = [...document.querySelectorAll('.preset-btn')];
-
-function renderRouter() {
-  if (!ROUTER_INPUT) return;
-  const out = routeIdea(ROUTER_INPUT.value);
-  R_LINEAGE.textContent = out.lineage;
-  R_SIZING.textContent = out.sizing;
-  R_TEA.textContent = out.tea;
-  R_GRILL.textContent = out.grill;
-  R_CMD.textContent = out.cmd;
-  R_SKILLS.replaceChildren(
-    ...out.skills.map((sk) => {
-      const span = document.createElement('span');
-      span.className = 'skill-chip';
-      span.textContent = sk;
-      return span;
-    }),
-  );
-  PRESET_BTNS.forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.preset.toLowerCase() === ROUTER_INPUT.value.trim().toLowerCase()));
-  });
-}
-
-if (ROUTER_INPUT) {
-  ROUTER_INPUT.addEventListener('input', renderRouter);
-  PRESET_BTNS.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      ROUTER_INPUT.value = btn.dataset.preset;
-      renderRouter();
-      ROUTER_INPUT.focus();
+  if (launchVideo && launchToggle) {
+    const syncBtn = () => {
+      const paused = launchVideo.paused;
+      launchToggle.textContent = paused ? 'Play' : 'Pause';
+      launchToggle.setAttribute('aria-label', paused ? 'Play launch film' : 'Pause launch film');
+    };
+    launchToggle.addEventListener('click', () => {
+      if (launchVideo.paused) { launchVideo.play().catch(() => {}); }
+      else { launchVideo.pause(); }
+      syncBtn();
     });
-  });
-  renderRouter();
-}
+    launchVideo.addEventListener('play', syncBtn);
+    launchVideo.addEventListener('pause', syncBtn);
 
-// ---------- Clipboard copy helper ----------
-const LIVE_STATUS = document.getElementById('live-status');
-document.querySelectorAll('[data-copy-target]').forEach((btn) => {
-  const defaultLabel = btn.textContent;
-  btn.addEventListener('click', async () => {
-    const el = document.getElementById(btn.dataset.copyTarget);
-    if (!el) return;
-    const text = el.textContent.trim();
-    try {
-      await navigator.clipboard.writeText(text);
-      btn.textContent = 'Copied';
-      if (LIVE_STATUS) LIVE_STATUS.textContent = `Copied command: ${text}`;
-    } catch {
-      btn.textContent = 'Select text';
-      if (LIVE_STATUS) LIVE_STATUS.textContent = 'Clipboard unavailable. Select the command text to copy.';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      launchVideo.pause();
+      syncBtn();
     }
-    setTimeout(() => { btn.textContent = defaultLabel; }, 1800);
-  });
-});
-
-// ---------- Modern Web Guidance fallback for exclusive <details name> ----------
-if (!Object.hasOwn(HTMLDetailsElement.prototype, 'name')) {
-  document.addEventListener('toggle', (event) => {
-    const details = event.target;
-    if (!(details instanceof HTMLDetailsElement) || !details.open || !details.hasAttribute('name')) return;
-    const name = CSS.escape(details.getAttribute('name'));
-    document.querySelectorAll(`details[name="${name}"]`).forEach((other) => {
-      if (other !== details) other.open = false;
+  }
+  if (launchVideo && launchRestart) {
+    launchRestart.addEventListener('click', () => {
+      launchVideo.currentTime = 0;
+      launchVideo.play().catch(() => {});
+      announce('Launch film restarted');
     });
-  }, { capture: true });
-}
+  }
+  if (launchVideo && launchFs) {
+    launchFs.addEventListener('click', () => {
+      if (launchVideo.requestFullscreen) launchVideo.requestFullscreen().catch(() => {});
+      else if (launchVideo.webkitEnterFullscreen) launchVideo.webkitEnterFullscreen();
+    });
+  }
 
-// ---------- Staggered IntersectionObserver reveals ----------
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const revealEls = document.querySelectorAll('[data-reveal]');
-if (!reduced && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-in');
-        io.unobserve(entry.target);
+  /* 3. Feature Demo 4-chapter synced video scrubber */
+  const demoVideo = document.getElementById('demo-video');
+  const chapterBtns = [...document.querySelectorAll('.chapter-btn[data-seek]')];
+
+  if (demoVideo && chapterBtns.length) {
+    const setActiveChapter = (activeBtn) => {
+      chapterBtns.forEach((btn) => {
+        const active = btn === activeBtn;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    };
+
+    chapterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = Number(btn.dataset.seek || 0);
+        demoVideo.currentTime = t;
+        demoVideo.play().catch(() => {});
+        setActiveChapter(btn);
+        const title = btn.querySelector('.chapter-title')?.textContent || 'chapter';
+        announce(`Jumped to ${title}`);
+      });
+    });
+
+    demoVideo.addEventListener('timeupdate', () => {
+      const t = demoVideo.currentTime;
+      let match = chapterBtns[0];
+      for (const btn of chapterBtns) {
+        if (t >= Number(btn.dataset.seek || 0) - 0.1) match = btn;
+      }
+      setActiveChapter(match);
+    });
+  }
+
+  /* 4. Ink-fill editorial statement (CSS scroll timeline enhancement) */
+  if (CSS.supports('animation-timeline: view()') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('[data-fill]').forEach((el) => {
+      const words = el.textContent.trim().split(/\s+/);
+      el.textContent = '';
+      words.forEach((word, i) => {
+        const span = document.createElement('span');
+        span.textContent = word;
+        el.append(span, i < words.length - 1 ? ' ' : '');
+      });
+      el.classList.add('is-filling');
+    });
+  }
+
+  /* 5. Spec figures count-up (single clean text node, once on reveal) */
+  const rollEls = [...document.querySelectorAll('[data-roll]')];
+  if (rollEls.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const rollIo = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        rollIo.unobserve(el);
+        const raw = el.dataset.target || el.textContent.trim();
+        const target = Number(raw.replace(/,/g, ''));
+        if (!Number.isFinite(target) || target <= 0) continue;
+        const hasComma = raw.includes(',');
+        const dur = 750;
+        const start = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const val = Math.round(target * eased);
+          el.textContent = hasComma ? val.toLocaleString('en-US') : String(val);
+          if (t < 1) window.requestAnimationFrame(tick);
+          else el.textContent = raw;
+        };
+        window.requestAnimationFrame(tick);
+      }
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.2 });
+    rollEls.forEach((el) => {
+      el.dataset.target = el.textContent.trim();
+      rollIo.observe(el);
+    });
+  }
+
+  /* 6. Live /primer Router (mirrors crates/primer-cli/src/cmd/plan.rs deterministically) */
+  const routerInput = document.getElementById('router-input');
+  const rLineage = document.getElementById('r-lineage');
+  const rSizing = document.getElementById('r-sizing');
+  const rTea = document.getElementById('r-tea');
+  const rGrill = document.getElementById('r-grill');
+  const rSkills = document.getElementById('r-skills');
+  const rCmd = document.getElementById('r-cmd');
+  const presetBtns = [...document.querySelectorAll('.preset-btn')];
+
+  const routePrompt = (raw) => {
+    const text = (raw || '').trim() || 'Interactive primer';
+    const q = text.toLowerCase();
+    const is3d = /\b(watch|escapement|engine|circuit|anatomy|gear|motor|3d|cutaway|turbine|robot|hardware)\b/.test(q);
+    const isTv = /\b(tv|television|d-pad|tizen|webos|tvos|apple tv)\b/.test(q);
+    const isAi = /\b(ai|ollama|tutor|pdf|english|ielts|books?|llm|chat|rag|local)\b/.test(q);
+    const isBook = /\b(book|purescript|ddd|functional|chapter|course|bilingual|vietnamese|fp|types)\b/.test(q);
+
+    const lineage = is3d
+      ? 'Lineage C (Hybrid 2D + lazy Three.js)'
+      : isTv
+        ? 'Lineage A (10-ft D-pad SVG · Flutter if tvOS)'
+        : isBook
+          ? 'Lineage B (Editorial 2D SVG + Book compiler)'
+          : 'Lineage B (Interactive 2D SVG + Web/PWA)';
+    const sizing = text.split(/\s+/).length >= 3 ? 'Full-Depth (OpenSpec delta)' : 'Fast-Lane (skip_specs: true)';
+    const tea = is3d || isAi ? 'P1 high' : isTv ? 'P1 high (D-pad nav)' : 'P2 medium';
+    const skills = ['primer-spec', 'primer-architect'];
+    if (is3d) skills.push('primer-sim-3d');
+    if (isBook) skills.push('primer-diagrams', 'primer-copy-ste');
+    if (isAi) skills.push('primer-local-ai', 'primer-zero-cost');
+    if (isTv) skills.push('primer-platforms', 'primer-taste');
+    skills.push('primer-play', 'primer-verify');
+
+    const grill = is3d
+      ? '1 question only if low-power fallback preference is unclear.'
+      : isAi
+        ? '1 question: local Ollama only, or add BYOK edge proxy?'
+        : isTv
+          ? '1 question: Android TV / webOS / Tizen, or Apple TV (tvOS)?'
+          : 'No interview needed — context is sufficient to scaffold.';
+
+    return { text, lineage, sizing, tea, grill, skills };
+  };
+
+  const renderRoute = (raw) => {
+    const out = routePrompt(raw);
+    if (rLineage) rLineage.textContent = out.lineage;
+    if (rSizing) rSizing.textContent = out.sizing;
+    if (rTea) rTea.textContent = out.tea;
+    if (rGrill) rGrill.textContent = out.grill;
+    if (rSkills) {
+      rSkills.replaceChildren(
+        ...out.skills.map((name) => {
+          const span = document.createElement('span');
+          span.className = 'skill-chip';
+          span.textContent = name;
+          return span;
+        })
+      );
+    }
+    if (rCmd) {
+      const safe = out.text.replace(/"/g, "'");
+      rCmd.textContent = `primer plan "${safe}" --dir ./my-primer`;
+    }
+    presetBtns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.preset === raw.trim()));
+    });
+  };
+
+  if (routerInput) {
+    routerInput.addEventListener('input', () => renderRoute(routerInput.value));
+    renderRoute(routerInput.value);
+  }
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (routerInput) routerInput.value = btn.dataset.preset || '';
+      renderRoute(btn.dataset.preset || '');
+      announce(`Loaded brief: ${btn.textContent.trim()}`);
+    });
+  });
+
+  /* 7. Copy buttons */
+  document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const el = document.getElementById(btn.dataset.copyTarget);
+      if (!el) return;
+      const value = el.textContent.trim();
+      const orig = btn.textContent;
+      const done = () => {
+        btn.textContent = 'Copied';
+        announce('Command copied to clipboard');
+        window.setTimeout(() => { btn.textContent = orig; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(done).catch(done);
+      } else {
+        done();
       }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-  revealEls.forEach((el) => io.observe(el));
-} else {
-  revealEls.forEach((el) => el.classList.add('is-in'));
-}
+  });
+
+  /* 8. Exclusive <details name> fallback */
+  if (!('name' in HTMLDetailsElement.prototype)) {
+    document.querySelectorAll('details[name="primer-faq"]').forEach((d) => {
+      d.addEventListener('toggle', () => {
+        if (d.open) {
+          document.querySelectorAll('details[name="primer-faq"]').forEach((other) => {
+            if (other !== d) other.open = false;
+          });
+        }
+      });
+    });
+  }
+
+  /* 9. Staggered reveal on scroll (once) */
+  const reveals = [...document.querySelectorAll('[data-reveal]')];
+  if (reveals.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    reveals.forEach((el, idx) => {
+      el.style.setProperty('--d', `${Math.min(idx % 3, 2) * 70}ms`);
+    });
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      }
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('is-in'));
+  }
+})();

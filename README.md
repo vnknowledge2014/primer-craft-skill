@@ -1,6 +1,6 @@
 # Primer Craft v3.1.0 — SOTA Visual Learning Primer Suite
 
-> **English** | [Tiếng Việt](README.vi.md) | [Live Website & Demos](https://vnknowledge2014.github.io/primer-craft-skill/) | [Releases](https://github.com/vnknowledge2014/primer-craft-skill/releases)
+> **English** | [Tiếng Việt](README.vi.md) | [Live Website, Launch Film & Demos](https://vnknowledge2014.github.io/primer-craft-skill/) | [Releases](https://github.com/vnknowledge2014/primer-craft-skill/releases)
 
 [![CI](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml)
 [![Pages](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/pages.yml/badge.svg)](https://vnknowledge2014.github.io/primer-craft-skill/)
@@ -91,6 +91,7 @@ primer install --skills-dir skills --targets hosts --project-dir /path/to/app
 
 ## Showcases Built With `primer-craft`
 
+- **[`site/`](site/) & [`video/`](video/)** — GitHub Pages product site (`GSAP 3.15 + ScrollTrigger + Lenis 1.3.26 + Taste Skill Stage.js`) featuring a 28s Apple-style **Launch Film** (`video/launch-film/`) and a 36s 4-chapter **Feature Demo** (`video/feature-demo/`) authored in HTML/CSS/GSAP and rendered deterministically with [**HyperFrames**](https://github.com/heygen-com/hyperframes).
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Mechanical 4 Hz watch primer (Lineage C Hybrid: 2D energy chain + lazy 3D cutaway + Witschi-style Timegrapher + 4 Bench Cases, Undo, 3-tier Hints, Juice, adaptive WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Bilingual EN/VI PureScript + FP + Functional DDD **19-chapter interactive Book & Lab** (76 static-first SVGs, 25 glossary terms, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Novice→IELTS Master 4-Skill English workbench grounded in **21 *English for Everyone* books** (`5,136` pages, `1,390` TOC units): Listening/Speaking/Reading/Writing labs, PARA Method AI Markdown notebook (`sql.js` WASM + IndexedDB), *Learning How to Learn* cockpit (Focused/Diffuse, SM-2, Chunking, Interleaving), Orbi mascot, live local Ollama `gemma4:31b-cloud` + offline fallback, Lighthouse `95/100/100/100/75`, and [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).

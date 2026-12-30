@@ -1,0 +1,174 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b0c0e;
+      font-family: "Inter", sans-serif;
+      color: #eef0f3;
+    }
+    #ch4-bg { position: absolute; inset: 0; background: #0b0c0e; }
+    #ch4-content { position: absolute; inset: 0; }
+    #ch4-chapter {
+      position: absolute;
+      top: 72px;
+      left: 140px;
+      font-size: 28px;
+      font-weight: 600;
+      color: #6b7bff;
+    }
+    #ch4-title {
+      position: absolute;
+      top: 120px;
+      left: 140px;
+      font-size: 54px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      color: #ffffff;
+    }
+    #ch4-cards {
+      position: absolute;
+      top: 224px;
+      left: 140px;
+      right: 140px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+    }
+    .ch4-card {
+      background: #181a1f;
+      border: 1px solid rgba(238, 240, 243, 0.16);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ch4-card img {
+      width: 100%;
+      height: 318px;
+      object-fit: cover;
+      object-position: top left;
+    }
+    .ch4-card-cap {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ch4-name {
+      font-size: 30px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .ch4-desc {
+      font-size: 28px;
+      color: #b5bcc7;
+    }
+    #ch4-hosts {
+      position: absolute;
+      left: 140px;
+      right: 140px;
+      top: 696px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 30px;
+      font-weight: 600;
+      color: #eef0f3;
+      padding: 22px 0;
+      border-top: 1px solid rgba(238, 240, 243, 0.14);
+    }
+    .ch4-host-item { color: #b5bcc7; }
+    #ch4-install {
+      position: absolute;
+      left: 140px;
+      right: 140px;
+      bottom: 84px;
+      background: #1f2de6;
+      border-radius: 16px;
+      padding: 32px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    #ch4-cmd {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+    #ch4-url {
+      font-size: 28px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="ch4" data-width="1920" data-height="1080">
+    <div id="ch4-bg"></div>
+    <div id="ch4-content" class="clip" data-start="0" data-duration="9" data-track-index="0">
+      <div id="ch4-chapter">Chapter 4 of 4 · Five Shells &amp; $0/month Hosting</div>
+      <div id="ch4-title">Ship live demos across 6 AI hosts</div>
+
+      <div id="ch4-cards">
+        <div class="ch4-card" id="cc-1">
+          <img src="assets/images/horology-lab.jpg" alt="Horology Lab" />
+          <div class="ch4-card-cap">
+            <div class="ch4-name">Horology Lab</div>
+            <div class="ch4-desc">Hybrid 2D + Three.js</div>
+          </div>
+        </div>
+        <div class="ch4-card" id="cc-2">
+          <img src="assets/images/typerail-lab.jpg" alt="TypeRail Lab" />
+          <div class="ch4-card-cap">
+            <div class="ch4-name">TypeRail Lab</div>
+            <div class="ch4-desc">19 bilingual chapters</div>
+          </div>
+        </div>
+        <div class="ch4-card" id="cc-3">
+          <img src="assets/images/fluent-orbit.jpg" alt="Fluent Orbit" />
+          <div class="ch4-card-cap">
+            <div class="ch4-name">Fluent Orbit</div>
+            <div class="ch4-desc">SQLite WASM + Ollama</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ch4-hosts">
+        <span>Installs across</span>
+        <span class="ch4-host-item">Claude Code</span>
+        <span class="ch4-host-item">Cursor</span>
+        <span class="ch4-host-item">Codex</span>
+        <span class="ch4-host-item">Copilot</span>
+        <span class="ch4-host-item">Qwen</span>
+        <span class="ch4-host-item">Antigravity</span>
+      </div>
+
+      <div id="ch4-install">
+        <div id="ch4-cmd">primer install --skills-dir skills --targets hosts</div>
+        <div id="ch4-url">v3.1.0 · MIT License</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#ch4-content", { x: 90, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 0);
+    ["#cc-1", "#cc-2", "#cc-3"].forEach((sel, idx) => {
+      tl.fromTo(
+        sel,
+        { opacity: 0, y: 42, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: "expo.out" },
+        0.3 + idx * 0.22
+      );
+    });
+    tl.fromTo("#ch4-hosts", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.42, ease: "power4.out" }, 1.5);
+    tl.fromTo("#ch4-install", { opacity: 0, y: 34, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: "expo.out" }, 2.15);
+
+    window.__timelines["ch4"] = tl;
+  </script>
+</template>

@@ -1,0 +1,178 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b0c0e;
+      font-family: "Inter", sans-serif;
+      color: #eef0f3;
+    }
+    #ch2-bg { position: absolute; inset: 0; background: #0b0c0e; }
+    #ch2-content {
+      position: absolute;
+      inset: 0;
+    }
+    #ch2-chapter {
+      position: absolute;
+      top: 86px;
+      left: 140px;
+      font-size: 28px;
+      font-weight: 600;
+      color: #6b7bff;
+    }
+    #ch2-title {
+      position: absolute;
+      top: 138px;
+      left: 140px;
+      font-size: 56px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      color: #ffffff;
+    }
+    #ch2-term {
+      position: absolute;
+      top: 248px;
+      left: 140px;
+      width: 1020px;
+      background: #14161b;
+      border: 1px solid rgba(238, 240, 243, 0.16);
+      border-radius: 18px;
+      padding: 36px 40px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      line-height: 1.62;
+      color: #eef0f3;
+    }
+    .ch2-line { white-space: nowrap; }
+    .ch2-cmd { color: #6b7bff; font-weight: 600; }
+    .ch2-ok { color: #4ade80; font-weight: 600; }
+    .ch2-dim { color: #b5bcc7; }
+    #ch2-stats {
+      position: absolute;
+      top: 248px;
+      left: 1196px;
+      right: 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .ch2-stat-card {
+      background: #181a1f;
+      border: 1px solid rgba(238, 240, 243, 0.16);
+      border-radius: 16px;
+      padding: 28px 34px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .ch2-num {
+      font-size: 56px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .ch2-num-accent { color: #6b7bff; }
+    .ch2-lbl {
+      font-size: 28px;
+      color: #b5bcc7;
+      text-align: right;
+    }
+    #ch2-bar-wrap {
+      position: absolute;
+      left: 140px;
+      right: 140px;
+      bottom: 96px;
+      background: #181a1f;
+      border-radius: 12px;
+      padding: 24px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 28px;
+      color: #eef0f3;
+    }
+    #ch2-pass {
+      background: #1f2de6;
+      color: #ffffff;
+      padding: 8px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 28px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="ch2" data-width="1920" data-height="1080">
+    <div id="ch2-bg"></div>
+    <div id="ch2-content" class="clip" data-start="0" data-duration="9" data-track-index="0">
+      <div id="ch2-chapter">Chapter 2 of 4 · Pure-std Rust Quality Gates</div>
+      <div id="ch2-title">Verified numerically before shipping</div>
+
+      <div id="ch2-term">
+        <div class="ch2-line ch2-cmd" id="tl-1">$ primer eval --skills-dir skills</div>
+        <div class="ch2-line" id="tl-2"><span class="ch2-ok">PASS</span> skills_audited: 13 / 13</div>
+        <div class="ch2-line" id="tl-3"><span class="ch2-ok">PASS</span> non_rust_scripts: 0</div>
+        <div class="ch2-line" id="tl-4"><span class="ch2-ok">PASS</span> routing_cases: 36 / 36</div>
+        <div class="ch2-line" id="tl-5"><span class="ch2-ok">PASS</span> mutation_probes: 12 / 12</div>
+        <div class="ch2-line ch2-dim" id="tl-6" style="margin-top:16px;">$ primer verify-svg site/index.html</div>
+        <div class="ch2-line" id="tl-7"><span class="ch2-ok">PASS</span> ui_emojis_found: 0 · errors: 0</div>
+        <div class="ch2-line ch2-dim" id="tl-8" style="margin-top:16px;">$ primer check-design DESIGN.md</div>
+        <div class="ch2-line" id="tl-9"><span class="ch2-ok">PASS</span> 9 / 9 sections · WCAG AA &gt;= 4.5:1</div>
+      </div>
+
+      <div id="ch2-stats">
+        <div class="ch2-stat-card" id="st-1">
+          <div class="ch2-num ch2-num-accent">13/13</div>
+          <div class="ch2-lbl">Grade-A skills<br />0 broken refs</div>
+        </div>
+        <div class="ch2-stat-card" id="st-2">
+          <div class="ch2-num">36/36</div>
+          <div class="ch2-lbl">Routing tests<br />deterministic</div>
+        </div>
+        <div class="ch2-stat-card" id="st-3">
+          <div class="ch2-num">12/12</div>
+          <div class="ch2-lbl">Mutation probes<br />incl. emoji ban</div>
+        </div>
+      </div>
+
+      <div id="ch2-bar-wrap">
+        <span>Zero Python/Bash/Node helper scripts · Rust 2024 (#![forbid(unsafe_code)])</span>
+        <span id="ch2-pass">CI · 3 / 3 Green</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#ch2-content", { x: 110, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 0);
+    tl.fromTo("#ch2-title", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.14);
+
+    // Terminal lines reveal cleanly in verification order
+    ["#tl-1", "#tl-2", "#tl-3", "#tl-4", "#tl-5", "#tl-6", "#tl-7", "#tl-8", "#tl-9"].forEach((sel, idx) => {
+      tl.fromTo(
+        sel,
+        { opacity: 0, x: -16 },
+        { opacity: 1, x: 0, duration: 0.28, ease: "power4.out" },
+        0.55 + idx * 0.34
+      );
+    });
+
+    // Right metric cards lock in smoothly
+    ["#st-1", "#st-2", "#st-3"].forEach((sel, idx) => {
+      tl.fromTo(
+        sel,
+        { opacity: 0, y: 36, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: "expo.out" },
+        1.15 + idx * 0.55
+      );
+    });
+
+    tl.fromTo("#ch2-bar-wrap", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.42, ease: "power4.out" }, 3.8);
+    tl.to("#ch2-content", { opacity: 0, y: -48, duration: 0.34, ease: "power3.in" }, 8.6);
+
+    window.__timelines["ch2"] = tl;
+  </script>
+</template>

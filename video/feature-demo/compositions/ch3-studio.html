@@ -1,0 +1,163 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #eef0f3;
+      font-family: "Inter", sans-serif;
+      color: #0b0c0e;
+    }
+    #ch3-bg { position: absolute; inset: 0; background: #eef0f3; }
+    #ch3-content { position: absolute; inset: 0; }
+    #ch3-chapter {
+      position: absolute;
+      top: 72px;
+      left: 140px;
+      font-size: 28px;
+      font-weight: 600;
+      color: #1f2de6;
+    }
+    #ch3-title {
+      position: absolute;
+      top: 120px;
+      left: 140px;
+      font-size: 54px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      color: #0b0c0e;
+    }
+    #ch3-frame {
+      position: absolute;
+      left: 140px;
+      top: 214px;
+      width: 1120px;
+      height: 700px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0b0c0e;
+      border: 1px solid rgba(11, 12, 14, 0.14);
+    }
+    .ch3-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1120px;
+      height: 700px;
+      object-fit: cover;
+      object-position: top left;
+    }
+    #ch3-side {
+      position: absolute;
+      left: 1304px;
+      right: 140px;
+      top: 214px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .ch3-note {
+      background: #ffffff;
+      border: 1px solid rgba(11, 12, 14, 0.12);
+      border-radius: 16px;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ch3-note-active {
+      background: #1f2de6;
+      border-color: #1f2de6;
+      color: #ffffff;
+    }
+    .ch3-n-num {
+      font-size: 46px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      font-variant-numeric: tabular-nums;
+    }
+    .ch3-n-lbl {
+      font-size: 28px;
+      line-height: 1.32;
+      color: #4b525e;
+    }
+    .ch3-note-active .ch3-n-lbl { color: rgba(255, 255, 255, 0.9); }
+    #ch3-pill {
+      position: absolute;
+      left: 140px;
+      bottom: 62px;
+      font-size: 28px;
+      font-weight: 500;
+      color: #4b525e;
+    }
+    #ch3-pill strong { color: #0b0c0e; }
+  </style>
+
+  <div id="root" data-composition-id="ch3" data-width="1920" data-height="1080">
+    <div id="ch3-bg"></div>
+    <div id="ch3-content" class="clip" data-start="0" data-duration="9" data-track-index="0">
+      <div id="ch3-chapter">Chapter 3 of 4 · 1:1 Interactive Lesson Studio</div>
+      <div id="ch3-title">From 21 PDFs to 1,387 playable lessons</div>
+
+      <div id="ch3-frame" data-layout-allow-overflow>
+        <img id="ch3-img-a" class="ch3-img" src="assets/images/english-coach-studio.jpg" alt="English Coach 1:1 Studio" />
+        <img id="ch3-img-b" class="ch3-img" src="assets/images/english-coach-roadmap.jpg" alt="English Coach Roadmap" style="opacity:0;" />
+      </div>
+
+      <div id="ch3-side">
+        <div class="ch3-note ch3-note-active" id="cn-1">
+          <div class="ch3-n-num">1,387 / 1,387</div>
+          <div class="ch3-n-lbl">Units precompiled with auto-bisection</div>
+        </div>
+        <div class="ch3-note" id="cn-2">
+          <div class="ch3-n-num">3,337</div>
+          <div class="ch3-n-lbl">Animated Concept Labs (5 interactive widgets)</div>
+        </div>
+        <div class="ch3-note" id="cn-3">
+          <div class="ch3-n-num">49,102</div>
+          <div class="ch3-n-lbl">Local DK audio tracks · 0 OS emojis</div>
+        </div>
+      </div>
+
+      <div id="ch3-pill"><strong>Full or partial precompile:</strong> all · roadmap · track · level · book · units</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#ch3-content", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0);
+    tl.fromTo("#ch3-frame", { scale: 0.94, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "expo.out" }, 0.14);
+
+    // Smooth punch-in onto Question Tags Concept Lab inside real screenshot
+    tl.fromTo(
+      "#ch3-img-a",
+      { scale: 1.0, x: 0, y: 0 },
+      { scale: 1.48, x: -130, y: -135, duration: 3.1, ease: "power2.inOut" },
+      0.7
+    );
+
+    // Swap cleanly to personalized Roadmap view at 4.2s
+    tl.to("#ch3-img-a", { opacity: 0, duration: 0.45, ease: "power2.inOut" }, 4.2);
+    tl.fromTo(
+      "#ch3-img-b",
+      { opacity: 0, scale: 1.08, x: 0, y: 0 },
+      { opacity: 1, scale: 1.0, x: 0, y: 0, duration: 0.65, ease: "expo.out" },
+      4.2
+    );
+
+    ["#cn-1", "#cn-2", "#cn-3"].forEach((sel, idx) => {
+      tl.fromTo(
+        sel,
+        { opacity: 0, x: 40 },
+        { opacity: 1, x: 0, duration: 0.46, ease: "expo.out" },
+        0.5 + idx * 0.45
+      );
+    });
+
+    tl.fromTo("#ch3-pill", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 2.2);
+    tl.to("#ch3-content", { x: -100, opacity: 0, duration: 0.34, ease: "power3.in" }, 8.6);
+
+    window.__timelines["ch3"] = tl;
+  </script>
+</template>

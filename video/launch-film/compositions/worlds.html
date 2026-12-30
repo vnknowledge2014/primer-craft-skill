@@ -1,0 +1,222 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b0c0e;
+      font-family: "Inter", sans-serif;
+      color: #eef0f3;
+    }
+    .w-bg {
+      position: absolute;
+      inset: 0;
+      background: #0b0c0e;
+    }
+    .w-panel {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b0c0e;
+    }
+    .w-img-box {
+      position: absolute;
+      left: 110px;
+      right: 110px;
+      top: 76px;
+      bottom: 220px;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #181a1f;
+      border: 1px solid rgba(238, 240, 243, 0.16);
+    }
+    .w-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1700px;
+      height: 1062px;
+      object-fit: cover;
+      object-position: top left;
+    }
+    .w-caption {
+      position: absolute;
+      left: 192px;
+      right: 192px;
+      bottom: 84px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .w-title {
+      font-size: 56px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      color: #ffffff;
+    }
+    .w-stat {
+      font-size: 32px;
+      font-weight: 400;
+      color: #b5bcc7;
+      white-space: nowrap;
+    }
+    .w-stat strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .w-tag {
+      display: inline-block;
+      margin-right: 16px;
+      padding: 6px 16px;
+      border-radius: 8px;
+      background: #1f2de6;
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+  </style>
+
+  <div id="root" data-composition-id="worlds" data-width="1920" data-height="1080">
+    <div class="w-bg"></div>
+
+    <!-- World 1: English Coach -->
+    <div id="w1" class="clip w-panel" data-start="0" data-duration="3.2" data-track-index="0" data-layout-allow-overflow>
+      <div id="w1-inner" style="position:absolute;inset:0;background:#0b0c0e;">
+        <div class="w-img-box" data-layout-allow-overflow>
+          <img id="w1-img" class="w-img" src="assets/images/english-coach-studio.jpg" alt="English Coach 1:1 Studio" />
+        </div>
+        <div class="w-caption" id="w1-cap">
+          <div class="w-title"><span class="w-tag">01 / 04</span>English Coach</div>
+          <div class="w-stat"><strong>1,387</strong> lessons · <strong>49,102</strong> DK audio tracks</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- World 2: Horology Lab -->
+    <div id="w2" class="clip w-panel" data-start="2.7" data-duration="3.3" data-track-index="1" data-layout-allow-overflow>
+      <div id="w2-inner" style="position:absolute;inset:0;background:#0b0c0e;">
+        <div class="w-img-box" data-layout-allow-overflow>
+          <img id="w2-img" class="w-img" src="assets/images/horology-lab.jpg" alt="Horology Lab 4 Hz watch primer" />
+        </div>
+        <div class="w-caption" id="w2-cap">
+          <div class="w-title"><span class="w-tag">02 / 04</span>Horology Lab</div>
+          <div class="w-stat"><strong>4.00 Hz</strong> 2D chain + lazy Three.js cutaway</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- World 3: TypeRail Lab -->
+    <div id="w3" class="clip w-panel" data-start="5.5" data-duration="3.3" data-track-index="2" data-layout-allow-overflow>
+      <div id="w3-inner" style="position:absolute;inset:0;background:#0b0c0e;">
+        <div class="w-img-box" data-layout-allow-overflow>
+          <img id="w3-img" class="w-img" src="assets/images/typerail-lab.jpg" alt="TypeRail Lab bilingual book" />
+        </div>
+        <div class="w-caption" id="w3-cap">
+          <div class="w-title"><span class="w-tag">03 / 04</span>TypeRail Lab</div>
+          <div class="w-stat"><strong>19</strong> bilingual chapters · <strong>Lighthouse 100</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- World 4: Fluent Orbit -->
+    <div id="w4" class="clip w-panel" data-start="8.3" data-duration="3.1" data-track-index="3" data-layout-allow-overflow>
+      <div id="w4-inner" style="position:absolute;inset:0;background:#0b0c0e;">
+        <div class="w-img-box" data-layout-allow-overflow>
+          <img id="w4-img" class="w-img" src="assets/images/fluent-orbit.jpg" alt="Fluent Orbit IELTS workbench" />
+        </div>
+        <div class="w-caption" id="w4-cap">
+          <div class="w-title"><span class="w-tag">04 / 04</span>Fluent Orbit</div>
+          <div class="w-stat"><strong>SQLite WASM</strong> · Local Ollama · Offline</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // World 1: English Coach — scale punch onto Concept Lab (stays visible under w2 wipe)
+    tl.fromTo(
+      "#w1-inner",
+      { x: 100, opacity: 0.9 },
+      { x: 0, opacity: 1, duration: 0.36, ease: "expo.out" },
+      0
+    );
+    tl.fromTo(
+      "#w1-img",
+      { scale: 1.0, x: 0, y: 0 },
+      { scale: 1.24, x: -120, y: -110, duration: 2.9, ease: "power2.inOut" },
+      0
+    );
+    tl.fromTo(
+      "#w1-cap",
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.34, ease: "power4.out" },
+      0.12
+    );
+
+    // World 2: Horology Lab — horizontal wipe match-cut OVER w1 (zero black gap)
+    tl.fromTo(
+      "#w2-inner",
+      { clipPath: "inset(0 0 0 100%)" },
+      { clipPath: "inset(0 0 0 0%)", duration: 0.44, ease: "expo.out" },
+      2.7
+    );
+    tl.fromTo(
+      "#w2-img",
+      { scale: 1.08, x: 0, y: 0 },
+      { scale: 1.0, x: 0, y: 0, duration: 2.9, ease: "power2.out" },
+      2.7
+    );
+    tl.fromTo(
+      "#w2-cap",
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.34, ease: "power4.out" },
+      2.9
+    );
+
+    // World 3: TypeRail Lab — upward shutter reveal OVER w2 (zero black gap)
+    tl.fromTo(
+      "#w3-inner",
+      { clipPath: "inset(100% 0 0 0)" },
+      { clipPath: "inset(0% 0 0 0)", duration: 0.44, ease: "expo.out" },
+      5.5
+    );
+    tl.fromTo(
+      "#w3-img",
+      { scale: 1.02, y: 0 },
+      { scale: 1.18, y: -90, duration: 2.9, ease: "power2.inOut" },
+      5.5
+    );
+    tl.fromTo(
+      "#w3-cap",
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.34, ease: "power4.out" },
+      5.7
+    );
+
+    // World 4: Fluent Orbit — crisp right-to-left wipe + settle OVER w3 (zero black gap)
+    tl.fromTo(
+      "#w4-inner",
+      { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", duration: 0.46, ease: "expo.out" },
+      8.3
+    );
+    tl.fromTo(
+      "#w4-img",
+      { scale: 1.12, x: -40 },
+      { scale: 1.0, x: 0, duration: 2.8, ease: "power2.out" },
+      8.3
+    );
+    tl.fromTo(
+      "#w4-cap",
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.34, ease: "power4.out" },
+      8.5
+    );
+
+    window.__timelines["worlds"] = tl;
+  </script>
+</template>

@@ -1,0 +1,134 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b0c0e;
+      font-family: "Inter", sans-serif;
+      color: #eef0f3;
+    }
+    #sp-bg {
+      position: absolute;
+      inset: 0;
+      background: #0b0c0e;
+    }
+    #sp-flash {
+      position: absolute;
+      inset: 0;
+      background: #1f2de6;
+    }
+    #sp-grid {
+      position: absolute;
+      left: 192px;
+      right: 192px;
+      top: 250px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 48px;
+    }
+    .sp-card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 48px 40px;
+      background: #181a1f;
+      border-radius: 20px;
+      border: 1px solid rgba(238, 240, 243, 0.14);
+    }
+    .sp-num {
+      font-size: 164px;
+      font-weight: 600;
+      letter-spacing: -0.05em;
+      line-height: 0.94;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .sp-num-cobalt {
+      color: #6b7bff;
+    }
+    .sp-lbl {
+      font-size: 32px;
+      font-weight: 500;
+      color: #eef0f3;
+      line-height: 1.25;
+    }
+    .sp-sub {
+      font-size: 28px;
+      color: #b5bcc7;
+      line-height: 1.35;
+    }
+    #sp-foot {
+      position: absolute;
+      left: 192px;
+      right: 192px;
+      top: 850px;
+      display: flex;
+      justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #b5bcc7;
+      letter-spacing: -0.01em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="specs" data-width="1920" data-height="1080">
+    <div id="sp-bg"></div>
+    <div id="sp-flash" class="clip" data-start="0" data-duration="0.45" data-track-index="0"></div>
+
+    <div id="sp-wrap" class="clip" data-start="0.1" data-duration="3.9" data-track-index="1" style="position:absolute;inset:0;">
+      <div id="sp-grid">
+        <div class="sp-card" id="sc-1">
+          <div class="sp-num sp-num-cobalt">$0</div>
+          <div class="sp-lbl">Monthly server floor</div>
+          <div class="sp-sub">Static Pages + SQLite WASM + local Ollama</div>
+        </div>
+        <div class="sp-card" id="sc-2">
+          <div class="sp-num">0</div>
+          <div class="sp-lbl">External Rust crates</div>
+          <div class="sp-sub">Pure-std Rust 2024 CLI with 11 subcommands</div>
+        </div>
+        <div class="sp-card" id="sc-3">
+          <div class="sp-num">5</div>
+          <div class="sp-lbl">Delivery targets</div>
+          <div class="sp-sub">Web · Chat · Desktop · Mobile · Smart TV</div>
+        </div>
+      </div>
+
+      <div id="sp-foot">#![forbid(unsafe_code)]  ·  13 Grade-A skills  ·  MIT License</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Cobalt keynote flash wipe into obsidian grid
+    tl.fromTo(
+      "#sp-flash",
+      { clipPath: "inset(0 0 0 0)" },
+      { clipPath: "inset(0 0 100% 0)", duration: 0.36, ease: "expo.inOut" },
+      0
+    );
+
+    ["#sc-1", "#sc-2", "#sc-3"].forEach((sel, idx) => {
+      tl.fromTo(
+        sel,
+        { opacity: 0, y: 54, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.56, ease: "expo.out" },
+        0.26 + idx * 0.24
+      );
+    });
+
+    tl.fromTo(
+      "#sp-foot",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.42, ease: "power4.out" },
+      1.12
+    );
+
+    // Subtle exit fade
+    tl.to("#sp-wrap", { opacity: 0, scale: 0.96, duration: 0.28, ease: "power3.in" }, 3.68);
+
+    window.__timelines["specs"] = tl;
+  </script>
+</template>

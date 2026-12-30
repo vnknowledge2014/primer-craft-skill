@@ -1,0 +1,214 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #eef0f3;
+      font-family: "Inter", sans-serif;
+      color: #0b0c0e;
+    }
+    #rev-bg {
+      position: absolute;
+      inset: 0;
+      background: #eef0f3;
+    }
+    #rev-stage {
+      position: absolute;
+      left: 192px;
+      right: 192px;
+      top: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 54px;
+    }
+    #rev-head-row {
+      display: flex;
+      align-items: baseline;
+      gap: 28px;
+      flex-wrap: nowrap;
+      font-size: 92px;
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+    }
+    #rev-slot-mask {
+      display: inline-block;
+      height: 1.12em;
+      overflow: hidden;
+      background: #1f2de6;
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 0 28px;
+      vertical-align: bottom;
+    }
+    #rev-slot-track {
+      display: flex;
+      flex-direction: column;
+    }
+    .rev-slot-word {
+      height: 1.12em;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    #rev-term {
+      width: 1536px;
+      background: #0b0c0e;
+      color: #eef0f3;
+      border-radius: 18px;
+      padding: 46px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    #rev-term-cmd {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 38px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+    #rev-prompt {
+      color: #6b7bff;
+      font-weight: 700;
+    }
+    #rev-pills {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .rev-pill {
+      padding: 12px 24px;
+      border-radius: 10px;
+      background: #181a1f;
+      border: 1px solid rgba(238, 240, 243, 0.22);
+      color: #eef0f3;
+      font-size: 28px;
+      font-weight: 500;
+    }
+    .rev-pill-cobalt {
+      background: #1f2de6;
+      border-color: #1f2de6;
+      color: #ffffff;
+    }
+    #rev-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 30px;
+      color: #b5bcc7;
+      padding-top: 12px;
+      border-top: 1px solid rgba(238, 240, 243, 0.14);
+    }
+    #rev-meta-row strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+  </style>
+
+  <div id="root" data-composition-id="reveal" data-width="1920" data-height="1080">
+    <div id="rev-bg"></div>
+    <div id="rev-stage" class="clip" data-start="0" data-duration="4.8" data-track-index="0">
+      <div id="rev-head-row">
+        <span id="rev-prefix">Turn</span>
+        <div id="rev-slot-mask" data-layout-allow-overflow>
+          <div id="rev-slot-track" data-layout-allow-overflow>
+            <div class="rev-slot-word">PDFs</div>
+            <div class="rev-slot-word">Books</div>
+            <div class="rev-slot-word">Specs</div>
+            <div class="rev-slot-word">ideas</div>
+          </div>
+        </div>
+        <span id="rev-suffix">into labs.</span>
+      </div>
+
+      <div id="rev-term">
+        <div id="rev-term-cmd">
+          <span id="rev-prompt">&gt;</span>
+          <span id="rev-cmd-text">/primer "Turn 21 PDFs into an interactive coach"</span>
+        </div>
+        <div id="rev-pills">
+          <span class="rev-pill rev-pill-cobalt" id="rp-1">OpenSpec × BMAD v7</span>
+          <span class="rev-pill" id="rp-2">primer-architect</span>
+          <span class="rev-pill" id="rp-3">primer-play</span>
+          <span class="rev-pill" id="rp-4">primer-local-ai</span>
+          <span class="rev-pill" id="rp-5">primer-verify</span>
+        </div>
+        <div id="rev-meta-row">
+          <span><strong>Pure-std Rust</strong> (0 crates)</span>
+          <span><strong>13 skills</strong> · 0 non-Rust</span>
+          <span><strong>$0 / month</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#rev-head-row",
+      { opacity: 0, y: 36 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" },
+      0.08
+    );
+
+    // Slot-machine vertical roll across 4 source types
+    tl.fromTo(
+      "#rev-slot-track",
+      { yPercent: 0 },
+      { yPercent: -25, duration: 0.28, ease: "power3.inOut" },
+      0.62
+    );
+    tl.to(
+      "#rev-slot-track",
+      { yPercent: -50, duration: 0.28, ease: "power3.inOut" },
+      1.05
+    );
+    tl.to(
+      "#rev-slot-track",
+      { yPercent: -75, duration: 0.34, ease: "expo.out" },
+      1.48
+    );
+
+    // Terminal slab rises cleanly
+    tl.fromTo(
+      "#rev-term",
+      { opacity: 0, y: 64, scale: 0.96 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.58, ease: "expo.out" },
+      0.85
+    );
+    tl.fromTo(
+      "#rev-cmd-text",
+      { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", duration: 0.95, ease: "power2.out" },
+      1.25
+    );
+
+    ["#rp-1", "#rp-2", "#rp-3", "#rp-4", "#rp-5"].forEach((sel, idx) => {
+      tl.fromTo(
+        sel,
+        { opacity: 0, y: 18, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "power4.out" },
+        2.05 + idx * 0.1
+      );
+    });
+
+    tl.fromTo(
+      "#rev-meta-row",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.36, ease: "power4.out" },
+      1.82
+    );
+
+    // Exit glide into Worlds
+    tl.to("#rev-stage", { opacity: 0, x: -72, duration: 0.32, ease: "power3.in" }, 4.42);
+
+    window.__timelines["reveal"] = tl;
+  </script>
+</template>

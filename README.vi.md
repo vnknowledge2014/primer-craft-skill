@@ -1,6 +1,6 @@
 # Primer Craft v3.1.0 — Bộ Skill SOTA Tạo Ứng Dụng Học Tập Trực Quan
 
-> [English](README.md) | **Tiếng Việt** | [Website & Demo trực tiếp](https://vnknowledge2014.github.io/primer-craft-skill/) | [Bản phát hành](https://github.com/vnknowledge2014/primer-craft-skill/releases)
+> [English](README.md) | **Tiếng Việt** | [Website, Phim ra mắt & Demo trực tiếp](https://vnknowledge2014.github.io/primer-craft-skill/) | [Bản phát hành](https://github.com/vnknowledge2014/primer-craft-skill/releases)
 
 [![CI](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml)
 [![Pages](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/pages.yml/badge.svg)](https://vnknowledge2014.github.io/primer-craft-skill/)
@@ -92,6 +92,7 @@ primer install --skills-dir skills --targets hosts --project-dir /duong/dan/du-a
 
 ## Bốn Dự Án Minh Họa Đã Xây Bằng `primer-craft`
 
+- **[`site/`](site/) & [`video/`](video/)** — Website sản phẩm trên GitHub Pages (`GSAP 3.15 + ScrollTrigger + Lenis 1.3.26 + Taste Skill Stage.js`), tích hợp **Phim ra mắt kiểu Apple 28s** (`video/launch-film/`) và **Video Demo 4 chương 36s** (`video/feature-demo/`) dựng bằng HTML/CSS/GSAP và xuất MP4 tất định qua [**HyperFrames**](https://github.com/heygen-com/hyperframes).
 - **[`showcase/horology-lab/`](showcase/horology-lab/)** — Lab học cơ chế đồng hồ cơ 4 Hz (Lineage C Hybrid: SVG chuỗi năng lượng + 3D cutaway lazy-load + máy đo Timegrapher + 4 bài thực hành, Undo, Hint 3 tầng, Juice, WebAudio).
 - **[`showcase/typerail-lab/`](showcase/typerail-lab/)** — Sách & Lab tương tác song ngữ EN/VI **19 chương** về PureScript + Lập trình hàm + Functional DDD (76 SVG tĩnh ưu tiên, 25 thuật ngữ, 3 Boss Arenas, Lighthouse `100/100/100/100`).
 - **[`showcase/fluent-orbit/`](showcase/fluent-orbit/)** — Ứng dụng học tiếng Anh Novice→IELTS Master 4 kỹ năng dựa trên **21 sách *English for Everyone*** (`5,136` trang, `1,390` unit thật): Listening/Speaking/Reading/Writing, Sổ tay Markdown **PARA Method** có AI (`sql.js` WASM + IndexedDB), buồng lái ***Learning How to Learn*** (Focused/Diffuse, SM-2, Chunking, Interleaving), mascot Orbi kiểu Duolingo, kết nối Ollama local `gemma4:31b-cloud` + dự phòng offline, Lighthouse `95/100/100/100/75`, kèm [`SKILL_EVALUATION_REPORT.md`](showcase/fluent-orbit/SKILL_EVALUATION_REPORT.md).

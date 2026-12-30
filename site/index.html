@@ -3,25 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>document.documentElement.classList.add('js')</script>
   <title>Primer Craft v3.1 | Turn Books into Interactive Learning Labs</title>
   <meta name="description" content="One slash command (/primer), a zero-dependency Rust CLI (11 subcommands), and 13 Grade-A skills (OpenSpec x BMAD v7) that turn any book, PDF, or concept into an interactive learning app at $0/month.">
   <meta property="og:title" content="Primer Craft v3.1 | Turn Books into Interactive Learning Labs">
-  <meta property="og:description" content="Zero-dependency Rust CLI + 13 AI skills for interactive primers, local Ollama tutors, and $0/month static hosting.">
+  <meta property="og:description" content="Apple-style launch film, 4-chapter live demo, zero-dependency Rust CLI, and 13 AI skills for interactive primers at $0/month.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vnknowledge2014.github.io/primer-craft-skill/">
+  <meta property="og:image" content="https://vnknowledge2014.github.io/primer-craft-skill/media/primer-launch-poster.jpg">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./scenes/stage.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div id="live-status" class="sr-only" aria-live="polite"></div>
 
-  <div class="site-hero">
-    <header class="site-header">
-      <a class="wordmark" href="#">
+  <header class="site-header-wrap">
+    <div class="site-header">
+      <a class="wordmark" href="#film">
         <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
           <rect width="32" height="32" rx="6" fill="#1f2de6"/>
           <path d="M9 22V10h7.5a4.5 4.5 0 0 1 0 9H9" stroke="#ffffff" stroke-width="2.75" stroke-linecap="square"/>
@@ -31,61 +34,131 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <ul class="nav-links">
+          <li><a href="#demo">Demo</a></li>
           <li><a href="#router">Router</a></li>
           <li><a href="#showcases">Showcases</a></li>
-          <li><a href="#compare">Compare</a></li>
           <li><a href="#faq">FAQ</a></li>
         </ul>
         <a class="btn btn-primary" href="#install">Install v3.1.0</a>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <div class="hero-stage">
-      <div class="sentence-wrap">
-        <h1 class="hero-title" id="hero-title">
-          <span class="mask-line"><span class="mask-inner">Books become</span></span>
-          <span class="mask-line"><span class="mask-inner">playable labs</span></span>
-        </h1>
-
-        <div class="hero-chips-row hero-chips-fade">
-          <div class="hero-chip chip-top" data-ui>
-            <div class="chip-row">
-              <span>Target</span>
-              <span class="chip-val" id="chip-target-val">Web PWA</span>
-            </div>
-            <button type="button" class="chip-btn" id="chip-target-btn">Next: Tauri v2</button>
+  <main id="main">
+    <!-- 1. Hero + Apple Launch Film Theater (Dark Obsidian · GSAP Opening Window) -->
+    <section class="scene hero-scene" id="film" data-scene="launch-opening" data-options='{"hold":0.9}' aria-label="Primer Craft Launch Film">
+      <div class="scene-stage hero-stage">
+        <div class="hero-copy-block">
+          <h1 class="hero-title">
+            <span class="mask-line"><span class="mask-inner">Books become</span></span>
+            <span class="mask-line"><span class="mask-inner">playable labs</span></span>
+          </h1>
+          <p class="hero-sub hero-fade">One slash command and a pure-std Rust CLI turn books into playable learning labs at $0/month.</p>
+          <div class="hero-actions hero-fade">
+            <a class="btn btn-primary" href="#install">Install v3.1.0</a>
+            <a class="btn btn-ghost-hero" href="#demo">Watch feature demo</a>
           </div>
+        </div>
 
-          <div class="hero-chip chip-mid" data-ui>
-            <label class="chip-row" for="chip-weight-input">
-              <span>Model tier</span>
-              <span class="chip-val" id="chip-weight-val">Flash (360)</span>
-            </label>
-            <input type="range" class="chip-range" id="chip-weight-input" min="300" max="600" step="10" value="360">
+        <div class="launch-theater">
+          <div class="video-frame">
+            <video
+              id="launch-video"
+              src="./media/primer-launch.mp4"
+              poster="./media/primer-launch-poster.jpg"
+              width="1280"
+              height="720"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              aria-label="Primer Craft v3.1 Apple-style product launch film"
+            ></video>
           </div>
-
-          <div class="hero-chip chip-low" data-ui>
-            <div class="chip-row">
-              <span>Hosting</span>
-              <span class="chip-val" id="chip-cloud-val">$0 Tier 0</span>
+          <div class="launch-caption-bar" data-ui>
+            <span class="theater-label">Launch film · 28 seconds</span>
+            <div class="theater-controls">
+              <button type="button" class="theater-btn" id="launch-toggle" aria-label="Pause launch film">Pause</button>
+              <button type="button" class="theater-btn" id="launch-restart" aria-label="Restart launch film">Restart</button>
+              <button type="button" class="theater-btn" id="launch-fs" aria-label="Open launch film fullscreen">Fullscreen</button>
             </div>
-            <button type="button" class="chip-btn" id="chip-cloud-btn" aria-pressed="false">Switch to offline</button>
           </div>
         </div>
       </div>
+    </section>
 
-      <p class="hero-sub hero-fade">One slash command and a zero-dependency Rust CLI turn PDFs, books, and specs into interactive learning apps hosted at $0 per month.</p>
+    <!-- 2. Feature Demo Theater (Archival Light · 4 Interactive Chapter Jumps) -->
+    <section class="section demo-section" id="demo" aria-labelledby="demo-heading">
+      <div class="wrap">
+        <div class="demo-head" data-reveal>
+          <h2 class="sec-heading" id="demo-heading">See every workflow live</h2>
+          <p class="demo-lead">Jump straight to any chapter in the 36-second product walkthrough.</p>
+        </div>
 
-      <div class="hero-actions hero-fade">
-        <a class="btn btn-primary" href="#install">Install v3.1.0</a>
-        <a class="btn btn-ghost-hero" href="https://github.com/vnknowledge2014/primer-craft-skill">GitHub repository</a>
+        <div class="demo-theater" data-reveal>
+          <div class="demo-video-frame">
+            <video
+              id="demo-video"
+              src="./media/primer-demo.mp4"
+              poster="./media/primer-demo-poster.jpg"
+              width="1280"
+              height="720"
+              muted
+              playsinline
+              controls
+              preload="metadata"
+              aria-label="Primer Craft v3.1 four-chapter feature demo walkthrough"
+            ></video>
+          </div>
+          <div class="chapter-grid" data-ui role="tablist" aria-label="Demo chapters">
+            <button type="button" class="chapter-btn is-active" role="tab" aria-selected="true" data-seek="0">
+              <span class="chapter-time">0:00</span>
+              <span class="chapter-title">/primer auto-router</span>
+            </button>
+            <button type="button" class="chapter-btn" role="tab" aria-selected="false" data-seek="9">
+              <span class="chapter-time">0:09</span>
+              <span class="chapter-title">Rust quality gates</span>
+            </button>
+            <button type="button" class="chapter-btn" role="tab" aria-selected="false" data-seek="18">
+              <span class="chapter-time">0:18</span>
+              <span class="chapter-title">1:1 book studio</span>
+            </button>
+            <button type="button" class="chapter-btn" role="tab" aria-selected="false" data-seek="27">
+              <span class="chapter-time">0:27</span>
+              <span class="chapter-title">Five shells at $0</span>
+            </button>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <p class="hero-readout hero-fade" id="hero-readout">Web PWA: Cloudflare Pages + SQLite WASM at $0/month. Flash (1 skill/step). Static host $0/month + BYOK proxy.</p>
-    </div>
-  </div>
+    <!-- 3. Editorial Statement & Rolling Spec Figures (Dark Obsidian) -->
+    <section class="statement-section" aria-label="Platform numbers">
+      <div class="wrap">
+        <p class="ink-statement" data-fill>Pure Rust std, zero cloud bills, and real browser apps.</p>
+        <div class="figures-row" data-reveal>
+          <div class="figure-item">
+            <p class="figure-num"><span data-roll>1,387</span></p>
+            <p class="figure-label">Compiled interactive lessons</p>
+          </div>
+          <div class="figure-item">
+            <p class="figure-num"><span data-roll>13</span></p>
+            <p class="figure-label">Grade-A specialist skills</p>
+          </div>
+          <div class="figure-item">
+            <p class="figure-num"><span data-roll>11</span></p>
+            <p class="figure-label">Zero-dep Rust CLI commands</p>
+          </div>
+          <div class="figure-item">
+            <p class="figure-num figure-accent">$0</p>
+            <p class="figure-label">Monthly Tier 0 hosting floor</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <main id="main">
+    <!-- 4. Live Interactive /primer Router -->
     <section class="section router-section" id="router" aria-labelledby="router-heading">
       <div class="wrap">
         <div class="router-label-row" data-reveal>
@@ -144,69 +217,60 @@
       </div>
     </section>
 
-    <section class="section" id="showcases" aria-labelledby="showcases-heading">
-      <div class="wrap proof-grid">
-        <div class="proof-sticky" data-reveal>
-          <h2 class="sec-heading" id="showcases-heading">One command, four proofs</h2>
-          <p>Every showcase below was built from real source material with the same CLI and skills.</p>
-        </div>
-        <div class="stage-col">
+    <!-- 5. Four Showcases — Held Product Stage (Desktop) / Stacked Stages (Phone & Reduced Motion) -->
+    <section class="scene section reel-section" id="showcases" data-scene="showcase-reel" data-options='{"hold":2.2}' aria-labelledby="showcases-heading">
+      <div class="scene-stage reel-stage">
+        <div class="wrap reel-wrap">
+          <div class="reel-left">
+            <div class="reel-top">
+              <h2 class="sec-heading" id="showcases-heading">One command, four proofs</h2>
+              <p class="reel-count" aria-live="polite">1 of 4</p>
+            </div>
 
-          <article class="stage" data-reveal>
-            <p><strong>First, scan the source.</strong> English Coach turns 21 English for Everyone PDFs into 1,387 compiled 1:1 interactive lessons with 3,337 Concept Labs, 26,028 playable items, and 49,102 local DK audio tracks, plus an AI placement interview and zero-emoji Studio UI.</p>
-            <figure>
-              <a class="shot-frame" href="https://github.com/vnknowledge2014/primer-craft-skill/tree/main/showcase/english-coach">
-                <img src="./images/english-coach-studio.jpg" width="1280" height="800" loading="lazy" alt="English Coach 1:1 Interactive Lesson Studio showing unit Making Conversation with Concept Lab and exercises">
-              </a>
-              <figcaption>
-                <span>English Coach: 1,387/1,387 units compiled with Vision AI</span>
+            <ol class="reel-steps">
+              <li class="reel-step is-active">
+                <img class="reel-inline-img" src="./images/english-coach-studio.jpg" width="1280" height="800" loading="lazy" alt="English Coach 1:1 Interactive Lesson Studio">
+                <p class="reel-step-title">English Coach</p>
+                <p class="reel-step-copy">Turns 21 PDFs into 1,387 compiled 1:1 interactive lessons with 3,337 Concept Labs, 26,028 playable items, and 49,102 local DK audio tracks.</p>
                 <a class="demo-link" href="https://github.com/vnknowledge2014/primer-craft-skill/tree/main/showcase/english-coach">View local app source</a>
-              </figcaption>
-            </figure>
-          </article>
+              </li>
 
-          <article class="stage" data-reveal>
-            <p><strong>Next, model the mechanics.</strong> Horology Lab teaches a 4 Hz mechanical watch through a live 2D energy chain, lazy-loaded procedural Three.js cutaway, Witschi-style timegrapher, undo stack, three-tier Socratic hints, and four diagnostic bench cases.</p>
-            <figure>
-              <a class="shot-frame" href="./demos/horology-lab/">
-                <img src="./images/horology-lab.jpg" width="1280" height="800" loading="lazy" alt="Horology Lab interactive 4 Hz mechanical watch primer with energy chain and controls">
-              </a>
-              <figcaption>
-                <span>Horology Lab: Hybrid 2D SVG + lazy 3D cutaway</span>
+              <li class="reel-step">
+                <img class="reel-inline-img" src="./images/horology-lab.jpg" width="1280" height="800" loading="lazy" alt="Horology Lab interactive 4 Hz mechanical watch primer">
+                <p class="reel-step-title">Horology Lab</p>
+                <p class="reel-step-copy">Teaches a 4 Hz mechanical watch through a live 2D energy chain, lazy Three.js cutaway, Witschi-style timegrapher, undo stack, and 4 bench cases.</p>
                 <a class="demo-link" href="./demos/horology-lab/">Open live demo</a>
-              </figcaption>
-            </figure>
-          </article>
+              </li>
 
-          <article class="stage" data-reveal>
-            <p><strong>Then, author clear lessons.</strong> TypeRail Lab condenses two books into a 19-chapter bilingual English and Vietnamese course on PureScript, functional programming, and DDD, backed by 76 static-first SVGs, three boss arenas, and Lighthouse 100 across all four scores.</p>
-            <figure>
-              <a class="shot-frame" href="./demos/typerail-lab/">
-                <img src="./images/typerail-lab.jpg" width="1280" height="800" loading="lazy" alt="TypeRail Lab bilingual PureScript, Functional Programming, and DDD interactive book">
-              </a>
-              <figcaption>
-                <span>TypeRail Lab: 19 chapters, 76 SVGs, Lighthouse 100</span>
+              <li class="reel-step">
+                <img class="reel-inline-img" src="./images/typerail-lab.jpg" width="1280" height="800" loading="lazy" alt="TypeRail Lab bilingual PureScript and DDD book">
+                <p class="reel-step-title">TypeRail Lab</p>
+                <p class="reel-step-copy">Condenses two books into 19 bilingual EN/VI chapters on PureScript, FP, and DDD with 76 static SVGs and Lighthouse 100 across all scores.</p>
                 <a class="demo-link" href="./demos/typerail-lab/">Open live demo</a>
-              </figcaption>
-            </figure>
-          </article>
+              </li>
 
-          <article class="stage" data-reveal>
-            <p><strong>Finally, ship at zero cost.</strong> Fluent Orbit runs a four-skill IELTS workbench in the browser using SQLite WASM and IndexedDB for its PARA notebook, SM-2 spaced repetition, local Ollama integration, and a full offline fallback.</p>
-            <figure>
-              <a class="shot-frame" href="./demos/fluent-orbit/">
-                <img src="./images/fluent-orbit.jpg" width="1280" height="800" loading="lazy" alt="Fluent Orbit four-skill English IELTS workbench with PARA notebook and learning cockpit">
-              </a>
-              <figcaption>
-                <span>Fluent Orbit: SQLite WASM + local Ollama tutor</span>
+              <li class="reel-step">
+                <img class="reel-inline-img" src="./images/fluent-orbit.jpg" width="1280" height="800" loading="lazy" alt="Fluent Orbit four-skill English IELTS workbench">
+                <p class="reel-step-title">Fluent Orbit</p>
+                <p class="reel-step-copy">Runs a four-skill IELTS workbench in the browser using SQLite WASM, IndexedDB PARA notes, SM-2 review, local Ollama, and offline fallback.</p>
                 <a class="demo-link" href="./demos/fluent-orbit/">Open live demo</a>
-              </figcaption>
-            </figure>
-          </article>
+              </li>
+            </ol>
+          </div>
+
+          <div class="reel-right" aria-hidden="true">
+            <div class="reel-viewport">
+              <img class="reel-frame-img is-on" src="./images/english-coach-studio.jpg" width="1280" height="800" loading="lazy" alt="">
+              <img class="reel-frame-img" src="./images/horology-lab.jpg" width="1280" height="800" loading="lazy" alt="">
+              <img class="reel-frame-img" src="./images/typerail-lab.jpg" width="1280" height="800" loading="lazy" alt="">
+              <img class="reel-frame-img" src="./images/fluent-orbit.jpg" width="1280" height="800" loading="lazy" alt="">
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- 6. Comparison Grid -->
     <section class="section" id="compare" aria-labelledby="compare-heading">
       <div class="wrap">
         <h2 class="sec-heading compare-head" id="compare-heading" data-reveal>How Primer Craft compares</h2>
@@ -277,6 +341,7 @@
       </div>
     </section>
 
+    <!-- 7. Quiet Host Proof Row -->
     <section class="proof-section" aria-labelledby="hosts-heading">
       <div class="wrap">
         <div class="proof-row" data-reveal>
@@ -293,6 +358,7 @@
       </div>
     </section>
 
+    <!-- 8. Exclusive FAQ Accordion -->
     <section class="section" id="faq" aria-labelledby="faq-heading">
       <div class="wrap faq-layout">
         <div class="faq-sticky" data-reveal>
@@ -373,6 +439,7 @@
       </div>
     </section>
 
+    <!-- 9. Balanced 3-Tile CTA Action Board -->
     <section class="cta-section" id="install" aria-labelledby="install-heading">
       <div class="cta-board">
         <div class="cta-flank-img" data-reveal>
@@ -381,7 +448,7 @@
 
         <div class="cta-center" data-reveal>
           <h2 class="sec-heading" id="install-heading">Install in one command</h2>
-          <p>Build the zero-dependency Rust CLI, then sync <code>/primer</code> into Claude Code, Cursor, Codex, Copilot, Qwen, and Antigravity.</p>
+          <p>Download a prebuilt binary or build from source, then sync <code>/primer</code> into Claude Code, Cursor, Codex, Copilot, Qwen, and Antigravity.</p>
           <div class="install-box" data-ui>
             <pre aria-label="Install Primer Craft CLI command" tabindex="0"><code id="install-cmd">git clone https://github.com/vnknowledge2014/primer-craft-skill.git && cd primer-craft-skill && cargo install --path crates/primer-cli --force</code></pre>
             <button type="button" class="copy-btn" data-copy-target="install-cmd">Copy</button>
@@ -414,6 +481,11 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+  <script src="./scenes/stage.js"></script>
+  <script src="./scenes/primer-scenes.js"></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

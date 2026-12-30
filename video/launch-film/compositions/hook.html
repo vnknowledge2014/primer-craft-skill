@@ -1,0 +1,180 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b0c0e;
+      font-family: "Inter", sans-serif;
+    }
+    #hook-bg {
+      position: absolute;
+      inset: 0;
+      background: #0b0c0e;
+    }
+    #hook-frame {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #hook-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      object-position: top left;
+    }
+    #hook-plate {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 270px;
+      background: #0b0c0e;
+      opacity: 0.92;
+    }
+    #hook-scrim {
+      position: absolute;
+      inset: 0;
+      background: #0b0c0e;
+      opacity: 0.16;
+    }
+    #hook-line-a,
+    #hook-line-b {
+      position: absolute;
+      left: 192px;
+      right: 192px;
+      bottom: 118px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 24px;
+      font-size: 96px;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      color: #eef0f3;
+      text-align: center;
+    }
+    .hook-w {
+      display: inline-block;
+    }
+    #hook-accent-pill {
+      display: inline-block;
+      background: #1f2de6;
+      color: #ffffff;
+      padding: 6px 26px 12px;
+      border-radius: 14px;
+    }
+    #hook-badge {
+      position: absolute;
+      top: 84px;
+      left: 192px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #181a1f;
+      border: 1px solid rgba(238, 240, 243, 0.2);
+      color: #eef0f3;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    #hook-badge-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 99px;
+      background: #1f2de6;
+    }
+  </style>
+
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="hook-bg"></div>
+    <div id="hook-frame" class="clip" data-start="0" data-duration="4.4" data-track-index="0" data-layout-allow-overflow>
+      <img id="hook-img" src="assets/images/english-coach-studio.jpg" alt="English Coach interactive lesson studio" />
+      <div id="hook-scrim"></div>
+      <div id="hook-plate"></div>
+    </div>
+
+    <div id="hook-badge" class="clip" data-start="0.25" data-duration="4.05" data-track-index="1">
+      <div id="hook-badge-wrap" style="display:flex;align-items:center;gap:12px;">
+        <span id="hook-badge-dot"></span>
+        <span>Primer Craft v3.1 · Live Build</span>
+      </div>
+    </div>
+
+    <div id="hook-line-a" class="clip" data-start="0.1" data-duration="2.1" data-track-index="2">
+      <span class="hook-w" id="ha-1">Static</span>
+      <span class="hook-w" id="ha-2">books</span>
+      <span class="hook-w" id="ha-3">don't</span>
+      <span class="hook-w" id="ha-4">teach.</span>
+    </div>
+
+    <div id="hook-line-b" class="clip" data-start="2.05" data-duration="2.3" data-track-index="3">
+      <span class="hook-w" id="hb-pill"><span id="hook-accent-pill">Playable labs</span></span>
+      <span class="hook-w" id="hb-do">do.</span>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Cinematic opening shutter revealing real English Coach studio
+    tl.fromTo(
+      "#hook-frame",
+      { clipPath: "inset(28% 18% 36% 18% round 28px)" },
+      { clipPath: "inset(5% 6% 7% 6% round 16px)", duration: 1.15, ease: "expo.out" },
+      0
+    );
+    tl.fromTo(
+      "#hook-img",
+      { scale: 1.18, y: -30 },
+      { scale: 1.04, y: -12, duration: 4.35, ease: "power2.out" },
+      0
+    );
+    tl.fromTo(
+      "#hook-badge-wrap",
+      { opacity: 0, y: -12 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" },
+      0.3
+    );
+
+    // Beat A: "Static books don't teach."
+    ["#ha-1", "#ha-2", "#ha-3", "#ha-4"].forEach((sel, idx) => {
+      tl.fromTo(
+        sel,
+        { opacity: 0, filter: "blur(10px)", y: 18 },
+        { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.24, ease: "power4.out" },
+        0.16 + idx * 0.085
+      );
+      tl.to(
+        sel,
+        { opacity: 0, filter: "blur(8px)", y: -16, duration: 0.18, ease: "power3.in" },
+        1.82 + idx * 0.03
+      );
+    });
+
+    // Beat B: "Playable labs do."
+    tl.fromTo(
+      "#hb-pill",
+      { opacity: 0, scale: 0.9, y: 24 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "expo.out" },
+      1.98
+    );
+    tl.fromTo(
+      "#hb-do",
+      { opacity: 0, filter: "blur(8px)", y: 18 },
+      { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.28, ease: "power4.out" },
+      2.06
+    );
+
+    // Soft punch into cut at 4.35s
+    tl.to("#hook-frame", { scale: 1.03, duration: 0.35, ease: "power2.in" }, 4.02);
+
+    window.__timelines["hook"] = tl;
+  </script>
+</template>
