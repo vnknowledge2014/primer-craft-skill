@@ -9,7 +9,6 @@ back to cached content or returns 503 with a friendly message.
 """
 from __future__ import annotations
 
-import base64
 import gzip
 import json
 import mimetypes
@@ -28,7 +27,7 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent
 sys.path.insert(0, str(APP))
 
-from coach import ai, diagnostic, interactive, offline  # noqa: E402
+from coach import ai, compiler, diagnostic, interactive, offline  # noqa: E402
 from coach.learner import GOALS, LEVELS, LearnerStore, build_roadmap, plan_today, rank, skill_to_query, today  # noqa: E402
 from coach.library import Library, resolve_books_dir  # noqa: E402
 
@@ -88,6 +87,9 @@ def profile_for_ai() -> dict:
     if weak:
         p["weak_areas"] = ", ".join(w["skill"] for w in weak)
     return p
+
+
+precompiler = compiler.PrecompileManager(lib, store, ai_settings, profile_for_ai)
 
 
 def ai_json(messages: list[dict], schema: dict | str | None, model: str, cleaner, max_tokens: int = 3000):
@@ -196,12 +198,17 @@ def r_bootstrap(h, m, body):
                       "audio_count": audio_st["audio_by_book"].get(b["id"], 0)})
     profile = store.profile()
     diag = store.diagnostic()
+    lang = profile.get("explain_lang", "vi")
+    cached_ids = store.cached_unit_ids("interactive", lang)
+    units_total = sum(len(items) for items in lib.units_by_book().values())
     return {"profile": profile, "onboarded": bool(profile.get("level")), "ai": masked_ai(), "books": books,
             "levels": {k: v["label"] for k, v in LEVELS.items()}, "goals": GOALS,
             "due": store.count_due(), "minutes_today": store.minutes_today(),
             "has_diagnostic": bool(diag),
             "diagnostic_cefr": (diag or {}).get("recommended_level", ""),
             "diagnostic_date": (diag or {}).get("created_at", ""),
+            "compiled_units": len(cached_ids),
+            "units_total": units_total,
             **lib.books_status(),
             "audio_dir": audio_st["audio_dir"],
             "audio_files_found": audio_st["audio_files_found"],
@@ -214,8 +221,12 @@ def r_book(h, m, body):
     if bid not in lib.books:
         raise HTTPError(404, "Không có sách này")
     mastery = store.mastery_map()
-    units = [u | {"state": mastery.get(u["id"], "not_started")} for u in lib.units(bid)]
-    return {"book": lib.books[bid], "units": units}
+    lang = store.profile().get("explain_lang", "vi")
+    cached_ids = store.cached_unit_ids("interactive", lang)
+    units = [u | {"state": mastery.get(u["id"], "not_started"), "compiled": u["id"] in cached_ids}
+             for u in lib.units(bid)]
+    compiled_count = sum(1 for u in units if u["compiled"])
+    return {"book": lib.books[bid], "units": units, "compiled_count": compiled_count}
 
 
 @route("GET", r"/api/units/(?P<uid>[\w-]+)")
@@ -239,14 +250,24 @@ def r_unit(h, m, body):
     if u.get("new_language") and u["book_id"] not in ("gram", "gramp"):
         grammar = [lib.unit_brief(uid) for uid in lib.match_titles(u["new_language"], ["gram"], limit=2)]
     lang = store.profile().get("explain_lang", "vi")
+    pref_accent = store.profile().get("preferred_accent", "all")
     brief = store.cache_get(f"lesson:{u['id']}:{lang}")
     icached = store.cache_get(f"interactive:{u['id']}:{lang}")
     if icached and isinstance(icached.get("content"), dict):
-        interactive_content = interactive.attach_audio_to_lesson(dict(icached["content"]), lib.map_section_audio(u))
+        interactive_content = interactive.attach_audio_to_lesson(
+            dict(icached["content"]), lib.map_section_audio(u), preferred_accent=pref_accent
+        )
         interactive_model = icached["model"]
     else:
         interactive_content = None
         interactive_model = None
+    prefetch: list[str] = []
+    if pair and pair.get("id"):
+        prefetch.append(pair["id"])
+    if next_id:
+        prefetch.append(next_id)
+    if prefetch:
+        precompiler.auto_enqueue(prefetch)
     mastery = store.mastery_map()
     rescan = (h.query.get("rescan") or [""])[0] == "1"
     return {"unit": u, "book": book, "state": mastery.get(u["id"], "not_started"), "pair": pair,
@@ -261,50 +282,83 @@ def r_unit(h, m, body):
 
 @route("POST", r"/api/units/(?P<uid>[\w-]+)/compile")
 def r_unit_compile(h, m, body):
-    u = unit_or_404(m["uid"])
-    profile = profile_for_ai()
-    lang = profile.get("explain_lang", "vi")
-    key = f"interactive:{u['id']}:{lang}"
-    audio_map = lib.map_section_audio(u)
-    cached = store.cache_get(key)
-    if cached and not body.get("refresh") and isinstance(cached.get("content"), dict):
-        lesson = interactive.attach_audio_to_lesson(dict(cached["content"]), audio_map)
-        return {"interactive": lesson, "model": cached["model"], "cached": True, "offline": False}
+    unit_or_404(m["uid"])
+    return compiler.compile_unit_full(
+        lib,
+        store,
+        ai_settings(),
+        m["uid"],
+        refresh=bool(body.get("refresh")),
+        offline_only=bool(body.get("offline")),
+        profile=profile_for_ai(),
+    )
 
-    ocr = lib.unit_text(u, 6000)
-    pair = lib.pair_unit(u)
-    ans = lib.answer_text(u, 4000, pair_unit=pair)
-    if body.get("offline"):
-        lesson = interactive.offline_compile_unit(u, ocr, ans, audio_map, profile)
-        return {"interactive": lesson, "model": "offline-book", "cached": False, "offline": True, "offline_fallback": True}
 
-    page_end = min(int(u["end_page"]), int(u["start_page"]) + 3)
-    imgs_b64: list[str] = []
-    for pno in range(int(u["start_page"]), page_end + 1):
-        try:
-            imgs_b64.append(base64.b64encode(lib.page_image(u["book_id"], pno, 720)).decode("ascii"))
-        except (KeyError, FileNotFoundError):
-            break
+def _expand_with_pairs(unit_ids: list[str]) -> list[str]:
+    out: list[str] = []
+    seen: set[str] = set()
+    for uid in unit_ids:
+        u = lib.unit(uid)
+        if not u:
+            continue
+        if uid not in seen:
+            seen.add(uid)
+            out.append(uid)
+        pair = lib.pair_unit(u)
+        if pair and pair.get("id") and pair["id"] not in seen:
+            seen.add(pair["id"])
+            out.append(pair["id"])
+    return out
 
-    model = ai_settings()["model_content"]
-    msgs = interactive.compile_messages(u, imgs_b64, ocr, ans, sorted(audio_map["by_section"]), profile)
-    try:
-        lesson, stats = ai_json(
-            msgs,
-            "json",
-            model,
-            lambda d: interactive.clean_interactive_lesson(d, u, audio_map),
-            max_tokens=4096,
-        )
-    except ai.AIUnavailable:
-        if cached and isinstance(cached.get("content"), dict):
-            lesson = interactive.attach_audio_to_lesson(dict(cached["content"]), audio_map)
-            return {"interactive": lesson, "model": cached["model"], "cached": True, "offline": True}
-        lesson = interactive.offline_compile_unit(u, ocr, ans, audio_map, profile)
-        return {"interactive": lesson, "model": "offline-book", "cached": False, "offline": True, "offline_fallback": True}
 
-    store.cache_put(key, "interactive", u["id"], model, lesson)
-    return {"interactive": lesson, "model": model, "cached": False, "offline": False, "stats": stats}
+@route("GET", r"/api/precompile/status")
+def r_precompile_status(h, m, body):
+    rm_ids = [s["unit_id"] for s in roadmap_steps(15)]
+    return precompiler.status(roadmap_ids=rm_ids)
+
+
+@route("POST", r"/api/precompile")
+def r_precompile_start(h, m, body):
+    scope = str(body.get("scope") or "roadmap").lower()
+    limit = max(1, min(80, int(body.get("limit") or 15)))
+    include_pairs = bool(body.get("include_pairs", True))
+    refresh = bool(body.get("refresh", False))
+    offline_only = bool(body.get("offline", False))
+
+    targets: list[str] = []
+    if scope == "roadmap":
+        targets = [s["unit_id"] for s in roadmap_steps(limit)]
+    elif scope == "book":
+        bid = str(body.get("book_id") or "")
+        if bid not in lib.books:
+            raise HTTPError(404, "Không có sách này")
+        targets = [u["id"] for u in lib.units(bid)[:limit]]
+    elif scope == "units":
+        raw_ids = body.get("unit_ids") or []
+        if not isinstance(raw_ids, list):
+            raise HTTPError(400, "unit_ids phải là danh sách")
+        targets = [str(x) for x in raw_ids[:limit]]
+    else:
+        raise HTTPError(400, "scope không hợp lệ (roadmap | book | units)")
+
+    if include_pairs:
+        targets = _expand_with_pairs(targets)
+    added = precompiler.enqueue(
+        targets,
+        refresh=refresh,
+        offline_only=offline_only,
+        source="manual",
+        reset_progress=True,
+    )
+    rm_ids = [s["unit_id"] for s in roadmap_steps(15)]
+    return {"enqueued": added, "targets": targets, **precompiler.status(roadmap_ids=rm_ids)}
+
+
+@route("POST", r"/api/precompile/stop")
+def r_precompile_stop(h, m, body):
+    precompiler.stop()
+    rm_ids = [s["unit_id"] for s in roadmap_steps(15)]
+    return {"stopped": True, **precompiler.status(roadmap_ids=rm_ids)}
 
 
 @route("POST", r"/api/units/(?P<uid>[\w-]+)/exercise-progress")
@@ -612,14 +666,24 @@ def r_diagnostic_evaluate(h, m, body):
 @route("GET", r"/api/roadmap")
 def r_roadmap(h, m, body):
     mastery = store.mastery_map()
+    lang = store.profile().get("explain_lang", "vi")
+    cached_ids = store.cached_unit_ids("interactive", lang)
+    raw_steps = roadmap_steps(60)
     steps = []
-    for s in roadmap_steps(60):
+    for s in raw_steps:
         b = lib.unit_brief(s["unit_id"])
         if b:
-            steps.append(s | {"unit": b, "state": mastery.get(s["unit_id"], "not_started")})
+            steps.append(s | {"unit": b, "state": mastery.get(s["unit_id"], "not_started"),
+                              "compiled": s["unit_id"] in cached_ids})
+    top15 = [s["unit_id"] for s in raw_steps[:15]]
+    top3 = [uid for uid in top15[:3] if uid not in cached_ids]
+    if top3:
+        precompiler.auto_enqueue(top3)
     done = [lib.unit_brief(uid) | {"state": st} for uid, st in mastery.items()
             if rank(st) >= rank("proficient") and lib.unit_brief(uid)]
-    return {"profile": store.profile(), "steps": steps, "done": done[-30:], "diagnostic": store.diagnostic()}
+    return {"profile": store.profile(), "steps": steps, "done": done[-30:], "diagnostic": store.diagnostic(),
+            "compiled_count": sum(1 for s in steps if s["compiled"]),
+            "precompile": precompiler.status(roadmap_ids=top15)}
 
 
 @route("GET", r"/api/today")
@@ -631,6 +695,11 @@ def r_today(h, m, body):
         w["unit_id"] = hit[0]["id"] if hit else None
         w["unit"] = hit[0] if hit else None
     steps = roadmap_steps(6)
+    lang = profile.get("explain_lang", "vi")
+    cached_ids = store.cached_unit_ids("interactive", lang)
+    top3 = [s["unit_id"] for s in steps[:3] if s["unit_id"] not in cached_ids]
+    if top3:
+        precompiler.auto_enqueue(top3)
     tasks = plan_today(profile, store.count_due(), steps, weak, store.minutes_today())
     for t in tasks:
         if t.get("unit_id"):
@@ -667,9 +736,15 @@ def r_ai_lesson(h, m, body):
     if cached and not body.get("refresh"):
         return {"brief": cached["content"], "model": cached["model"], "cached": True}
     model = ai_settings()["model_content"]
+    def _clean_complete_lesson(raw_data):
+        out = ai.clean_lesson(raw_data)
+        if len(out.get("key_points") or []) < 2 or len(out.get("vocabulary") or []) < 1:
+            raise ValueError("incomplete brief: need >=2 key_points and >=1 vocabulary")
+        return out
+
     try:
         brief, stats = ai_json(ai.lesson_messages(u, lib.unit_text(u), profile), ai.LESSON_SCHEMA, model,
-                               ai.clean_lesson)
+                               _clean_complete_lesson)
     except ai.AIUnavailable:
         if cached:
             return {"brief": cached["content"], "model": cached["model"], "cached": True, "offline": True}
@@ -1293,15 +1368,19 @@ def _ard_manifest_bytes(host: str) -> bytes:
                 "type": "text/markdown",
                 "url": f"http://{host}/llms.txt",
                 "description": (
-                    "Local personal English learning app grounded in 21 DK English for Everyone books, "
+                    "Local personal English learning app grounded in 21 DK English for Everyone books "
+                    "(1,387 units compiled 1:1 across all page counts with chunked Vision AI + background precompile), "
                     "49,102 local audio tracks, AI diagnostic interview, adaptive placement, and SM-2 flashcards."
                 ),
                 "representativeQueries": [
                     "Take an AI diagnostic interview and multi-skill placement test",
-                    "Study English for Everyone units with local DK audio shadowing",
-                    "Practice English writing and review SM-2 flashcards",
+                    "Study any English for Everyone unit as a 1:1 interactive lesson with local DK audio",
+                    "Precompile roadmap lessons in the background for instant loading",
                 ],
                 "capabilities": [
+                    "interactive-lesson-studio-1to1",
+                    "multi-page-chunk-compiler",
+                    "background-precompile",
                     "ai-diagnostic-interview",
                     "adaptive-placement",
                     "local-audio-shadowing",

@@ -32,6 +32,12 @@ def _natural_key(text: str) -> tuple:
     return tuple(int(p) if p.isdigit() else p.lower() for p in _NATURAL_RE.split(text))
 
 
+def _ascii_slug(text: str) -> str:
+    norm = unicodedata.normalize("NFKD", text or "")
+    stripped = "".join(ch for ch in norm if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]", "", stripped.lower())
+
+
 def _detect_accent(rel_parts: tuple[str, ...], stem: str) -> str:
     m = _ACCENT_SUFFIX_RE.search(stem)
     if m:
@@ -121,6 +127,8 @@ class Library:
         self.audio_dir = resolve_audio_dir(books_dir)
         self.cache_dir = cache_dir
         self._local = threading.local()
+        self._con_lock = threading.Lock()
+        self._cons: list[sqlite3.Connection] = []
         self._render_lock = threading.Lock()
         self._docs: dict[str, pymupdf.Document] = {}
         self.books = {b["id"]: b for b in self._rows("SELECT * FROM books ORDER BY sort")}
@@ -136,7 +144,29 @@ class Library:
             con = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True)
             con.row_factory = sqlite3.Row
             self._local.con = con
+            with self._con_lock:
+                self._cons.append(con)
         return con
+
+    def close(self) -> None:
+        with self._con_lock:
+            cons = list(self._cons)
+            self._cons.clear()
+        for con in cons:
+            try:
+                con.close()
+            except sqlite3.Error:
+                pass
+        if hasattr(self._local, "con"):
+            delattr(self._local, "con")
+        with self._render_lock:
+            docs = list(self._docs.values())
+            self._docs.clear()
+        for doc in docs:
+            try:
+                doc.close()
+            except Exception:
+                pass
 
     def _rows(self, sql: str, args: tuple = ()) -> list[dict]:
         return [dict(r) for r in self._con().execute(sql, args)]
@@ -191,11 +221,14 @@ class Library:
             return None
         return {**rows[0], "book_id": pair, "book_title": self.books[pair]["title"]}
 
-    def unit_text(self, unit: dict, max_chars: int = 9000) -> str:
+    def pages_text(self, book_id: str, start_page: int, end_page: int, max_chars: int = 5500) -> str:
         rows = self._rows("SELECT page, merged FROM pages WHERE book_id=? AND page BETWEEN ? AND ? ORDER BY page",
-                          (unit["book_id"], unit["start_page"], unit["end_page"]))
+                          (book_id, int(start_page), int(end_page)))
         text = "\n".join(f"--- page {r['page']} ---\n{r['merged'] or ''}" for r in rows)
         return text[:max_chars]
+
+    def unit_text(self, unit: dict, max_chars: int = 9000) -> str:
+        return self.pages_text(unit["book_id"], unit["start_page"], unit["end_page"], max_chars)
 
     def answer_text(self, unit: dict, max_chars: int = 5000, pair_unit: dict | None = None) -> str:
         """Extract printed official answer-key text for a unit (up to 4 pages)."""
@@ -224,22 +257,62 @@ class Library:
             re.I,
         )
         dict_re = re.compile(r"^efeidic_(\d+)\.(\d+)(?:\.(\d+))?", re.I)
+        jrdict_re = re.compile(r"^efejdic_([a-z0-9]+)_(.+)", re.I)
+        jr5_re = re.compile(r"^5we_wk(\d+)_day(\d+)_(\d+)", re.I)
+        jr5_misc_re = re.compile(r"^5we_(num|day|mon)_(\d+)", re.I)
+        misc_label = {"num": "Numbers", "day": "Days", "mon": "Months"}
         for tr in matched:
             stem = Path(tr["name"]).stem.lower()
             stem = re.sub(r"[_-](?:usuk|ukus|uk|us)(?:_\d+)?$", "", stem)
-            m = std_re.match(stem) or dict_re.match(stem)
-            if not m:
+            m = std_re.match(stem)
+            if m:
+                sec_key = f"{int(m.group(1))}.{int(m.group(2))}"
+                by_section.setdefault(sec_key, []).append(tr)
+                tok = (m.group(3) or "").lower()
+                if tok:
+                    if tok.isdigit():
+                        by_item.setdefault(f"{sec_key}#{int(tok)}", []).append(tr)
+                    elif tok == "eg":
+                        by_item.setdefault(f"{sec_key}#eg", []).append(tr)
+                    elif tok not in ("a", "b", "c", "d"):
+                        slug = _ascii_slug(tok)
+                        if slug:
+                            by_word.setdefault(slug, []).append(tr)
                 continue
-            sec_key = f"{int(m.group(1))}.{int(m.group(2))}"
-            by_section.setdefault(sec_key, []).append(tr)
-            tok = (m.group(3) or "").lower()
-            if tok:
+            md = dict_re.match(stem)
+            if md:
+                sec_key = f"{int(md.group(1))}.{int(md.group(2))}"
+                by_section.setdefault(sec_key, []).append(tr)
+                tok = (md.group(3) or "").lower()
                 if tok.isdigit():
-                    by_item.setdefault(f"{sec_key}#{int(tok)}", []).append(tr)
-                elif tok == "eg":
-                    by_item.setdefault(f"{sec_key}#eg", []).append(tr)
-                elif tok not in ("a", "b", "c", "d"):
-                    by_word.setdefault(tok, []).append(tr)
+                    num = int(tok)
+                    by_item.setdefault(f"{sec_key}#{num}", []).append(tr)
+                    by_item.setdefault(f"#{num}", []).append(tr)
+                continue
+            mjd = jrdict_re.match(stem)
+            if mjd:
+                letter_key = mjd.group(1).upper()
+                by_section.setdefault(letter_key, []).append(tr)
+                slug = _ascii_slug(mjd.group(2))
+                if slug:
+                    by_word.setdefault(slug, []).append(tr)
+                continue
+            m5 = jr5_re.match(stem)
+            if m5:
+                w, d, n = int(m5.group(1)), int(m5.group(2)), int(m5.group(3))
+                by_section.setdefault(f"Day {d}", []).append(tr)
+                by_section.setdefault(f"{w}.{d}", []).append(tr)
+                by_item.setdefault(f"day{d}#{n}", []).append(tr)
+                by_item.setdefault(f"{w}.{d}#{n}", []).append(tr)
+                continue
+            m5m = jr5_misc_re.match(stem)
+            if m5m:
+                kind = m5m.group(1).lower()
+                n = int(m5m.group(2))
+                label = misc_label.get(kind, kind)
+                by_section.setdefault(label, []).append(tr)
+                by_item.setdefault(f"#{n}", []).append(tr)
+                by_item.setdefault(f"{kind}#{n}", []).append(tr)
         return {
             "by_section": by_section,
             "by_item": by_item,

@@ -12,7 +12,7 @@ APP = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(APP))
 sys.path.insert(0, str(APP / "tools"))
 
-from coach import ai, diagnostic, interactive, offline  # noqa: E402
+from coach import ai, compiler, diagnostic, interactive, offline  # noqa: E402
 from coach.learner import LearnerStore, build_roadmap, next_state, plan_today, sm2  # noqa: E402
 
 try:
@@ -198,6 +198,7 @@ class DiagnosticTests(unittest.TestCase):
         if not (books_dir / "Audio").is_dir():
             self.skipTest("Books/Audio not present")
         lib = Library(APP / "data" / "library.db", books_dir, APP / "data" / "cache")
+        self.addCleanup(lib.close)
         for item in diagnostic.LISTENING_BANK:
             p = lib.resolve_audio_file(item["book_id"], item["rel"])
             self.assertTrue(p.is_file(), f"Missing listening clip: {item}")
@@ -320,6 +321,7 @@ class BooksResolutionTests(unittest.TestCase):
     def test_library_finds_all_21_books_and_renders_jpeg(self):
         books_dir = resolve_books_dir(APP)
         lib = Library(APP / "data" / "library.db", books_dir, APP / "data" / "cache")
+        self.addCleanup(lib.close)
         status = lib.books_status()
         self.assertEqual(status["books_total"], 21)
         self.assertEqual(status["books_found"], 21, f"Missing books: {status['missing_books']}")
@@ -345,6 +347,7 @@ class BookAudioTests(unittest.TestCase):
             with mock.patch.dict(os.environ, {"AUDIO_DIR": ""}):
                 self.assertEqual(resolve_audio_dir(books_root), (books_root / "Audio").resolve())
                 lib = Library(APP / "data" / "library.db", books_root, Path(tmp) / "cache")
+                self.addCleanup(lib.close)
                 res = lib.unit_audio_tracks({"book_id": "l1", "num": 1})
                 names = [t["name"] for t in res["matched"]]
                 self.assertEqual(names, ["01.1_intro.mp3", "Level_1_Unit_01_dialogue.wav"])
@@ -406,6 +409,7 @@ class BookAudioTests(unittest.TestCase):
 
             with mock.patch.dict(os.environ, {"AUDIO_DIR": ""}):
                 lib = Library(APP / "data" / "library.db", books_root, Path(tmp) / "cache")
+                self.addCleanup(lib.close)
 
                 # Natural sort + accent extraction + cross-folder isolation
                 l1_res = lib.unit_audio_tracks({"book_id": "l1", "num": 1, "seq": 1, "title": "Intro"})
@@ -494,6 +498,7 @@ class OptimizationTests(unittest.TestCase):
         if not (books_dir / "Audio").is_dir():
             self.skipTest("Books/Audio not present")
         lib = Library(APP / "data" / "library.db", books_dir, APP / "data" / "cache")
+        self.addCleanup(lib.close)
         for bid in ("l1", "vocab", "jr", "jrdict", "gram", "teach"):
             fast_count = lib._count_book_tracks(bid)
             scan_count = len(lib._scan_book_tracks(bid))
@@ -507,6 +512,7 @@ class OptimizationTests(unittest.TestCase):
         if not (APP / "data" / "library.db").is_file():
             self.skipTest("library.db missing")
         import server
+        self.addCleanup(server.lib.close)
 
         css = "/* comment */ .a { color: red; margin: calc(100% - 12px); } "
         min_css = server._minify_css(css)
@@ -626,12 +632,119 @@ class InteractiveLessonTests(unittest.TestCase):
         if not (books_dir / "Audio").is_dir():
             self.skipTest("Books/Audio not present")
         lib = Library(APP / "data" / "library.db", books_dir, APP / "data" / "cache")
+        self.addCleanup(lib.close)
         l3_map = lib.map_section_audio(lib.unit("l3-001"))
         self.assertIn("1.2", l3_map["by_section"])
         self.assertIn("1.6", l3_map["by_section"])
         self.assertIn("1.10#1", l3_map["by_item"])
         l1_map = lib.map_section_audio(lib.unit("l1-001"))
         self.assertIn("1.4#1", l1_map["by_item"])
+
+        # Complete 18-book audio mapping: jrdict, jr5, dict + NFKD accent folding
+        jrd_b = lib.map_section_audio(lib.unit("jrdict-003"))
+        self.assertIn("baby", jrd_b["by_word"])
+        jrd_c = lib.map_section_audio(lib.unit("jrdict-004"))
+        # 'café' may be under C (jrdict-004)
+        if "cafe" in jrd_c["by_word"]:
+            self.assertTrue(jrd_c["by_word"]["cafe"][0]["url"].startswith("/api/audio/jrdict/"))
+        jr5_1 = lib.map_section_audio(lib.unit("jr5-001"))
+        self.assertIn("Day 1", jr5_1["by_section"])
+        self.assertIn("day1#1", jr5_1["by_item"])
+        dict_5 = lib.map_section_audio(lib.unit("dict-005"))
+        self.assertIn("5.1", dict_5["by_section"])
+        self.assertIn("#1", dict_5["by_item"])
+
+        # Filler-word normalized matching for phrases like "to brush your teeth"
+        vocab_4 = lib.map_section_audio(lib.unit("vocab-004"))
+        self.assertTrue(interactive._match_word_audio("to brush your teeth", vocab_4["by_word"]))
+        self.assertTrue(interactive._match_word_audio("to brush your teeth", vocab_4["by_word"], preferred_accent="uk").endswith("_uk.mp3"))
+
+    def test_page_chunks_and_merge_compiled_chunks(self):
+        self.assertEqual(interactive.page_chunks(12, 15), [(12, 15)])
+        self.assertEqual(interactive.page_chunks(10, 15), [(10, 13), (14, 15)])
+        self.assertEqual(interactive.page_chunks(130, 141), [(130, 133), (134, 137), (138, 141)])
+
+        unit = {"id": "jr-004", "num": 4, "title": "My things", "start_page": 28, "end_page": 37}
+        book = {"id": "jr", "kind": "course", "track": "junior"}
+        c1 = {
+            "headline": "My things",
+            "intro_vi": "Từ vựng đồ dùng.",
+            "concepts": [{"section": "4.1", "title": "Words", "widget": "vocab_deck", "cards": [{"num": 1, "word": "pen", "ipa": "", "meaning_vi": "bút", "example": ""}]}],
+            "exercises": [{"section": "4.2", "title": "Write", "type": "fill_blank", "items": [{"num": 1, "prompt": "A ___.", "answer": "pen"}]}],
+            "checklist": ["Items"],
+        }
+        c2 = {
+            "headline": "My things p2",
+            "intro_vi": "",
+            "concepts": [{"section": "4.1", "title": "Words", "widget": "vocab_deck", "cards": [
+                {"num": 1, "word": "pen", "ipa": "", "meaning_vi": "bút", "example": ""},
+                {"num": 2, "word": "book", "ipa": "", "meaning_vi": "sách", "example": ""},
+            ]}],
+            "exercises": [{"section": "4.2", "title": "Write", "type": "fill_blank", "items": [
+                {"num": 1, "prompt": "A ___.", "answer": "pen"},
+                {"num": 2, "prompt": "A ___.", "answer": "book"},
+            ]}],
+            "checklist": ["Items", "Colors"],
+        }
+        merged = interactive.merge_compiled_chunks([c1, c2], unit, None, book=book)
+        self.assertEqual(len(merged["concepts"]), 1)
+        self.assertEqual([x["word"] for x in merged["concepts"][0]["cards"]], ["pen", "book"])
+        self.assertEqual(len(merged["exercises"]), 1)
+        self.assertEqual(len(merged["exercises"][0]["items"]), 2)
+        self.assertEqual(merged["checklist"], ["Items", "Colors"])
+        self.assertEqual(merged["meta"]["pages_total"], 10)
+        self.assertEqual(merged["meta"]["chunks"], 2)
+
+    @unittest.skipUnless((APP / "data" / "library.db").is_file(), "library.db missing")
+    @unittest.skipIf(resolve_books_dir is None, "PyMuPDF not installed")
+    def test_book_guidance_and_offline_all_kinds(self):
+        books_dir = resolve_books_dir(APP)
+        lib = Library(APP / "data" / "library.db", books_dir, APP / "data" / "cache")
+        self.addCleanup(lib.close)
+        for uid in ("vocab-004", "idioms-001", "phrasal-002", "dict-005", "jrdict-003", "jr5-001", "gram-001", "teach-005", "jr-004"):
+            u = lib.unit(uid)
+            b = lib.books[u["book_id"]]
+            guide = interactive.book_profile_guidance(b["id"], b["kind"], b["track"])
+            self.assertIn("BOOK PROFILE", guide)
+            off = interactive.offline_compile_unit(u, lib.unit_text(u, 6000), "", lib.map_section_audio(u), {"explain_lang": "vi"}, book=b)
+            self.assertTrue(off["offline_fallback"], f"Expected offline_fallback for {uid}")
+            self.assertGreaterEqual(len(off["concepts"]), 1, f"No concepts for {uid}")
+            self.assertGreaterEqual(len(off["exercises"]), 1, f"No exercises for {uid}")
+            self.assertEqual(off["meta"]["pages_total"], int(u["end_page"]) - int(u["start_page"]) + 1)
+
+    @unittest.skipUnless((APP / "data" / "library.db").is_file(), "library.db missing")
+    @unittest.skipIf(resolve_books_dir is None, "PyMuPDF not installed")
+    def test_precompile_manager_offline_and_stop(self):
+        import time
+
+        books_dir = resolve_books_dir(APP)
+        lib = Library(APP / "data" / "library.db", books_dir, APP / "data" / "cache")
+        self.addCleanup(lib.close)
+        with tempfile.TemporaryDirectory() as tmp:
+            st_db = LearnerStore(Path(tmp) / "pc.db")
+            mgr = compiler.PrecompileManager(
+                lib,
+                st_db,
+                lambda: {"provider": "ollama", "base_url": "http://127.0.0.1:11434", "model_content": "gemma4:31b-cloud"},
+                lambda: {"explain_lang": "vi", "preferred_accent": "all"},
+            )
+            added = mgr.enqueue(["dict-005", "dict-005", "jr5-001"], offline_only=True, source="manual", reset_progress=True)
+            self.assertEqual(added, 2)
+            for _ in range(50):
+                st = mgr.status(roadmap_ids=["dict-005", "jr5-001"])
+                if not st["running"]:
+                    break
+                time.sleep(0.1)
+            self.assertFalse(st["running"])
+            self.assertEqual(st["done"], 2)
+            mgr.stop()
+            if mgr._worker:
+                mgr._worker.join(timeout=2)
+            # Offline fallback is NOT permanently cached, so re-enqueue sees 0 cached
+            st_db.cache_put("interactive:dict-005:vi", "interactive", "dict-005", "test-model", {"headline": "Family"})
+            added2 = mgr.enqueue(["dict-005"], offline_only=True, source="manual", reset_progress=True)
+            self.assertEqual(added2, 0)
+            self.assertEqual(mgr.status(["dict-005"])["cached_skipped"], 1)
 
 
 class StoreTests(unittest.TestCase):

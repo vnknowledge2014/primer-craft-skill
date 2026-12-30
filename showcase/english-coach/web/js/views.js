@@ -157,11 +157,105 @@ export async function onboardingView(root) {
 }
 
 // --------------------------------------------------------------- roadmap
+function precompileBarHtml(st, labelText, btnLabel) {
+  const running = !!st.running;
+  const doneTotal = (st.done || 0) + (st.cached_skipped || 0);
+  const pct = st.total > 0 ? Math.min(100, Math.round(((st.done || 0) + (st.failed || 0)) / st.total * 100)) : 0;
+  const curLabel = st.current_unit_id
+    ? `Đang biên dịch ${st.current_unit_id}${st.current_chunks_total > 1 ? ` (phần ${st.current_chunk}/${st.current_chunks_total})` : ''} · ${st.current_title || ''}`
+    : '';
+  return html`
+    <div class="spread" style="gap:8px;flex-wrap:wrap">
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <span class="chip ${running ? 'warn' : 'ok'}">${running ? 'Đang chạy nền' : 'Sẵn sàng'}</span>
+        <span class="small"><b>${labelText}</b>${st.cached_total != null ? html` · <span class="muted">Tổng cache: ${st.cached_total}/${st.units_total}</span>` : ''}</span>
+      </div>
+      <div class="row" style="gap:6px">
+        ${running
+          ? html`<button type="button" class="btn sm" data-pc="stop">${icon('stop', '', 13)}<span>Dừng</span></button>`
+          : html`<button type="button" class="btn sm primary" data-pc="start">${icon('sparkles', '', 13)}<span>${btnLabel}</span></button>`}
+      </div>
+    </div>
+    ${running ? html`
+      <div class="small muted" style="margin-top:6px">${curLabel} · xong ${doneTotal}, lỗi ${st.failed || 0}, chờ ${st.queue_len || 0}</div>
+      <div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div>` : (st.last_error ? html`<div class="small muted" style="margin-top:4px">Ghi chú gần nhất: ${st.last_error}</div>` : '')}`;
+}
+
+function attachPrecompilePolling(root, barEl, initialStatus, { labelFn, btnLabel, payload, onSettled }) {
+  let timer = null;
+  let wasRunning = !!(initialStatus && initialStatus.running);
+  const paint = (st) => {
+    mount(barEl, precompileBarHtml(st, labelFn(st), btnLabel));
+  };
+  paint(initialStatus || {});
+
+  const stopTimer = () => {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  };
+  const poll = async () => {
+    if (!root.isConnected) {
+      stopTimer();
+      return;
+    }
+    try {
+      const st = await api.get('/api/precompile/status');
+      paint(st);
+      if (wasRunning && !st.running) {
+        stopTimer();
+        wasRunning = false;
+        if (onSettled) onSettled(st);
+      } else {
+        wasRunning = !!st.running;
+      }
+    } catch {
+      stopTimer();
+    }
+  };
+  const ensureTimer = () => {
+    if (!timer && root.isConnected) {
+      timer = setInterval(poll, 2200);
+    }
+  };
+  if (wasRunning) ensureTimer();
+
+  on(barEl, '[data-pc="start"]', 'click', async (e, b) => {
+    try {
+      const st = await withBusy(b, 'Đang xếp hàng…', () => api.post('/api/precompile', payload));
+      paint(st);
+      if (st.running) {
+        wasRunning = true;
+        ensureTimer();
+        toast(`Đã xếp hàng ${st.enqueued} bài để biên dịch nền.`);
+      } else {
+        toast('Các bài này đã được biên dịch sẵn.');
+      }
+    } catch (err) {
+      toast(errText(err), 4000);
+    }
+  });
+  on(barEl, '[data-pc="stop"]', 'click', async (e, b) => {
+    try {
+      const st = await withBusy(b, 'Đang dừng…', () => api.post('/api/precompile/stop'));
+      stopTimer();
+      wasRunning = false;
+      paint(st);
+      toast('Đã dừng hàng đợi biên dịch nền.');
+    } catch (err) {
+      toast(errText(err), 4000);
+    }
+  });
+}
+
 export async function roadmapView(root) {
   const d = await api.get('/api/roadmap');
   const p = d.profile;
   const diag = d.diagnostic;
   const firstOpen = d.steps.findIndex((s) => s.state !== 'proficient' && s.state !== 'mastered');
+  const top15Count = Math.min(15, d.steps.length);
+  const top15Compiled = d.steps.slice(0, top15Count).filter((s) => s.compiled).length;
   mount(root, html`
     <div class="page-head spread"><div><h1>Lộ trình của bạn</h1>
       <p class="muted">${p.level_label} · ${p.goal_label} · tập trung: ${(p.focus || []).map((f) => FOCUS[f]).join(', ') || '—'}</p></div>
@@ -169,6 +263,7 @@ export async function roadmapView(root) {
         <a class="btn primary" href="#/diagnostic">${icon('sparkles', '', 15)}<span>Phỏng vấn AI &amp; Test trình độ</span></a>
         <a class="btn" href="#/settings">Đổi mục tiêu</a>
       </div></div>
+    <section class="card sunk precompile-bar" id="rm-precompile"></section>
     ${diag ? html`<section class="card skill-summary" style="margin-bottom:14px">
       <div class="spread" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">
         <div class="panel-title" style="margin:0">Hồ sơ năng lực gần nhất</div>
@@ -183,13 +278,19 @@ export async function roadmapView(root) {
     <section class="card"><div class="list">${d.steps.map((s, i) => html`
       <a class="item" href="#/unit/${s.unit.id}" style="${trackStyle(s.unit.track)}">
         <span class="unit-num">${i + 1}</span>${dot(s.state)}
-        <div class="grow"><div class="title">${unitLabel(s.unit)} ${i === firstOpen ? html`<span class="chip ok">Tiếp theo</span>` : ''}</div>
+        <div class="grow"><div class="title">${unitLabel(s.unit)} ${i === firstOpen ? html`<span class="chip ok">Tiếp theo</span>` : ''} ${s.compiled ? html`<span class="chip ok">Sẵn sàng</span>` : ''}</div>
           <div class="muted small">${s.unit.book_title} · ${s.unit.cefr} · ${s.reason}</div></div>
         <span class="chip track">${PHASE_LABEL[s.phase]}</span></a>`)}</div>
       ${d.steps.length ? '' : html`<p class="muted">Bạn đã hoàn thành lộ trình hiện tại. Hãy nâng trình độ trong Cài đặt.</p>`}
     </section>
     ${d.done.length ? html`<details class="card sunk" style="margin-top:14px"><summary>Đã thành thạo (${d.done.length})</summary>
       <div class="list">${d.done.map((u) => html`<a class="item" href="#/unit/${u.id}">${dot(u.state)}<span class="grow">${unitLabel(u)}</span><span class="muted small">${u.book_title}</span></a>`)}</div></details>` : ''}`);
+  attachPrecompilePolling(root, root.querySelector('#rm-precompile'), d.precompile || {}, {
+    labelFn: (st) => `Đã biên dịch sẵn ${st.roadmap_cached ?? top15Compiled}/${st.roadmap_total || top15Count} bài đầu`,
+    btnLabel: 'Biên dịch sẵn 15 bài đầu',
+    payload: { scope: 'roadmap', limit: 15, include_pairs: true },
+    onSettled: () => roadmapView(root),
+  });
 }
 
 // --------------------------------------------------------- library/book
@@ -236,7 +337,7 @@ export async function libraryView(root, arg, params) {
 }
 
 export async function bookView(root, bookId) {
-  const d = await api.get(`/api/books/${bookId}`);
+  const [d, pc] = await Promise.all([api.get(`/api/books/${bookId}`), api.get('/api/precompile/status').catch(() => ({}))]);
   const b = d.book;
   const kindChip = (k) => (k === 'vocab' ? html`<span class="chip">Từ vựng</span>` : k === 'review' ? html`<span class="chip">Ôn tập</span>` : '');
   let lastSection = null;
@@ -244,15 +345,23 @@ export async function bookView(root, bookId) {
     const sec = u.section && u.section !== lastSection ? html`<div class="section-label">${u.section}</div>` : '';
     lastSection = u.section;
     return html`${sec}<a class="item" href="#/unit/${u.id}"><span class="unit-num">${u.num ?? u.seq}</span>${dot(u.state)}
-      <div class="grow"><div class="title">${u.title} ${kindChip(u.kind)}</div>
+      <div class="grow"><div class="title">${u.title} ${kindChip(u.kind)} ${u.compiled ? html`<span class="chip ok">Sẵn sàng</span>` : ''}</div>
       ${u.new_language ? html`<div class="muted small">${u.new_language}</div>` : ''}</div>
       <span class="muted small num">tr.${u.start_page}</span></a>`;
   });
   const done = d.units.filter((u) => ['proficient', 'mastered'].includes(u.state)).length;
+  const compiledN = d.compiled_count ?? d.units.filter((u) => u.compiled).length;
   mount(root, html`<p class="small"><a href="#/library" class="btn-inline">${icon('arrowLeft', '', 14)}<span>Thư viện</span></a></p>
     <div class="page-head" style="${trackStyle(b.track)}"><span class="chip track">${b.cefr}</span>
-      <h1 style="margin-top:8px">${b.title}</h1><p class="muted">${b.title_vi} · ${d.units.length} bài · đã thành thạo ${done}</p></div>
+      <h1 style="margin-top:8px">${b.title}</h1><p class="muted">${b.title_vi} · ${d.units.length} bài · đã thành thạo ${done} · đã biên dịch sẵn ${compiledN}/${d.units.length}</p></div>
+    <section class="card sunk precompile-bar" id="bk-precompile"></section>
     <section class="card"><div class="list">${rows}</div></section>`);
+  attachPrecompilePolling(root, root.querySelector('#bk-precompile'), pc, {
+    labelFn: () => `Sách này: đã biên dịch sẵn ${compiledN}/${d.units.length} bài`,
+    btnLabel: 'Biên dịch sẵn cuốn này',
+    payload: { scope: 'book', book_id: b.id, limit: 15, include_pairs: false },
+    onSettled: () => bookView(root, bookId),
+  });
 }
 
 // ---------------------------------------------------------------- review
@@ -444,6 +553,9 @@ export async function settingsView(root) {
           <p class="small"><b>Thư mục Audio gốc:</b> <code>${boot.audio_dir}</code><br>
             <span class="chip ${boot.audio_files_found > 0 ? 'ok' : 'warn'}" style="margin-top:4px">${boot.audio_files_found.toLocaleString('vi-VN')} file audio (${boot.audio_books_ready || 0}/18 cuốn)</span>
             <button type="button" class="btn sm" data-act="rescan-all-audio" style="margin-left:6px">${icon('refresh', '', 13)} Quét lại audio</button></p>
+          <p class="small"><b>Bài tương tác 1:1 đã cache:</b>
+            <span class="chip ok" style="margin-left:4px">${(boot.compiled_units || 0).toLocaleString('vi-VN')}/${(boot.units_total || 1387).toLocaleString('vi-VN')} bài</span>
+            <button type="button" class="btn sm" data-act="precompile-roadmap" style="margin-left:6px">${icon('sparkles', '', 13)} Biên dịch sẵn 15 bài lộ trình</button></p>
           <p class="small muted">Tiến độ, thẻ, bài viết và lịch sử chat nằm trong <code>data/learner.db</code> trên máy này. Không gửi đi đâu ngoài model AI bạn chọn.</p>
           <div class="row"><a class="btn" href="/api/export" download>${icon('download', '', 15)} Sao lưu (.db)</a>
             <label class="btn">${icon('upload', '', 15)} Khôi phục<input type="file" id="import" accept=".db" class="sr-only"></label></div></section>
@@ -490,6 +602,12 @@ export async function settingsView(root) {
       await refreshBoot();
       toast(`Đã quét lại: ${st.audio_files_found.toLocaleString('vi-VN')} file audio (${st.audio_books_ready}/18 cuốn).`);
       settingsView(root);
+    } catch (err) { toast(errText(err), 4000); }
+  });
+  on(root, '[data-act="precompile-roadmap"]', 'click', async (e, b) => {
+    try {
+      const st = await withBusy(b, 'Đang xếp hàng…', () => api.post('/api/precompile', { scope: 'roadmap', limit: 15, include_pairs: true }));
+      toast(st.running ? `Đã xếp hàng ${st.enqueued} bài biên dịch nền.` : '15 bài đầu lộ trình đã sẵn sàng.');
     } catch (err) { toast(errText(err), 4000); }
   });
   on(root, '[data-theme]', 'click', (e, b) => {

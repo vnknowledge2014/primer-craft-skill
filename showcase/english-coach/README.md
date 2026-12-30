@@ -23,9 +23,12 @@ Model cloud (`…:cloud`) cần đăng nhập Ollama một lần: `ollama signin
 
 1. **Lần đầu — Phỏng vấn AI `/grill-me` & Kiểm tra xếp lớp thích ứng (`#/diagnostic`)**: trả lời phỏng vấn AI 4 lượt (hoặc offline xác định), làm bài CAT A1–B2, nghe **4 đoạn audio DK thật**, luyện viết/nói ngắn để nhận hồ sơ CEFR từng kỹ năng (biểu đồ SVG) và tự động dựng lộ trình cá nhân hóa (**Roadmap v2**).
 2. **Hôm nay** — kế hoạch vừa đủ số phút của bạn: ôn thẻ đến hạn → vá lỗ hổng → bài mới → viết.
-3. **Trong mỗi bài — Bài học tương tác 1:1 (mặc định)**: sách PDF chỉ là **nguồn** biên dịch thành bài học tương tác qua Vision AI (`gemma4:31b-cloud`, `num_ctx=16384`) hoặc fallback offline xác định và lưu vĩnh viễn trong `ai_cache`. Gồm tab chính **Bài học tương tác 1:1**, tab **Bài tập Practice 1:1** (nếu sách có workbook đi kèm) và tab tham chiếu phụ **Trang sách gốc (PDF)**, tích hợp:
-   - **5 Concept Lab có animation**: `polarity_flip` (Jigsaw lật cực tính), `slot_builder`, `contrast_matrix`, `timeline_machine` SVG, `vocab_deck` lật thẻ 3D.
+3. **Trong mỗi bài — Bài học tương tác 1:1 (áp dụng trọn bộ 1.387 bài / 21 sách)**: sách PDF chỉ là **nguồn** biên dịch thành bài học tương tác qua Vision AI (`gemma4:31b-cloud`, `num_ctx=16384`) hoặc fallback offline xác định và lưu vĩnh viễn trong `ai_cache`. Gồm tab chính **Bài học tương tác 1:1**, tab **Bài tập Practice 1:1** (nếu sách có workbook đi kèm) và tab tham chiếu phụ **Trang sách gốc (PDF)**, tích hợp:
+   - **Biên dịch chia phần multi-page (4 trang/phần)**: xử lý trọn vẹn cả **83 bài dài >4 trang (tối đa 12 trang, `l1`–`l4`, `jr`, `jrp`, `jrdict`, `gram`, `biz2`, `teach`)**, gộp dedup concept/bài tập và hiển thị badge `Trọn N/N trang · M phần`.
+   - **Tùy biến theo từng loại sách & map audio đủ 18/18 sách**: tự điều chỉnh prompt cho giáo trình/practice, từ vựng/thành ngữ/cụm động từ (`vocab_deck` kèm bài tập), từ điển hình (`dict`, `jrdict` giữ `#num`), `jr5` (`Day 1..N`), ngữ pháp (`gram`/`gramp`) và tài liệu giáo viên (`teach`). Map audio phủ trọn `std`, `dict`, `jrdict`, `jr5`, chuẩn hóa NFKD (`café` → `cafe`), bỏ từ phụ (`"to brush your teeth"` → `brushteeth`) và ưu tiên giọng UK/US.
+   - **5 Concept Lab có animation**: `polarity_flip` (Jigsaw lật cực tính), `slot_builder`, `contrast_matrix`, `timeline_machine` SVG, `vocab_deck` lật thẻ 3D (hiện `#num`).
    - **6 dạng bài tập làm trực tiếp**: `fill_blank`, `true_false` (kèm audio section DK), `word_bank`, `mcq`, `reorder`, `speak_aloud` (micro Web Speech).
+   - **Tự động biên dịch nền & CLI `precompile.py`**: `PrecompileManager` (1 worker nền tuần tự) tự prefetch 3 bài đầu lộ trình + bài Practice song hành + bài kế tiếp khi duyệt app; kèm thanh tiến độ `Biên dịch sẵn 15 bài đầu` (`#/roadmap`), `Biên dịch sẵn cuốn này` (`#/book/<id>`) và nút nhanh trong `#/settings`.
    - **Chu trình 5 nhịp Khan SVG** (tự nâng mức thành thạo & lưu thẻ SM-2 khi nộp bài), **3 tầng gợi ý Socratic** (`H`), hoàn tác (`Ctrl+Z`), xếp lại (`R`), phím `[` / `]` chuyển bài.
 4. **Audio gốc của sách (`tools/import_audio.py`)**: tổ chức thư viện audio DK cục bộ bằng macOS APFS copy-on-write (`clonefile`, ~0 GB dung lượng phụ) tại `~/Documents/study-english/Books/Audio/<mã-sách>/` (**49.102 track đang hoạt động trên 18/18 sách có audio**). Studio Audio Player hỗ trợ lọc giọng **UK/US**, Prev/Next, `Tự chuyển`, `preload="none"`, **HTTP Range (`206`)**, tua `±5s`, tốc độ `0.75×–1.25×` và **lặp A–B shadowing**.
 5. **Ôn tập** — thẻ SM-2: phím Space lật thẻ, 1–4 để chấm (kèm âm thanh WebAudio nhẹ, mặc định tắt).
@@ -65,32 +68,35 @@ Mức độ bài: ○ chưa học → ◔ đã mở → ◐ quen (≥60%) → �
 python3 tools/build_library.py               # dựng lại thư viện (resumable; OCR ~15 phút)
 python3 tools/build_library.py --stage index # chỉ dựng lại chỉ mục tìm kiếm
 python3 tools/import_audio.py --src /path/to/e4e_audio # sắp xếp audio DK (APFS clonefile)
-python3 tools/qa_site.py                     # kiểm thử lượng hóa toàn bộ tính năng F1–F12
-python3 -m unittest discover -s tests -v     # 35 unit test + node --check JS minified
+python3 tools/precompile.py --roadmap --limit 15 --include-pairs # biên dịch sẵn lộ trình (resumable)
+python3 tools/precompile.py --status           # xem tỷ lệ cache 1:1 theo từng cuốn
+python3 tools/qa_site.py                     # kiểm thử lượng hóa toàn bộ tính năng F1–F13
+python3 -m unittest discover -s tests -v     # 38 unit test + node --check JS minified
 python3 tools/eval_ai.py --ping              # model nào đang trả lời
 ```
-Biến môi trường: `PORT`, `BOOKS_DIR` (mặc định `~/Documents/study-english/Books`), `AUDIO_DIR` (mặc định `<BOOKS_DIR>/Audio`), `OLLAMA_HOST`, `COACH_LEARNER_DB`.
+Biến môi trường: `PORT`, `BOOKS_DIR` (mặc định `~/Documents/study-english/Books`), `AUDIO_DIR` (mặc định `<BOOKS_DIR>/Audio`), `OLLAMA_HOST`, `COACH_LEARNER_DB`, `PRECOMPILE_AUTO` (`0` để tắt auto-prefetch nền).
 
-Tối ưu & kiểm định: CSS tách `styles-core.css` (minify + inline) & `styles-views.css` (lazy-load), route dynamic `import()`, gzip mtime-cache, manifest **ARD v0.9** (`/.well-known/ard.json` & `/.well-known/ai-catalog.json`). Điểm **Google Lighthouse 13.9.1 (mobile median-of-3)**: Performance **100** · Accessibility **100** · Best Practices **100** · SEO **100** · Agentic Browsing **98** (`LCP 1.5s`, `CLS 0`).
+Tối ưu & kiểm định: CSS tách `styles-core.css` (minify + inline) & `styles-views.css` (lazy-load), route dynamic `import()`, gzip mtime-cache, manifest **ARD v0.9** (`/.well-known/ard.json` & `/.well-known/ai-catalog.json`). Kiểm thử lượng hóa `qa_site.py` (`F1`–`F13`): **`100.0/100`** (`62/62` checks với `gemma4:31b-cloud`).
 
 ## Cấu trúc
 
 ```
-server.py                 HTTP server (stdlib) + API + minify/gzip + ARD v0.9 + Range audio
-coach/library.py          đọc library.db, scandir audio cache (18/18 sách), NFC/NFD resolve
-coach/learner.py          hồ sơ, thang thành thạo, SM-2, Roadmap v2, kế hoạch hôm nay
+server.py                 HTTP server (stdlib) + API + precompile routes + minify/gzip + ARD v0.9
+coach/library.py          đọc library.db, pages_text(), scandir audio cache & map đủ 18/18 sách
+coach/learner.py          hồ sơ, thang thành thạo, SM-2, Roadmap v2, cached_unit_ids, _tx()
 coach/diagnostic.py       phỏng vấn /grill-me, CAT A1–B2, 4 clip DK thật, chấm CEFR
-coach/interactive.py      Vision compiler 1:1, validator gắn audio, chấm bài & offline fallback
+coach/interactive.py      prompt 21 sách, multi-page chunk/merge, audio NFKD/phrase & offline fallback
+coach/compiler.py         compile_unit_full() dùng chung + PrecompileManager 1 worker nền
 coach/ai.py               client Ollama/OpenAI-compat, Vision num_ctx=16384, <untrusted>, JSON
 coach/offline.py          fallback offline 100% từ sách gốc (brief, 3-hint quiz, ESL check)
 web/styles-core.css       CSS lõi (inline vào index.html)
-web/styles-views.css      CSS màn hình phụ (lazy-load theo route)
-web/js/interactive_lab.js 5 Concept Lab animation + 6 dạng bài tập 1:1 trực tiếp
+web/styles-views.css      CSS màn hình phụ (lazy-load theo route, .precompile-bar, .flip-num)
+web/js/interactive_lab.js 5 Concept Lab animation + 6 dạng bài tập 1:1 trực tiếp + badge trang
 web/js/diagnostic.js      luồng phỏng vấn AI + xếp lớp thích ứng + hồ sơ CEFR SVG
 web/js/today.js           màn hình Hôm nay (tách riêng cho tải nhanh)
 web/js/icons.js           bộ icon SVG nét đơn 1.75px & minh họa hình học (0 emoji)
-web/                      giao diện studio (Workbench, Audio UK/US A–B loop, SVG, WebAudio, ⌘K)
-tools/                    build_library.py, import_audio.py, qa_site.py, eval_ai.py
+web/                      giao diện studio (Workbench, precompile bar, Audio UK/US A–B loop, ⌘K)
+tools/                    build_library.py, import_audio.py, precompile.py, qa_site.py, eval_ai.py
 DESIGN.md                 token thiết kế (primer-design-md)
 docs/adr-001-…            quyết định kiến trúc (Proposed)
 .primer/                  đặc tả + nhật ký của skill primer-craft

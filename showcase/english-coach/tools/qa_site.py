@@ -85,7 +85,7 @@ class FeatureScore:
 def run_qa() -> dict[str, Any]:
     for p in Path("/tmp").glob("english-coach-full-qa.db*"):
         p.unlink(missing_ok=True)
-    env = {**os.environ, "PORT": str(PORT), "COACH_LEARNER_DB": str(QA_DB)}
+    env = {**os.environ, "PORT": str(PORT), "COACH_LEARNER_DB": str(QA_DB), "PRECOMPILE_AUTO": "0"}
     proc = subprocess.Popen(
         [sys.executable, str(APP / "server.py")],
         cwd=str(APP),
@@ -243,7 +243,7 @@ def run_qa() -> dict[str, Any]:
         f6 = FeatureScore("F6", "Unit Study Brief")
         _, _, br1, ms_br1 = req_json("POST", "/api/ai/lesson/l1-001", {"refresh": True}, timeout=90)
         b_obj = br1.get("brief") or {}
-        f6.check("brief_schema_valid", bool(b_obj.get("summary")) and len(b_obj.get("key_points") or []) >= 2 and len(b_obj.get("vocabulary") or []) >= 1, str(b_obj.keys()))
+        f6.check("brief_schema_valid", bool(b_obj.get("summary")) and len(b_obj.get("key_points") or []) >= 2 and len(b_obj.get("vocabulary") or []) >= 1, f"sum={len(b_obj.get('summary') or '')},kp={len(b_obj.get('key_points') or [])},voc={len(b_obj.get('vocabulary') or [])}")
         _, _, br2, ms_br2 = req_json("POST", "/api/ai/lesson/l1-001", {"refresh": False}, timeout=30)
         f6.check("brief_cached_fast", br2.get("cached") is True or bool(br2.get("offline_fallback")), f"cached={br2.get('cached')}")
         f6.metrics = {"gen_ms": round(ms_br1, 1), "cache_ms": round(ms_br2, 1), "model": br1.get("model"), "offline_fallback": bool(br1.get("offline_fallback"))}
@@ -381,6 +381,71 @@ def run_qa() -> dict[str, Any]:
             "progress_ms": round(ms_ep, 1),
         }
         results.append(f12)
+
+        # F13: Multi-Page Chunking, Book-Kind Adaptation & Background Precompile
+        f13 = FeatureScore("F13", "Multi-Page & Precompile")
+        _, _, v_res, ms_v = req_json("POST", "/api/units/vocab-004/compile", {"refresh": True}, timeout=120)
+        v_ic = v_res.get("interactive") or {}
+        v_cards = [cd for c in (v_ic.get("concepts") or []) if c.get("widget") == "vocab_deck" for cd in (c.get("cards") or [])]
+        v_audio_cards = [cd for cd in v_cards if cd.get("audio_url")]
+        f13.check(
+            "vocab_deck_with_audio",
+            len(v_cards) >= 3 and len(v_audio_cards) >= 1,
+            f"cards={len(v_cards)},audio={len(v_audio_cards)},model={v_res.get('model')}",
+        )
+        f13.check("vocab_exercises_present", len(v_ic.get("exercises") or []) >= 1, f"ex={len(v_ic.get('exercises') or [])}")
+
+        _, _, l1_book, _ = req_json("GET", "/api/books/l1")
+        long_l1 = next(
+            (u for u in (l1_book.get("units") or []) if (int(u["end_page"]) - int(u["start_page"]) + 1) > 4),
+            None,
+        )
+        long_id = long_l1["id"] if long_l1 else "l1-001"
+        long_pages = (int(long_l1["end_page"]) - int(long_l1["start_page"]) + 1) if long_l1 else 0
+        _, _, m_res, ms_m = req_json("POST", f"/api/units/{long_id}/compile", {"refresh": True}, timeout=180)
+        m_ic = m_res.get("interactive") or {}
+        m_meta = m_ic.get("meta") or {}
+        f13.check(
+            "multipage_chunk_merge",
+            bool(long_l1) and int(m_meta.get("chunks") or 0) >= 2 and int(m_meta.get("pages_total") or 0) == long_pages,
+            f"unit={long_id},meta={m_meta},partial={m_res.get('partial')}",
+        )
+        f13.check(
+            "multipage_content_present",
+            len(m_ic.get("concepts") or []) >= 1 and len(m_ic.get("exercises") or []) >= 1,
+            f"labs={len(m_ic.get('concepts') or [])},ex={len(m_ic.get('exercises') or [])}",
+        )
+
+        _, _, pc_start, _ = req_json("POST", "/api/precompile", {
+            "scope": "units",
+            "unit_ids": ["dict-005", "jr5-001"],
+            "include_pairs": False,
+            "offline": True,
+        })
+        pc_st = pc_start
+        for _ in range(30):
+            _, _, pc_st, _ = req_json("GET", "/api/precompile/status")
+            if not pc_st.get("running"):
+                break
+            time.sleep(0.2)
+        f13.check(
+            "precompile_queue_completes",
+            not pc_st.get("running") and (int(pc_st.get("done") or 0) + int(pc_st.get("cached_skipped") or 0)) >= 2,
+            str(pc_st),
+        )
+        _, _, pc_stop, _ = req_json("POST", "/api/precompile/stop", {})
+        f13.check("precompile_stop_ok", pc_stop.get("stopped") is True, str(pc_stop))
+        f13.metrics = {
+            "vocab_ms": round(ms_v, 1),
+            "vocab_cards": len(v_cards),
+            "vocab_audio": len(v_audio_cards),
+            "long_unit": long_id,
+            "long_pages": long_pages,
+            "long_chunks": m_meta.get("chunks"),
+            "long_ms": round(ms_m, 1),
+            "precompile_done": pc_st.get("done"),
+        }
+        results.append(f13)
 
         out = {
             "ai_online": ai_online,

@@ -1,12 +1,12 @@
 # English Coach
 
-> Local, personal English learning app built on the 21 DK "English for Everyone" books and 49,102 local DK companion audio tracks (18 books), with an Ollama AI tutor. Runs on 127.0.0.1 only.
+> Local, personal English learning app built on the 21 DK "English for Everyone" books (1,387 units compiled 1:1 across all page counts with chunked Vision AI + background precompile) and 49,102 local DK companion audio tracks (18 books), with an Ollama AI tutor. Runs on 127.0.0.1 only.
 
 ## Main views
-- [Today](/#/today): daily plan from due cards, weak skills and the next roadmap units.
+- [Today](/#/today): daily plan from due cards, weak skills and the next roadmap units (auto-prefetches top 3 uncached lessons).
 - [Diagnostic](/#/diagnostic): AI `/grill-me` interview, adaptive A1–B2 CAT placement, real DK audio listening, contextual writing, and optional speaking check.
-- [Roadmap](/#/roadmap): personalized v2 path through the course books with diagnostic gap/topic priority steps, grammar links, and goal supplements.
-- [Library](/#/library): all 21 books, 1,387 units, 49,102 local DK audio tracks, full-text search.
+- [Roadmap](/#/roadmap): personalized v2 path with background precompile bar (`Biên dịch sẵn 15 bài đầu`), ready badges, diagnostic gap/topic priority steps, grammar links, and goal supplements.
+- [Library](/#/library): all 21 books, 1,387 units (per-book precompile bar), 49,102 local DK audio tracks, full-text search.
 - [Review](/#/review): SM-2 spaced-repetition cards from vocabulary and mistakes.
 - [AI tutor](/#/tutor): Q&A, role-play and sentence correction grounded in the books.
 - [Writing](/#/writing): AI feedback on writing with offline ESL heuristic fallback and local draft persistence.

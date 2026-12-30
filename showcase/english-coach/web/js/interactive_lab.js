@@ -255,6 +255,7 @@ export function renderInteractiveStudio(container, opts) {
           return html`<div class="flip-card ${isFlip ? 'is-flipped' : ''}" data-flip="${ci}:${ki}" role="button" tabindex="0" aria-pressed="${String(isFlip)}" aria-label="Thẻ từ ${card.word}">
             <div class="flip-card-inner">
               <div class="flip-face front">
+                ${card.num != null ? html`<span class="flip-num mono">#${card.num}</span>` : ''}
                 <b class="flip-word">${card.word}</b>
                 ${card.ipa ? html`<span class="mono small muted">${card.ipa}</span>` : ''}
                 <button type="button" class="btn ghost sm flip-snd" data-play-url="${card.audio_url || ''}" data-play-txt="${card.word}" aria-label="Nghe ${card.word}">${icon('volume', '', 14)}<span>Nghe</span></button>
@@ -453,6 +454,7 @@ export function renderInteractiveStudio(container, opts) {
             <div class="row" style="gap:6px;margin-bottom:4px">
               <span class="chip ${offline ? 'warn' : 'ok'}">${offline ? 'Offline từ OCR sách' : `AI 1:1 · ${model || 'Vision'}`}</span>
               <span class="chip">${concepts.length} Concept Lab · ${exercises.length} mục bài tập</span>
+              ${compiled.meta?.pages_total ? html`<span class="chip">Trọn ${compiled.meta.pages_total}/${compiled.meta.pages_total} trang${compiled.meta.chunks > 1 ? ` · ${compiled.meta.chunks} phần` : ''}</span>` : ''}
             </div>
             <h2 style="margin:0">${compiled.headline || unit.title}</h2>
             ${compiled.intro_vi ? html`<p class="small muted" style="margin:4px 0 0">${compiled.intro_vi}</p>` : ''}

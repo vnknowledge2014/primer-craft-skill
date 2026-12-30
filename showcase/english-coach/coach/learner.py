@@ -6,6 +6,7 @@ persists state in data/learner.db (separate from the rebuildable library).
 """
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import json
 import re
@@ -240,7 +241,7 @@ class LearnerStore:
     def __init__(self, path: Path):
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connect() as con:
+        with self._tx() as con:
             con.executescript(SCHEMA)
             con.execute("INSERT OR IGNORE INTO settings VALUES('schema_version', ?)", (str(SCHEMA_VERSION),))
 
@@ -250,14 +251,23 @@ class LearnerStore:
         con.execute("PRAGMA journal_mode=WAL")
         return con
 
+    @contextlib.contextmanager
+    def _tx(self):
+        con = self.connect()
+        try:
+            with con:
+                yield con
+        finally:
+            con.close()
+
     # settings ----------------------------------------------------------
     def get(self, key: str, default: Any = None) -> Any:
-        with self.connect() as con:
+        with self._tx() as con:
             row = con.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
         return json.loads(row[0]) if row else default
 
     def put(self, key: str, value: Any) -> None:
-        with self.connect() as con:
+        with self._tx() as con:
             con.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (key, json.dumps(value, ensure_ascii=False)))
 
     def profile(self) -> dict:
@@ -274,11 +284,11 @@ class LearnerStore:
 
     # mastery -----------------------------------------------------------
     def mastery_map(self) -> dict[str, str]:
-        with self.connect() as con:
+        with self._tx() as con:
             return {r["unit_id"]: r["state"] for r in con.execute("SELECT unit_id, state FROM mastery")}
 
     def mark_opened(self, unit_id: str) -> None:
-        with self.connect() as con:
+        with self._tx() as con:
             con.execute("INSERT INTO mastery(unit_id, state, opened_at, updated_at) VALUES(?,?,?,?) "
                         "ON CONFLICT(unit_id) DO UPDATE SET opened_at=excluded.opened_at",
                         (unit_id, "attempted", now(), now()))
@@ -288,7 +298,7 @@ class LearnerStore:
         correct = sum(1 for i in items if i.get("correct"))
         hints = sum(int(i.get("hints") or 0) for i in items)
         score = correct / total if total else 0.0
-        with self.connect() as con:
+        with self._tx() as con:
             row = con.execute("SELECT state FROM mastery WHERE unit_id=?", (unit_id,)).fetchone()
             prev = row["state"] if row else None
             new = next_state(prev, score, hints, kind)
@@ -320,7 +330,7 @@ class LearnerStore:
 
     def weak_skills(self, days: int = 14, min_misses: int = 2, limit: int = 3) -> list[dict]:
         since = (dt.datetime.now() - dt.timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
-        with self.connect() as con:
+        with self._tx() as con:
             rows = con.execute("SELECT category, count(*) n FROM errors WHERE created_at>=? AND category!='' "
                                "GROUP BY category HAVING n>=? ORDER BY n DESC LIMIT ?",
                                (since, min_misses, limit)).fetchall()
@@ -338,23 +348,23 @@ class LearnerStore:
 
     def add_cards(self, cards: Iterable[dict], unit_id: str | None, source: str) -> int:
         added = 0
-        with self.connect() as con:
+        with self._tx() as con:
             for c in cards:
                 added += self._add_card(con, c.get("front", ""), c.get("back", ""), c.get("example", ""),
                                         c.get("ipa", ""), unit_id, source)
         return added
 
     def due_cards(self, limit: int = 50) -> list[dict]:
-        with self.connect() as con:
+        with self._tx() as con:
             rows = con.execute("SELECT * FROM cards WHERE due<=? ORDER BY due, id LIMIT ?", (today(), limit))
             return [dict(r) for r in rows]
 
     def count_due(self) -> int:
-        with self.connect() as con:
+        with self._tx() as con:
             return con.execute("SELECT count(*) FROM cards WHERE due<=?", (today(),)).fetchone()[0]
 
     def review_card(self, card_id: int, grade: int) -> dict:
-        with self.connect() as con:
+        with self._tx() as con:
             c = con.execute("SELECT * FROM cards WHERE id=?", (card_id,)).fetchone()
             if not c:
                 raise KeyError(card_id)
@@ -367,33 +377,47 @@ class LearnerStore:
         return {"id": card_id, "due": due, "interval": interval}
 
     def list_cards(self) -> list[dict]:
-        with self.connect() as con:
+        with self._tx() as con:
             return [dict(r) for r in con.execute("SELECT * FROM cards ORDER BY id DESC LIMIT 1000")]
 
     def delete_card(self, card_id: int) -> None:
-        with self.connect() as con:
+        with self._tx() as con:
             con.execute("DELETE FROM cards WHERE id=?", (card_id,))
 
     # cache / writing / chats / activity --------------------------------
     def cache_get(self, key: str) -> dict | None:
-        with self.connect() as con:
+        with self._tx() as con:
             r = con.execute("SELECT content, model, created_at FROM ai_cache WHERE key=?", (key,)).fetchone()
         return {"content": json.loads(r[0]), "model": r[1], "created_at": r[2]} if r else None
 
+    def cached_unit_ids(self, kind: str = "interactive", lang: str | None = None) -> set[str]:
+        with self._tx() as con:
+            if lang:
+                rows = con.execute(
+                    "SELECT unit_id FROM ai_cache WHERE kind=? AND unit_id IS NOT NULL AND key LIKE ?",
+                    (kind, f"{kind}:%:{lang}"),
+                ).fetchall()
+            else:
+                rows = con.execute(
+                    "SELECT unit_id FROM ai_cache WHERE kind=? AND unit_id IS NOT NULL",
+                    (kind,),
+                ).fetchall()
+        return {r[0] for r in rows if r[0]}
+
     def cache_like(self, prefix: str) -> list[dict]:
-        with self.connect() as con:
+        with self._tx() as con:
             rows = con.execute("SELECT key, content, model FROM ai_cache WHERE key LIKE ? ORDER BY created_at DESC",
                                (prefix + "%",)).fetchall()
         return [{"key": r[0], "content": json.loads(r[1]), "model": r[2]} for r in rows]
 
     def cache_put(self, key: str, kind: str, unit_id: str | None, model: str, content: Any) -> None:
-        with self.connect() as con:
+        with self._tx() as con:
             con.execute("INSERT OR REPLACE INTO ai_cache VALUES(?,?,?,?,?,?)",
                         (key, kind, unit_id, model, json.dumps(content, ensure_ascii=False), now()))
 
     def save_writing(self, task: str, text: str, feedback: dict) -> int:
         errs = feedback.get("errors") or []
-        with self.connect() as con:
+        with self._tx() as con:
             cur = con.execute("INSERT INTO writings(task,text,feedback,cefr,errors,created_at) VALUES(?,?,?,?,?,?)",
                               (task, text, json.dumps(feedback, ensure_ascii=False), feedback.get("cefr", ""),
                                len(errs), now()))
@@ -403,13 +427,13 @@ class LearnerStore:
             return cur.lastrowid
 
     def writings(self, limit: int = 20) -> list[dict]:
-        with self.connect() as con:
+        with self._tx() as con:
             rows = con.execute("SELECT * FROM writings ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
         return [{**dict(r), "feedback": json.loads(r["feedback"] or "{}")} for r in rows]
 
     def save_chat(self, chat_id: int | None, mode: str, unit_id: str | None, messages: list[dict]) -> int:
         title = next((m["content"][:60] for m in messages if m["role"] == "user"), "Cuộc trò chuyện")
-        with self.connect() as con:
+        with self._tx() as con:
             if chat_id:
                 con.execute("UPDATE chats SET messages=?, updated_at=? WHERE id=?",
                             (json.dumps(messages, ensure_ascii=False), now(), chat_id))
@@ -419,34 +443,34 @@ class LearnerStore:
             return cur.lastrowid
 
     def get_chat(self, chat_id: int) -> dict | None:
-        with self.connect() as con:
+        with self._tx() as con:
             r = con.execute("SELECT * FROM chats WHERE id=?", (chat_id,)).fetchone()
         return {**dict(r), "messages": json.loads(r["messages"])} if r else None
 
     def list_chats(self, limit: int = 30) -> list[dict]:
-        with self.connect() as con:
+        with self._tx() as con:
             rows = con.execute("SELECT id, mode, unit_id, title, updated_at FROM chats ORDER BY updated_at DESC "
                                "LIMIT ?", (limit,)).fetchall()
         return [dict(r) for r in rows]
 
     def delete_chat(self, chat_id: int) -> None:
-        with self.connect() as con:
+        with self._tx() as con:
             con.execute("DELETE FROM chats WHERE id=?", (chat_id,))
 
     def add_activity(self, seconds: int) -> None:
         seconds = max(0, min(int(seconds), 300))
-        with self.connect() as con:
+        with self._tx() as con:
             con.execute("INSERT INTO activity(day, seconds) VALUES(?,?) ON CONFLICT(day) DO UPDATE SET "
                         "seconds=activity.seconds+excluded.seconds", (today(), seconds))
 
     def minutes_today(self) -> int:
-        with self.connect() as con:
+        with self._tx() as con:
             r = con.execute("SELECT seconds FROM activity WHERE day=?", (today(),)).fetchone()
         return (r[0] if r else 0) // 60
 
     # stats ---------------------------------------------------------------
     def stats(self) -> dict:
-        with self.connect() as con:
+        with self._tx() as con:
             days = [{"day": today(-i), "minutes": 0} for i in range(13, -1, -1)]
             act = {r[0]: r[1] for r in con.execute("SELECT day, seconds FROM activity WHERE day>=?", (today(-13),))}
             for d in days:
