@@ -63,14 +63,6 @@ jobs:
             os: ubuntu-latest
             ext: tar.gz
             bin: primer
-          - target: aarch64-apple-darwin
-            os: macos-latest
-            ext: tar.gz
-            bin: primer
-          - target: x86_64-apple-darwin
-            os: macos-latest
-            ext: tar.gz
-            bin: primer
           - target: x86_64-pc-windows-msvc
             os: windows-latest
             ext: zip
@@ -88,7 +80,6 @@ jobs:
         run: cargo build --release --locked --target ${{ matrix.target }}
 
       - name: Smoke-test native binary
-        if: matrix.target != 'x86_64-apple-darwin'
         shell: bash
         run: "./target/${{ matrix.target }}/release/${{ matrix.bin }} --version"
 
@@ -118,9 +109,50 @@ jobs:
           path: dist/*.${{ matrix.ext }}
           if-no-files-found: error
 
+  build-macos:
+    name: Build macOS (x86_64 & aarch64)
+    needs: verify
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verify.outputs.tag }}
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
+
+      - name: Compile both macOS release binaries
+        run: |
+          cargo build --release --locked --target x86_64-apple-darwin
+          cargo build --release --locked --target aarch64-apple-darwin
+
+      - name: Smoke-test Intel binary & verify arm64 Mach-O
+        run: |
+          ./target/x86_64-apple-darwin/release/primer --version
+          file ./target/aarch64-apple-darwin/release/primer | grep -q "arm64"
+
+      - name: Package macOS archives
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          for target in x86_64-apple-darwin aarch64-apple-darwin; do
+            PKG="primer-${TAG}-${target}"
+            mkdir -p "dist/${PKG}"
+            cp "target/${target}/release/primer" "dist/${PKG}/"
+            cp LICENSE README.md README.vi.md packs/primer-chat-pack.md "dist/${PKG}/"
+            tar -C dist -czf "dist/${PKG}.tar.gz" "${PKG}"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-macos
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
   publish:
     name: Publish GitHub Release
-    needs: [verify, build]
+    needs: [verify, build, build-macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -167,6 +199,6 @@ jobs:
           else
             gh release create "${TAG}" release-assets/* \
               --title "Primer Craft ${TAG}" \
-              --notes-file release-notes.md \
+              --notes "$(cat release-notes.md)" \
               --generate-notes
           fi
