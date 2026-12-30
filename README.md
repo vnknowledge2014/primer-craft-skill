@@ -1,14 +1,19 @@
-# Primer Craft v3.0 — SOTA Visual Learning Primer Suite
+# Primer Craft v3.1.0 — SOTA Visual Learning Primer Suite
 
-> **English** | [Tiếng Việt](README.vi.md)
+> **English** | [Tiếng Việt](README.vi.md) | [Live Website & Demos](https://vnknowledge2014.github.io/primer-craft-skill/) | [Releases](https://github.com/vnknowledge2014/primer-craft-skill/releases)
+
+[![CI](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml)
+[![Pages](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/pages.yml/badge.svg)](https://vnknowledge2014.github.io/primer-craft-skill/)
+[![Release](https://img.shields.io/github/v/release/vnknowledge2014/primer-craft-skill)](https://github.com/vnknowledge2014/primer-craft-skill/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **One command (`/primer <idea>`), 100% pure-`std` Rust CLI (`primer`, 11 subcommands), 13 Grade-A skills (distilling OpenSpec × all 17 `bmad-code-org` repos), `$0/month` survival stack, local-first AI tutors, and cross-platform delivery.**
 
-Primer Craft v3.0 turns any book, PDF, technical concept, or idea into an interactive, playful learning app (*"học mà chơi, chơi mà học"*) that goes beyond static explainers and [dilum.dev/primers](https://dilum.dev/primers)—without asking non-technical creators to memorize sub-skills or pay for cloud servers before traction.
+Primer Craft v3.1.0 turns any book, PDF, technical concept, or idea into an interactive, playful learning app (*"học mà chơi, chơi mà học"*) that goes beyond static explainers and [dilum.dev/primers](https://dilum.dev/primers)—without asking non-technical creators to memorize sub-skills or pay for cloud servers before traction.
 
 ---
 
-## Why v3.0 (Single Unified SOTA)
+## Why v3.1 (Single Unified SOTA)
 
 - **Zero Non-Rust Scripts**: All legacy Python/Bash/Node skill scripts are gone. One compiled **Rust 2024 (`#![forbid(unsafe_code)]`, 0 external crates)** binary `primer` powers routing, gap detection, linting, SVG checks, Lighthouse median audits, book compilation, chat-pack builds, evals, and multi-host installation.
 - **Single-Command `/primer` + Smart `/grill-me`**: Non-technical users only invoke `/primer <idea>`. `primer plan` scans the workspace first, skips interviews when context is clear, and asks **1 decision-splitting question per turn** (max 3–4, recommended default first) only when architecture-changing gaps exist.
@@ -25,9 +30,13 @@ Primer Craft v3.0 turns any book, PDF, technical concept, or idea into an intera
 
 ## Install (1 Command)
 
+**Option A — Prebuilt Binary (No Rust Required):** Download `primer` for Linux (`x86_64`), macOS (`aarch64` / `x86_64`), or Windows (`x86_64`) from [GitHub Releases](https://github.com/vnknowledge2014/primer-craft-skill/releases/latest), verify with `SHA256SUMS.txt`, and place it on your `PATH`.
+
+**Option B — Build From Source:**
+
 ```bash
 # 1. Clone and install the 100% pure-std Rust CLI
-git clone git@github.com:vnknowledge2014/primer-craft-skill.git && cd primer-craft-skill
+git clone https://github.com/vnknowledge2014/primer-craft-skill.git && cd primer-craft-skill
 cargo install --path crates/primer-cli --force
 
 # 2. Install globally across Omni + Claude Code + Cursor + Codex + Qwen + .agents

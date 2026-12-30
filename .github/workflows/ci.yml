@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-and-skills:
+    name: Rust CLI & Skills Eval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run Rust unit tests
+        run: cargo test --workspace
+
+      - name: Build release CLI binary
+        run: cargo build --release --locked
+
+      - name: Evaluate all 13 skills & mutation probes
+        run: |
+          ./target/release/primer --version
+          ./target/release/primer eval --skills-dir skills
+
+      - name: Verify DESIGN.md, STE100 copy, and SVG/Zero-Emoji gates
+        run: |
+          ./target/release/primer check-design showcase/horology-lab/DESIGN.md
+          ./target/release/primer check-design showcase/typerail-lab/DESIGN.md
+          ./target/release/primer check-design showcase/fluent-orbit/DESIGN.md
+          ./target/release/primer check-design showcase/english-coach/DESIGN.md
+          ./target/release/primer lint-ste showcase/typerail-lab/src/content/lessons.json
+          ./target/release/primer lint-ste showcase/fluent-orbit/src/content/lessons.json
+          ./target/release/primer verify-svg site/index.html site/styles.css site/app.js
+          ./target/release/primer verify-svg showcase/fluent-orbit/src/styles/tokens.css
+          ./target/release/primer verify-svg showcase/english-coach/web/index.html showcase/english-coach/web/styles-*.css showcase/english-coach/web/js/*.js
+
+  node-demos:
+    name: Showcase Vite Builds & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Horology Lab (relative base)
+        working-directory: showcase/horology-lab
+        run: |
+          npm ci
+          npx vite build --base=./
+
+      - name: Build TypeRail Lab
+        working-directory: showcase/typerail-lab
+        run: |
+          npm ci
+          npm run build
+
+      - name: Test & build Fluent Orbit
+        working-directory: showcase/fluent-orbit
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+  english-coach-tests:
+    name: English Coach Python Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unittest suite
+        run: python3 -m unittest discover -s showcase/english-coach/tests -v

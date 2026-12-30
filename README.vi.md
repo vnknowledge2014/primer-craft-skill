@@ -1,14 +1,19 @@
-# Primer Craft v3.0 — Bộ Skill SOTA Tạo Ứng Dụng Học Tập Trực Quan
+# Primer Craft v3.1.0 — Bộ Skill SOTA Tạo Ứng Dụng Học Tập Trực Quan
 
-> [English](README.md) | **Tiếng Việt**
+> [English](README.md) | **Tiếng Việt** | [Website & Demo trực tiếp](https://vnknowledge2014.github.io/primer-craft-skill/) | [Bản phát hành](https://github.com/vnknowledge2014/primer-craft-skill/releases)
+
+[![CI](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml)
+[![Pages](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/pages.yml/badge.svg)](https://vnknowledge2014.github.io/primer-craft-skill/)
+[![Release](https://img.shields.io/github/v/release/vnknowledge2014/primer-craft-skill)](https://github.com/vnknowledge2014/primer-craft-skill/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Một lệnh duy nhất (`/primer <ý tưởng>`), CLI Rust thuần `std` 100% (`primer`, 11 lệnh con), 13 skill hạng A (chắt lọc OpenSpec × toàn bộ 17 repo `bmad-code-org`), kiến trúc sống sót `$0/tháng`, gia sư AI chạy cục bộ và hỗ trợ đa nền tảng.**
 
-Primer Craft v3.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ thuật hoặc ý tưởng nào thành ứng dụng học tập tương tác (*"học mà chơi, chơi mà học"*) vượt xa [dilum.dev/primers](https://dilum.dev/primers) — giúp người **non-technical** chỉ cần gõ một lệnh mà không phải học thuộc từng skill con hay tốn tiền server trước khi có người dùng thật.
+Primer Craft v3.1.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ thuật hoặc ý tưởng nào thành ứng dụng học tập tương tác (*"học mà chơi, chơi mà học"*) vượt xa [dilum.dev/primers](https://dilum.dev/primers) — giúp người **non-technical** chỉ cần gõ một lệnh mà không phải học thuộc từng skill con hay tốn tiền server trước khi có người dùng thật.
 
 ---
 
-## Điểm đột phá của bản SOTA v3.0 duy nhất
+## Điểm đột phá của bản SOTA v3.1 duy nhất
 
 - **100% Rust cho toàn bộ công cụ/script**: Đã xóa sạch toàn bộ script Python/Bash/Node cũ trong `skills/`. Một binary Rust duy nhất (`primer`, Rust 2024, `#![forbid(unsafe_code)]`, **0 crate phụ thuộc ngoài**) gánh trọn việc định tuyến, kiểm tra ngữ cảnh, lint STE100, kiểm định hình học SVG, đo Lighthouse median, xuất sách EN/VI, đóng gói Chat Pack, benchmark eval và cài đặt đa AI host.
 - **Một lệnh `/primer` + `/grill-me` thông minh**: Người dùng non-tech chỉ gõ `/primer <ý tưởng>`. `primer plan` tự quét thư mục hiện tại trước, bỏ qua phỏng vấn nếu ý tưởng đã rõ, và chỉ hỏi **1 câu mỗi lượt** (tối đa 3–4 câu, ngôn ngữ đời thường, luôn đặt phương án **(Khuyên dùng)** lên đầu) khi thực sự thiếu nhánh làm đổi kiến trúc.
@@ -25,9 +30,13 @@ Primer Craft v3.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ t
 
 ## Cài đặt nhanh
 
+**Cách A — Tải binary dựng sẵn (không cần cài Rust):** Tải bản `primer` tương ứng Linux (`x86_64`), macOS (`aarch64` / `x86_64`) hoặc Windows (`x86_64`) tại [GitHub Releases](https://github.com/vnknowledge2014/primer-craft-skill/releases/latest), đối chiếu mã băm bằng `SHA256SUMS.txt` rồi đưa vào `PATH`.
+
+**Cách B — Biên dịch từ mã nguồn:**
+
 ```bash
 # 1. Clone repo và biên dịch/cài binary Rust CLI `primer` (0 dependencies ngoài)
-git clone git@github.com:vnknowledge2014/primer-craft-skill.git && cd primer-craft-skill
+git clone https://github.com/vnknowledge2014/primer-craft-skill.git && cd primer-craft-skill
 cargo install --path crates/primer-cli --force
 
 # 2. Cài toàn cục cho Omni + Claude Code + Cursor + Codex + Qwen + .agents

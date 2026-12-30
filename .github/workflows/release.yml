@@ -1,0 +1,172 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v3.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Verify Version & Quality Gates
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Verify tag matches Cargo.toml version
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          CARGO_VER="$(sed -n 's/^version = "\([^"]*\)"/\1/p' crates/primer-cli/Cargo.toml | head -n1)"
+          EXPECTED="v${CARGO_VER}"
+          echo "Tag: ${TAG} | Cargo.toml: ${EXPECTED}"
+          if [[ "${TAG}" != "${EXPECTED}" ]]; then
+            echo "::error::Tag ${TAG} does not match crates/primer-cli/Cargo.toml version ${EXPECTED}"
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Format, Clippy, tests & skill eval
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+          cargo build --release --locked
+          ./target/release/primer eval --skills-dir skills
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            ext: tar.gz
+            bin: primer
+          - target: aarch64-apple-darwin
+            os: macos-14
+            ext: tar.gz
+            bin: primer
+          - target: x86_64-apple-darwin
+            os: macos-14
+            ext: tar.gz
+            bin: primer
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            ext: zip
+            bin: primer.exe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.verify.outputs.tag }}
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Compile release binary
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Smoke-test native binary
+        if: matrix.target != 'x86_64-apple-darwin'
+        shell: bash
+        run: "./target/${{ matrix.target }}/release/${{ matrix.bin }} --version"
+
+      - name: Package Unix archive
+        if: matrix.ext == 'tar.gz'
+        shell: bash
+        run: |
+          PKG="primer-${{ needs.verify.outputs.tag }}-${{ matrix.target }}"
+          mkdir -p "dist/${PKG}"
+          cp "target/${{ matrix.target }}/release/${{ matrix.bin }}" "dist/${PKG}/"
+          cp LICENSE README.md README.vi.md packs/primer-chat-pack.md "dist/${PKG}/"
+          tar -C dist -czf "dist/${PKG}.tar.gz" "${PKG}"
+
+      - name: Package Windows archive
+        if: matrix.ext == 'zip'
+        shell: pwsh
+        run: |
+          $pkg = "primer-${{ needs.verify.outputs.tag }}-${{ matrix.target }}"
+          New-Item -ItemType Directory -Force -Path "dist/$pkg" | Out-Null
+          Copy-Item "target/${{ matrix.target }}/release/${{ matrix.bin }}" "dist/$pkg/"
+          Copy-Item "LICENSE", "README.md", "README.vi.md", "packs/primer-chat-pack.md" "dist/$pkg/"
+          Compress-Archive -Path "dist/$pkg" -DestinationPath "dist/$pkg.zip" -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: dist/*.${{ matrix.ext }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.verify.outputs.tag }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          pattern: release-*
+          merge-multiple: true
+
+      - name: Add Chat Pack & generate SHA256SUMS
+        run: |
+          cp packs/primer-chat-pack.md release-assets/primer-chat-pack.md
+          (cd release-assets && sha256sum * > SHA256SUMS.txt)
+          ls -lh release-assets
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          cat <<'EOF' > release-notes.md
+          ## Highlights
+
+          - **100% pure-std Rust CLI (`primer`)**: Zero external crates, `#![forbid(unsafe_code)]`, 11 subcommands, prebuilt binaries for Linux, macOS (Apple Silicon & Intel), and Windows.
+          - **13 SOTA Skills (`OpenSpec × BMAD v7`)**: Single `/primer` entry point with hidden specialist skills (`user-invocable: false`), smart `/grill-me`, TEA `P0–P3`, and bounded RALPH retry.
+          - **GitHub Pages & Live Demos**: Explore the product site and interactive showcases at https://vnknowledge2014.github.io/primer-craft-skill/
+
+          ### Quick Install (Prebuilt)
+
+          Download the archive matching your platform below, extract `primer` onto your `PATH`, verify with `SHA256SUMS.txt`, and run:
+
+          ```bash
+          primer install --skills-dir skills --targets omni,claude,cursor,codex,qwen,agents
+          ```
+
+          No IDE? Paste the attached `primer-chat-pack.md` (`< 2,500 tokens`) into ChatGPT Custom GPT, Claude Projects, or Gemini Gems.
+          EOF
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release-assets/* --clobber
+          else
+            gh release create "${TAG}" release-assets/* \
+              --title "Primer Craft ${TAG}" \
+              --notes-file release-notes.md \
+              --generate-notes
+          fi

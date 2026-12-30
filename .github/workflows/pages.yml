@@ -1,0 +1,75 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "showcase/horology-lab/**"
+      - "showcase/typerail-lab/**"
+      - "showcase/fluent-orbit/**"
+      - "packs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Horology Lab demo
+        working-directory: showcase/horology-lab
+        run: |
+          npm ci
+          npx vite build --base=./
+
+      - name: Build TypeRail Lab demo
+        working-directory: showcase/typerail-lab
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build Fluent Orbit demo
+        working-directory: showcase/fluent-orbit
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble _site artifact
+        run: |
+          rm -rf _site
+          mkdir -p _site/packs _site/demos/horology-lab _site/demos/typerail-lab _site/demos/fluent-orbit
+          cp -R site/* _site/
+          cp packs/primer-chat-pack.md _site/packs/primer-chat-pack.md
+          cp -R showcase/horology-lab/dist/* _site/demos/horology-lab/
+          cp -R showcase/typerail-lab/dist/* _site/demos/typerail-lab/
+          cp -R showcase/fluent-orbit/dist/* _site/demos/fluent-orbit/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
