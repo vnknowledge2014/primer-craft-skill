@@ -1,10 +1,10 @@
 # Primer Craft v3.1.0 — SOTA Visual Learning Primer Suite
 
-> **English** | [Tiếng Việt](README.vi.md) | [Live Website, Launch Film & Demos](https://vnknowledge2014.github.io/primer-craft-skill/) | [Releases](https://github.com/vnknowledge2014/primer-craft-skill/releases)
+> **English** | [Tiếng Việt](README.vi.md) | [Live Website, Launch Film & Demos](https://vnknowledge2014.github.io/omni-primer-craft-skill/) | [Releases](https://github.com/vnknowledge2014/omni-primer-craft-skill/releases)
 
-[![CI](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml)
-[![Pages](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/pages.yml/badge.svg)](https://vnknowledge2014.github.io/primer-craft-skill/)
-[![Release](https://img.shields.io/github/v/release/vnknowledge2014/primer-craft-skill)](https://github.com/vnknowledge2014/primer-craft-skill/releases/latest)
+[![CI](https://github.com/vnknowledge2014/omni-primer-craft-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/vnknowledge2014/omni-primer-craft-skill/actions/workflows/ci.yml)
+[![Pages](https://github.com/vnknowledge2014/omni-primer-craft-skill/actions/workflows/pages.yml/badge.svg)](https://vnknowledge2014.github.io/omni-primer-craft-skill/)
+[![Release](https://img.shields.io/github/v/release/vnknowledge2014/omni-primer-craft-skill)](https://github.com/vnknowledge2014/omni-primer-craft-skill/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **One command (`/primer <idea>`), 100% pure-`std` Rust CLI (`primer`, 11 subcommands), 13 Grade-A skills (distilling OpenSpec × all 17 `bmad-code-org` repos), `$0/month` survival stack, local-first AI tutors, and cross-platform delivery.**
@@ -30,13 +30,13 @@ Primer Craft v3.1.0 turns any book, PDF, technical concept, or idea into an inte
 
 ## Install (1 Command)
 
-**Option A — Prebuilt Binary (No Rust Required):** Download `primer` for Linux (`x86_64`), macOS (`aarch64` / `x86_64`), or Windows (`x86_64`) from [GitHub Releases](https://github.com/vnknowledge2014/primer-craft-skill/releases/latest), verify with `SHA256SUMS.txt`, and place it on your `PATH`.
+**Option A — Prebuilt Binary (No Rust Required):** Download `primer` for Linux (`x86_64`), macOS (`aarch64` / `x86_64`), or Windows (`x86_64`) from [GitHub Releases](https://github.com/vnknowledge2014/omni-primer-craft-skill/releases/latest), verify with `SHA256SUMS.txt`, and place it on your `PATH`.
 
 **Option B — Build From Source:**
 
 ```bash
 # 1. Clone and install the 100% pure-std Rust CLI
-git clone https://github.com/vnknowledge2014/primer-craft-skill.git && cd primer-craft-skill
+git clone https://github.com/vnknowledge2014/omni-primer-craft-skill.git && cd omni-primer-craft-skill
 cargo install --path crates/primer-cli --force
 
 # 2. Install globally across Omni + Claude Code + Cursor + Codex + Qwen + .agents

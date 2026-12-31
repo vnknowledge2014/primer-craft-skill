@@ -1,10 +1,10 @@
 # Primer Craft v3.1.0 — Bộ Skill SOTA Tạo Ứng Dụng Học Tập Trực Quan
 
-> [English](README.md) | **Tiếng Việt** | [Website, Phim ra mắt & Demo trực tiếp](https://vnknowledge2014.github.io/primer-craft-skill/) | [Bản phát hành](https://github.com/vnknowledge2014/primer-craft-skill/releases)
+> [English](README.md) | **Tiếng Việt** | [Website, Phim ra mắt & Demo trực tiếp](https://vnknowledge2014.github.io/omni-primer-craft-skill/) | [Bản phát hành](https://github.com/vnknowledge2014/omni-primer-craft-skill/releases)
 
-[![CI](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/ci.yml)
-[![Pages](https://github.com/vnknowledge2014/primer-craft-skill/actions/workflows/pages.yml/badge.svg)](https://vnknowledge2014.github.io/primer-craft-skill/)
-[![Release](https://img.shields.io/github/v/release/vnknowledge2014/primer-craft-skill)](https://github.com/vnknowledge2014/primer-craft-skill/releases/latest)
+[![CI](https://github.com/vnknowledge2014/omni-primer-craft-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/vnknowledge2014/omni-primer-craft-skill/actions/workflows/ci.yml)
+[![Pages](https://github.com/vnknowledge2014/omni-primer-craft-skill/actions/workflows/pages.yml/badge.svg)](https://vnknowledge2014.github.io/omni-primer-craft-skill/)
+[![Release](https://img.shields.io/github/v/release/vnknowledge2014/omni-primer-craft-skill)](https://github.com/vnknowledge2014/omni-primer-craft-skill/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Một lệnh duy nhất (`/primer <ý tưởng>`), CLI Rust thuần `std` 100% (`primer`, 11 lệnh con), 13 skill hạng A (chắt lọc OpenSpec × toàn bộ 17 repo `bmad-code-org`), kiến trúc sống sót `$0/tháng`, gia sư AI chạy cục bộ và hỗ trợ đa nền tảng.**
@@ -30,13 +30,13 @@ Primer Craft v3.1.0 biến bất kỳ cuốn sách, file PDF, kiến thức kỹ
 
 ## Cài đặt nhanh
 
-**Cách A — Tải binary dựng sẵn (không cần cài Rust):** Tải bản `primer` tương ứng Linux (`x86_64`), macOS (`aarch64` / `x86_64`) hoặc Windows (`x86_64`) tại [GitHub Releases](https://github.com/vnknowledge2014/primer-craft-skill/releases/latest), đối chiếu mã băm bằng `SHA256SUMS.txt` rồi đưa vào `PATH`.
+**Cách A — Tải binary dựng sẵn (không cần cài Rust):** Tải bản `primer` tương ứng Linux (`x86_64`), macOS (`aarch64` / `x86_64`) hoặc Windows (`x86_64`) tại [GitHub Releases](https://github.com/vnknowledge2014/omni-primer-craft-skill/releases/latest), đối chiếu mã băm bằng `SHA256SUMS.txt` rồi đưa vào `PATH`.
 
 **Cách B — Biên dịch từ mã nguồn:**
 
 ```bash
 # 1. Clone repo và biên dịch/cài binary Rust CLI `primer` (0 dependencies ngoài)
-git clone https://github.com/vnknowledge2014/primer-craft-skill.git && cd primer-craft-skill
+git clone https://github.com/vnknowledge2014/omni-primer-craft-skill.git && cd omni-primer-craft-skill
 cargo install --path crates/primer-cli --force
 
 # 2. Cài toàn cục cho Omni + Claude Code + Cursor + Codex + Qwen + .agents

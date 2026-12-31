@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [3.1.0] - 2026-12-30
 
 ### Added
-- **Product Website & GitHub Pages (`site/`)**: Static showcase designed with Taste Skill v2.1.5 (`product-performs`, `Work Sans`, Cool grey + cobalt), live `/primer` router preview, 5 real product screenshots, comparison grid, exclusive FAQ accordion, and automated deployment of `horology-lab`, `typerail-lab`, and `fluent-orbit` live demos to `https://vnknowledge2014.github.io/primer-craft-skill/`.
+- **Product Website & GitHub Pages (`site/`)**: Static showcase designed with Taste Skill v2.1.5 (`product-performs`, `Work Sans`, Cool grey + cobalt), live `/primer` router preview, 5 real product screenshots, comparison grid, exclusive FAQ accordion, and automated deployment of `horology-lab`, `typerail-lab`, and `fluent-orbit` live demos to `https://vnknowledge2014.github.io/omni-primer-craft-skill/`.
 - **CI/CD & Cross-Platform Release Workflows (`.github/workflows/`)**:
   - `ci.yml`: Runs `cargo fmt`, `clippy`, Rust unit tests, `primer eval`, `check-design`, `lint-ste`, `verify-svg`, showcase Vite builds, `fluent-orbit` Node tests, and `english-coach` Python unit tests.
   - `pages.yml`: Builds and deploys `site/`, `packs/primer-chat-pack.md`, and 3 live Vite demos to GitHub Pages.

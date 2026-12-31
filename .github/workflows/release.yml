@@ -181,7 +181,7 @@ jobs:
 
           - **100% pure-std Rust CLI (`primer`)**: Zero external crates, `#![forbid(unsafe_code)]`, 11 subcommands, prebuilt binaries for Linux, macOS (Apple Silicon & Intel), and Windows.
           - **13 SOTA Skills (`OpenSpec × BMAD v7`)**: Single `/primer` entry point with hidden specialist skills (`user-invocable: false`), smart `/grill-me`, TEA `P0–P3`, and bounded RALPH retry.
-          - **GitHub Pages & Live Demos**: Explore the product site and interactive showcases at https://vnknowledge2014.github.io/primer-craft-skill/
+          - **GitHub Pages & Live Demos**: Explore the product site and interactive showcases at https://vnknowledge2014.github.io/omni-primer-craft-skill/
 
           ### Quick Install (Prebuilt)
 
